@@ -9,23 +9,22 @@ indexes through the frozen contract in `contracts/CONTRACT_SET.json`.
 Windows provides semantic evidence. Mac is the primary editing side and never
 rewrites an accepted Windows database.
 
-Windows 只读索引提供语义证据，Mac 是主剪辑端。只有用户显式要求维护本地语义索引
-时，Mac 才建立或更新自己的本地库。
-
 ## Releases
 
 Version 12.2 Beta adds an adjustable source panel, a one-sentence editing form, a production stage strip, and a two-position music control. The Beta is intended for testing the new Mac workspace.
 
-[12.1 stable source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.0) · [12.2 Beta source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.2.0-beta.1)
+[12.1.1 stable source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.1) · [12.2 Beta source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.2.0-beta.1)
 
 Build the macOS app from the source steps below. Apple Developer ID signing and notarization apply to separately distributed macOS app builds. The Windows footage indexer is developed separately. Its exchange contracts and the Mac-side importer are included here.
 
+[Watch the workspace demo](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.2.0-beta.1/MontageAgent-12.2.0-beta.1-demo.gif) · [Stable documentation](https://github.com/AzBuildDev/MontageAgent/tree/main/docs)
+
 ## Current editing routes
 
-- 创建剪辑（create）: plan from a written idea and the footage that is actually available.
-- 素材发现（discover）: propose directions supported by a read-only semantic index.
-- 参考复刻（remake）: reproduce the structure and rhythm of a reviewed reference with different footage.
-- 混合剪辑（hybrid）: combine an idea, a reference and available footage under explicit priorities.
+- Create: plan from a written idea and the footage that is actually available.
+- Discover: propose directions supported by a read-only semantic index.
+- Remake: reproduce the structure and rhythm of a reviewed reference with different footage.
+- Hybrid: combine an idea, a reference and available footage under explicit priorities.
 
 Production execution is currently open for `story_montage`, `talking_head` and
 `clip_factory`. Other profiles may be planned but are not presented as finished
