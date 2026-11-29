@@ -5,6 +5,7 @@
 | Build and open the stable Mac app | [Getting started](getting-started.md) |
 | Connect Resolve, resume a production, or check an export | [macOS application guide](macos-app.md) |
 | Install into a separate workspace, update, or roll back | [Local installation and updates](macos-installation.md) |
+| Create a footage index on Windows | [Windows Indexer setup](https://github.com/AzBuildDev/MontageAgent/blob/windows-v1.2.1/installer/ACCEPTANCE.md) |
 | Open a Windows footage index on Mac | [Windows index handoff](native-video-v9-r2/MAC_HANDOFF_README.md) |
 | Implement the index exchange | [Retrieval v1 contract](native-video-v9-r2/RETRIEVAL_V1_FROZEN_CONTRACT.md) and [Windows handoff](native-video-v9-r2/WINDOWS_RETRIEVAL_V1_START_HERE.md) |
 | Contribute code or report a security issue | [Contributing](../CONTRIBUTING.md) and [Security](../SECURITY.md) |

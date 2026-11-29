@@ -19,6 +19,15 @@ an existing production.
 Both releases provide source archives. Follow the [build and setup
 guide](docs/getting-started.md) to create a locally signed macOS app.
 
+## Windows Indexer
+
+Build a footage index from a local folder on Windows. Transfer the resulting
+**Mac Import** folder to Montage Agent on macOS.
+
+[Windows MSI and source download](https://github.com/AzBuildDev/MontageAgent/releases/tag/windows-v1.2.1) ·
+[Windows setup](https://github.com/AzBuildDev/MontageAgent/blob/windows-v1.2.1/installer/ACCEPTANCE.md) ·
+[Windows source](https://github.com/AzBuildDev/MontageAgent/tree/windows)
+
 ## What you can do
 
 - Start from a written idea, a reference video, or an indexed footage library.
