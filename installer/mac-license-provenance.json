@@ -1,0 +1,66 @@
+﻿[
+    {
+        "sha256":  "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "windows_authority_byte_equal":  null,
+        "path":  "LICENSE",
+        "upstream_git_blob":  "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/LICENSE",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "2a203b4fffb5e53439d2fce5777627d75cc793ca5a16f8c1db93751011b46910",
+        "windows_authority_byte_equal":  true,
+        "path":  "contracts/MODE_SEMANTICS.json",
+        "upstream_git_blob":  "05d00a8644a402602ec42005b73a9c67d889da6b",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/contracts/MODE_SEMANTICS.json",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "1ea1c4571c4484e988ed1509c5ec6b21a3c33dfc3788f0b0ea90e20746e90ae8",
+        "windows_authority_byte_equal":  true,
+        "path":  "contracts/REASON_SYNTHESIS.json",
+        "upstream_git_blob":  "39350f22cc3d181380f13315a5135486b565dee7",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/contracts/REASON_SYNTHESIS.json",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "c0b080d8ace6fe449f4a3d685ae30692d3aab1a4c5f87b24a85214e63b7e1394",
+        "windows_authority_byte_equal":  true,
+        "path":  "contracts/retrieval_v2_authority_manifest.json",
+        "upstream_git_blob":  "769f1a49879a0ed2122c4be0156c994efd314b6d",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/contracts/retrieval_v2_authority_manifest.json",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "3fa308e41683da2fd5dcf97feb511b738f08738e01c291e6c55c2548ee622caf",
+        "windows_authority_byte_equal":  true,
+        "path":  "contracts/retrieval_v2_contract.schema.json",
+        "upstream_git_blob":  "05d53872eeec2279e4fee77dd09595c4f6a35f1f",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/contracts/retrieval_v2_contract.schema.json",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "62e048dfd36155ccdee5b976ee3fc2c674e9b95e01a3396ee37d36203dfeca84",
+        "windows_authority_byte_equal":  true,
+        "path":  "contracts/siglip2_model_lock_metadata.json",
+        "upstream_git_blob":  "d6fe7b8cb77737de3f307603a258638f34b40fdf",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/contracts/siglip2_model_lock_metadata.json",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "182daa94b3dd79e10ea81d0eaf805055110b485efedbaf4697e349dfb2dd9ffd",
+        "windows_authority_byte_equal":  true,
+        "path":  "scripts/contract_schema.py",
+        "upstream_git_blob":  "6a8b1c10fcf4e997dbe079306ae31b6ed94c4bd9",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/scripts/contract_schema.py",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    },
+    {
+        "sha256":  "847022c71f7cb25a7ad8239f72dfbd1e42671a847ab863f326d82b55437b481b",
+        "windows_authority_byte_equal":  true,
+        "path":  "scripts/native_video_retrieval_v2.py",
+        "upstream_git_blob":  "73f9c1601c28e05d972c678915e58558923da8bc",
+        "official_url":  "https://github.com/AzBuildDev/MontageAgent/blob/a0996e03c6ee0bfd5b483be088accab787ab0635/scripts/native_video_retrieval_v2.py",
+        "upstream_commit":  "a0996e03c6ee0bfd5b483be088accab787ab0635"
+    }
+]

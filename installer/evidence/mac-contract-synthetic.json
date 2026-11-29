@@ -1,0 +1,33 @@
+{
+  "authority_revision": "2026-09-26-segment-status-1",
+  "cases": [
+    {
+      "mode": "fast",
+      "conflict": false,
+      "accepted": true,
+      "database_unchanged": true,
+      "scope": "synthetic-test-only"
+    },
+    {
+      "mode": "standard",
+      "conflict": false,
+      "accepted": true,
+      "database_unchanged": true,
+      "scope": "synthetic-test-only"
+    },
+    {
+      "mode": "conflict_review",
+      "conflict": false,
+      "accepted": true,
+      "database_unchanged": true,
+      "scope": "synthetic-test-only"
+    },
+    {
+      "mode": "conflict_review",
+      "conflict": true,
+      "accepted": true,
+      "database_unchanged": true,
+      "scope": "synthetic-test-only"
+    }
+  ]
+}

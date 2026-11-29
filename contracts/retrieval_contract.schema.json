@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native Video Retrieval v1 Delivery Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "format",
+    "base_database_contract",
+    "base_database_sha256",
+    "database_file",
+    "build_id",
+    "model",
+    "retrieval_contract_sha256"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "format": {"const": "native-video-retrieval-contract-1"},
+    "base_database_contract": {"const": "native-video-v9-r2"},
+    "base_database_sha256": {"$ref": "#/$defs/sha256"},
+    "database_file": {"const": "semantic-index.sqlite"},
+    "build_id": {"type": "string", "minLength": 1},
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_key",
+        "model_id",
+        "model_revision",
+        "processor_sha256",
+        "embedding_dim",
+        "dtype",
+        "pooling",
+        "l2_normalized",
+        "language_profile",
+        "similarity",
+        "contract_sha256"
+      ],
+      "properties": {
+        "model_key": {"$ref": "#/$defs/sha256"},
+        "model_id": {"type": "string", "minLength": 1},
+        "model_revision": {"type": "string", "minLength": 1},
+        "processor_sha256": {"$ref": "#/$defs/sha256"},
+        "embedding_dim": {"type": "integer", "minimum": 1},
+        "dtype": {"const": "float16-le"},
+        "pooling": {"const": "frame_l2_mean_then_l2"},
+        "l2_normalized": {"const": true},
+        "language_profile": {"const": "zh-en"},
+        "similarity": {"const": "cosine"},
+        "contract_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "retrieval_contract_sha256": {"$ref": "#/$defs/sha256"}
+  }
+}

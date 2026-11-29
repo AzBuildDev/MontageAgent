@@ -1,0 +1,11 @@
+{
+  "format": "native-video-shared-retrieval-authority-manifest-1",
+  "files": [
+    {"path": "contracts/retrieval_contract.schema.json", "sha256": "d5f9989c35881693bc8edaf380b36e186270bd40c5fcc40c41f6cc2c8bb6f64c"},
+    {"path": "contracts/retrieval_selftest.schema.json", "sha256": "f0619f693248410652b16db8de3b5efbec928e863d4b104f7031ea27cfba9afe"},
+    {"path": "docs/native-video-v9-r2/RETRIEVAL_V1_FROZEN_CONTRACT.md", "sha256": "03a8977ae043a6a8f9ee4182a9b6f17a70f52cb479c042ef8095edf33d2f5510"},
+    {"path": "docs/native-video-v9-r2/RETRIEVAL_V1_SCHEMA.sql", "sha256": "caf7b82da7a31430e674dfafa1aaec93ccd6f7e4c9ef87a5239daca9b2b7fb20"},
+    {"path": "scripts/native_video_retrieval_contract.py", "sha256": "6d6c7ac14c2ffa8dbc53663726e089c0637504be8cc185516f4d5182f2417106"},
+    {"path": "scripts/native_video_retrieval_encoder.py", "sha256": "3ea2ec0feb4c1b4817c6e5be29713964224940ffa644cfc69a5707d7d7a92400"}
+  ]
+}

@@ -1,0 +1,4 @@
+# Internal review only — not for public distribution
+The existing LICENSE is retained byte-for-byte. It contains Apache License 2.0 text, including an unfilled copyright example. Available records do not establish owner approval for this release or complete ownership coverage. No new license was chosen.
+THIRD_PARTY_NOTICES.md is preserved verbatim. It names dependencies but is not complete component-by-component redistribution clearance or a license bundle. Mac authority source has no separately confirmed distribution grant in the available authority input. These are public-release blockers for owner/legal review.
+No models, Python runtime, FFmpeg/FFprobe, media, SQLite databases or database samples are distributed. External dependencies and model terms remain separately reviewable. Authenticode: NotSigned. No signing certificate was supplied.

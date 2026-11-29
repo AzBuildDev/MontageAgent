@@ -1,0 +1,812 @@
+{
+  "format": "windows-retrieval-candidate-source-1",
+  "version": "1.2.1",
+  "exclusions": [
+    "SHA256SUMS.txt",
+    "SOURCE_MANIFEST.json",
+    "installer/payload-source-inventory.json"
+  ],
+  "not_distributed": [
+    ".venv",
+    "dist",
+    "__pycache__",
+    ".git"
+  ],
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 380,
+      "sha256": "73942e938b99c3a1f38de1624cf805ffbd599e0601b3bcd01128d0379e860075"
+    },
+    {
+      "path": "DEPENDENCY-DISTRIBUTION.md",
+      "bytes": 1428,
+      "sha256": "a5a7f92b28111c35c09e9eeda6d799653f9509bda3a58d9eb915a6d72bcc9c49"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "NATIVE_VIDEO_V7_CROSS_PLATFORM_PROTOCOL.md",
+      "bytes": 4265,
+      "sha256": "735e17d0b37294e9d0e16fe18869706760fd28bfa79abf3798dfd4ad6a3e852e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1174,
+      "sha256": "f231cdf0cee1a4a5add20f99963db66581ac53517df881d653f90954fd2ee9a4"
+    },
+    {
+      "path": "SHARED_RETRIEVAL_AUTHORITY_MANIFEST.json",
+      "bytes": 927,
+      "sha256": "ac00659ef6c8b0dcc4f6fa0e6bc581c22c6fcc97484ca77212b48e2d16311c49"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 1227,
+      "sha256": "f69ea114c2203b459508e80c9913039674483a08c9339760d52aad152143f1e9"
+    },
+    {
+      "path": "config/native-video-semantic.ini.template",
+      "bytes": 902,
+      "sha256": "4748f7e923ead13d98fd394a16fa2c491393986fc14249148e39e0ed9b65aaa3"
+    },
+    {
+      "path": "config/windows_runtime.json",
+      "bytes": 801,
+      "sha256": "0f5067ec9e5be18d85b6baf4ee1b9ee9c783f22dbf63cdf88796cc33533436ec"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/contracts/MODE_SEMANTICS.json",
+      "bytes": 1817,
+      "sha256": "2a203b4fffb5e53439d2fce5777627d75cc793ca5a16f8c1db93751011b46910"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/contracts/REASON_SYNTHESIS.json",
+      "bytes": 2673,
+      "sha256": "1ea1c4571c4484e988ed1509c5ec6b21a3c33dfc3788f0b0ea90e20746e90ae8"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/contracts/retrieval_v2_authority_manifest.json",
+      "bytes": 1029,
+      "sha256": "c0b080d8ace6fe449f4a3d685ae30692d3aab1a4c5f87b24a85214e63b7e1394"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/contracts/retrieval_v2_contract.schema.json",
+      "bytes": 7469,
+      "sha256": "3fa308e41683da2fd5dcf97feb511b738f08738e01c291e6c55c2548ee622caf"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/contracts/siglip2_model_lock_metadata.json",
+      "bytes": 1688,
+      "sha256": "62e048dfd36155ccdee5b976ee3fc2c674e9b95e01a3396ee37d36203dfeca84"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/scripts/contract_schema.py",
+      "bytes": 5213,
+      "sha256": "182daa94b3dd79e10ea81d0eaf805055110b485efedbaf4697e349dfb2dd9ffd"
+    },
+    {
+      "path": "contracts/mac-retrieval-v2-authority/scripts/native_video_retrieval_v2.py",
+      "bytes": 109155,
+      "sha256": "847022c71f7cb25a7ad8239f72dfbd1e42671a847ab863f326d82b55437b481b"
+    },
+    {
+      "path": "contracts/retrieval_contract.schema.json",
+      "bytes": 1845,
+      "sha256": "d5f9989c35881693bc8edaf380b36e186270bd40c5fcc40c41f6cc2c8bb6f64c"
+    },
+    {
+      "path": "contracts/retrieval_selftest.schema.json",
+      "bytes": 2482,
+      "sha256": "f0619f693248410652b16db8de3b5efbec928e863d4b104f7031ea27cfba9afe"
+    },
+    {
+      "path": "contracts/retrieval_v2_contract.schema.json",
+      "bytes": 7469,
+      "sha256": "3fa308e41683da2fd5dcf97feb511b738f08738e01c291e6c55c2548ee622caf"
+    },
+    {
+      "path": "docs/handoff/PRODUCER_SEMANTICS.md",
+      "bytes": 1171,
+      "sha256": "ecb834f9ec3cc601aed19d383278a0c87cd6ecc103d73394981a1a6ca7bbe64f"
+    },
+    {
+      "path": "docs/handoff/RELEASE_REVIEW.md",
+      "bytes": 862,
+      "sha256": "a7ea11cc59a1ec59f85e4bb46b18322b245da7aa4dff061fdd7454db07cebce2"
+    },
+    {
+      "path": "docs/handoff/REPRODUCIBLE_BUILD.md",
+      "bytes": 3256,
+      "sha256": "cbea4a94d4c3883c2c5fa75632d2798ae2da02f0cd69b3b28b3db62be2e40866"
+    },
+    {
+      "path": "docs/handoff/SOURCE_PROVENANCE.json",
+      "bytes": 6189,
+      "sha256": "976e1cf398f27af37a055f42c8afa71619071249b803ccd6cbd6ef38e867aa24"
+    },
+    {
+      "path": "docs/handoff/WINDOWS_MAC_RETRIEVAL_V2.md",
+      "bytes": 2226,
+      "sha256": "8393b8eca905470ebf1ebe5a79c26d4eb88dfdf5e69b3442ceebff1667c0e9f1"
+    },
+    {
+      "path": "docs/legacy-workflow.md",
+      "bytes": 24312,
+      "sha256": "329a36484f1bf4a37bf958dac836d22eddc94db4b53cd9808c058498f532d5c9"
+    },
+    {
+      "path": "docs/native-video-v9-r2/DATABASE_DICTIONARY.md",
+      "bytes": 5525,
+      "sha256": "fe980738ab582852ac3506e3022a20a4cf772c750d03b4fc9e7db71c263bf7c6"
+    },
+    {
+      "path": "docs/native-video-v9-r2/DATABASE_SCHEMA.sql",
+      "bytes": 10153,
+      "sha256": "eb166328fd7892b3e74443275817d2f1a545ff2b87ec8594f0e29a0e6f60973e"
+    },
+    {
+      "path": "docs/native-video-v9-r2/RETRIEVAL_V1_FROZEN_CONTRACT.md",
+      "bytes": 6554,
+      "sha256": "03a8977ae043a6a8f9ee4182a9b6f17a70f52cb479c042ef8095edf33d2f5510"
+    },
+    {
+      "path": "docs/native-video-v9-r2/RETRIEVAL_V1_SCHEMA.sql",
+      "bytes": 5218,
+      "sha256": "caf7b82da7a31430e674dfafa1aaec93ccd6f7e4c9ef87a5239daca9b2b7fb20"
+    },
+    {
+      "path": "docs/native-video-v9-r2/RETRIEVAL_V1_WINDOWS_RUNBOOK.md",
+      "bytes": 28361,
+      "sha256": "a2bf8c9ab724c5d914154a1cca9e31b99cd8b11bbee22d8216c804be2e321081"
+    },
+    {
+      "path": "docs/native-video-v9-r2/RETRIEVAL_V2_WINDOWS_RUNBOOK.md",
+      "bytes": 4370,
+      "sha256": "83809fbd3af059132d91cc6906a5090cd9637b37d64b52da84c362a42648421a"
+    },
+    {
+      "path": "installer/ACCEPTANCE.md",
+      "bytes": 3340,
+      "sha256": "65b7f20f4da0a730fb6f63a321dffcf8a7ade499c201315458eebac38ea2b7f8"
+    },
+    {
+      "path": "installer/CandidateEntry.cs",
+      "bytes": 19292,
+      "sha256": "75d4d9193f6b7bdf22e32ee27eea941f9c5e57e5ef03d1990c4ca697162e66e8"
+    },
+    {
+      "path": "installer/accept-clean.ps1",
+      "bytes": 5104,
+      "sha256": "db5985b060536a2504822dd3e745d31cb282414a825e294fc6c263e057e361c0"
+    },
+    {
+      "path": "installer/base-wheels.lock.json",
+      "bytes": 3676,
+      "sha256": "39b05aab2249cf780e4d5510a43900c2afb3f5a90429adcfd11c214d13bafff4"
+    },
+    {
+      "path": "installer/bootstrap.ps1",
+      "bytes": 3081,
+      "sha256": "4a560516f51abe51f0883b47974fd2dd53f4d284af5134d3b5fcd8f7fcaa94ed"
+    },
+    {
+      "path": "installer/build.ps1",
+      "bytes": 11399,
+      "sha256": "8d296ba06d835a0434f53c72fe19b210d9de1b5e58aabb23b9bf0df40dcde74b"
+    },
+    {
+      "path": "installer/evidence/development-tools.ndjson",
+      "bytes": 1052,
+      "sha256": "7e6e372c1a1561bc59a04022f820a3d3dbcd3ceaf562afcd95a87adf653ae2e9"
+    },
+    {
+      "path": "installer/evidence/isolation-preflight.json",
+      "bytes": 687,
+      "sha256": "bf54606c7e495e783cba77e5f72d729a80ab70f3a7cd1fea8723c5f09b5abe70"
+    },
+    {
+      "path": "installer/evidence/mac-contract-synthetic.json",
+      "bytes": 753,
+      "sha256": "b9e36a881f36cb9f4db80ea82644b55301b8bccc992e8ec4cfd6153c14395ec5"
+    },
+    {
+      "path": "installer/evidence/prior-source-SHA256SUMS.txt",
+      "bytes": 13158,
+      "sha256": "970f5d29f4f31ff208476bb8e2ff469873e215098ba08b8524dbea5f40714d93"
+    },
+    {
+      "path": "installer/evidence/prior-source-manifest.json",
+      "bytes": 22237,
+      "sha256": "67c47cc51b085b41c3650cb4cfaa6648fda8133b1e85f4d33b0d4c075d0bdd8a"
+    },
+    {
+      "path": "installer/evidence/regression.json",
+      "bytes": 7006,
+      "sha256": "3658419308da0450e918bc47992f7b7b613d6709711ade5f776d709e33ce293a"
+    },
+    {
+      "path": "installer/evidence/source-verification.json",
+      "bytes": 361,
+      "sha256": "0306b9d489d537de984e562289707fda271d286d69f9c002d54eee066cf468bf"
+    },
+    {
+      "path": "installer/index_folder.py",
+      "bytes": 6053,
+      "sha256": "e46a5533a8ff1e7c6a09dfbe6b202f89f3cd8ecc64607c35de84328cf00a4988"
+    },
+    {
+      "path": "installer/licenses/FFmpeg-LICENSE",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "installer/licenses/FFmpeg-README.txt",
+      "bytes": 41577,
+      "sha256": "0342de6bb39dd421cbec2c00d89ad274b640d75ad3f2cab09ffd647ce2d8f949"
+    },
+    {
+      "path": "installer/licenses/Mac-v12.1.0-Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "installer/licenses/Python-3.12.10.txt",
+      "bytes": 36874,
+      "sha256": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419"
+    },
+    {
+      "path": "installer/licenses/WiX-MS-RL.txt",
+      "bytes": 3369,
+      "sha256": "4004370957cfc16afa52582f0cbd56c98a2f00846d6dadc51c7c7ab0500c0000"
+    },
+    {
+      "path": "installer/licenses/attrs-24.2.0-py3-none-any-LICENSE",
+      "bytes": 1109,
+      "sha256": "882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f"
+    },
+    {
+      "path": "installer/licenses/jsonschema-4.23.0-py3-none-any-COPYING",
+      "bytes": 1057,
+      "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439"
+    },
+    {
+      "path": "installer/licenses/jsonschema_specifications-2024.10.1-py3-none-any-COPYING",
+      "bytes": 1057,
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c"
+    },
+    {
+      "path": "installer/licenses/numpy-2.2.6-LICENSE",
+      "bytes": 1616,
+      "sha256": "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7"
+    },
+    {
+      "path": "installer/licenses/numpy-2.2.6-LICENSE.md",
+      "bytes": 3582,
+      "sha256": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a"
+    },
+    {
+      "path": "installer/licenses/numpy-2.2.6-LICENSE.txt",
+      "bytes": 47709,
+      "sha256": "14256cc3a2c9d32ac284da96b937feb44f72dd90bee2317ac3020166846ad99d"
+    },
+    {
+      "path": "installer/licenses/referencing-0.35.1-py3-none-any-COPYING",
+      "bytes": 1057,
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c"
+    },
+    {
+      "path": "installer/licenses/rpds_py-0.22.3-cp312-cp312-win_amd64-LICENSE",
+      "bytes": 1076,
+      "sha256": "8bcb72c82ea8ae74802293c41d93ad7d51434001b0ae45a603a5af0f507aee0a"
+    },
+    {
+      "path": "installer/licenses/typing_extensions-4.12.2-py3-none-any-LICENSE",
+      "bytes": 13936,
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+    },
+    {
+      "path": "installer/mac-license-provenance.json",
+      "bytes": 4040,
+      "sha256": "02ee2084ba751b62576c6c9a541af14e14751abf335b7e54c3ac8e4de919e26c"
+    },
+    {
+      "path": "installer/media-tool.lock.json",
+      "bytes": 542,
+      "sha256": "d4198d55f2629708c112a5c3af8cf768691e953e866007a66ccaecc2d97fc577"
+    },
+    {
+      "path": "installer/production.ps1",
+      "bytes": 4672,
+      "sha256": "0f8a0a1447cba31fd6cb1868e44c047a17faee8a813d670b93ae5f9facca21b9"
+    },
+    {
+      "path": "installer/read-index-counts.py",
+      "bytes": 699,
+      "sha256": "f955db33250f5af5576c6e700765e04598985d3dfacc9b23bf7782d2d45604b2"
+    },
+    {
+      "path": "installer/scan.ps1",
+      "bytes": 519,
+      "sha256": "d56ff9b74a7aec8ede211efab527929f4dbde581f58b9e84a87b297a496f8a92"
+    },
+    {
+      "path": "installer/scan.py",
+      "bytes": 1572,
+      "sha256": "b2e04960414278a2749770368a06b67622e1894a7b324ce0638171fa53d86ace"
+    },
+    {
+      "path": "launcher/NativeVideoSemanticApp.cs",
+      "bytes": 149323,
+      "sha256": "0ee50e61afda324d99227111450fc985f9ae44c741d5ec3eb5f7a0dedf65d145"
+    },
+    {
+      "path": "launcher/NativeVideoWorkbenchLauncher.cs",
+      "bytes": 25322,
+      "sha256": "33a9a09853519c9aa9eeda030b3d2bcb2aed36819404e1f80b63de542641a64a"
+    },
+    {
+      "path": "launcher/make_native_video_icon.ps1",
+      "bytes": 1939,
+      "sha256": "f5c9b6b60709757ae36feb22d8134b29ff52aba2d5c7eb24dc1d33745b0f15bc"
+    },
+    {
+      "path": "launcher/native-video-semantic-app.manifest",
+      "bytes": 1125,
+      "sha256": "d093f1de859f2d2350f88b3517b0e2e3a333746b13d693368ae091109b2e0871"
+    },
+    {
+      "path": "requirements-runtime.lock.txt",
+      "bytes": 1150,
+      "sha256": "939f206a091440abd10a2ccd9dfd99edcbf052b366bbe15f8ba47171c147f78d"
+    },
+    {
+      "path": "requirements-test.txt",
+      "bytes": 113,
+      "sha256": "7b379f2927ff14d7b53c703c10e86edb7e67e6dc46981b0a0f3b7f979ba720e6"
+    },
+    {
+      "path": "requirements-windows.txt",
+      "bytes": 382,
+      "sha256": "cb90f8eef3ca1f2f7ecead6bc04fb493a997a958cbe4c77a8a433673f466ecbd"
+    },
+    {
+      "path": "scripts/analyze_videos.ps1",
+      "bytes": 5717,
+      "sha256": "5f3d1d96401abbcdc9de55bfafce3264791029b72d535fdb60227f7ad82d4ad1"
+    },
+    {
+      "path": "scripts/audit_native_video_db.py",
+      "bytes": 69268,
+      "sha256": "35d2dc4633e219c720a741066363011ff88c4f8b0ee2269fd3961dd2100128d6"
+    },
+    {
+      "path": "scripts/benchmark_qwen_stage.py",
+      "bytes": 14260,
+      "sha256": "a8c1b7c45cbb396d60ef078a2b754b30d126cf5bd391cfa3458505f3979d706e"
+    },
+    {
+      "path": "scripts/build_editing_index.ps1",
+      "bytes": 920,
+      "sha256": "e2c4e1a929174ac3b6c00c0aced6953b34729da1e1a54a9679f3132fe5fbcb60"
+    },
+    {
+      "path": "scripts/build_native_video_editing_index.py",
+      "bytes": 45174,
+      "sha256": "d7c6d5a70b8534a059f115f5796167f1478f8f0d60fb22898fcf300df4a99124"
+    },
+    {
+      "path": "scripts/build_native_video_retrieval_delivery.py",
+      "bytes": 60630,
+      "sha256": "e6c06c692923e4b5bb2a783b165381d12630fc3088366c509bf833cd93d80fd7"
+    },
+    {
+      "path": "scripts/build_native_video_retrieval_index.py",
+      "bytes": 67869,
+      "sha256": "2aee37c6869919d0f5cfe138d9629c17b2d7ba2961ede595440ad154b18d2360"
+    },
+    {
+      "path": "scripts/build_native_video_retrieval_production.py",
+      "bytes": 77605,
+      "sha256": "bbac1505fc56b2f46b5b78ddda46c107df2756a1ebacc974c9032ae42df0b3cf"
+    },
+    {
+      "path": "scripts/build_native_video_retrieval_v2.py",
+      "bytes": 76403,
+      "sha256": "5f1da18b35476c485ed9a5f26294e4c55f2253b8ef68a6d33b15652671625f36"
+    },
+    {
+      "path": "scripts/build_native_video_semantic_app.ps1",
+      "bytes": 3269,
+      "sha256": "d61b6f5d8bb2a213f2c1c278348c3a3eb72d392756c62919370ca4c91ec993d6"
+    },
+    {
+      "path": "scripts/build_retrieval_delivery.ps1",
+      "bytes": 1395,
+      "sha256": "8900d0e9e9667f03e0a44e5d0957e14e0d1cddd36437c6d28d394b3919e7e3a6"
+    },
+    {
+      "path": "scripts/build_retrieval_index.ps1",
+      "bytes": 944,
+      "sha256": "29f3d703bf5927372fb84c595e8ff736931a26fd018a2a94715039228779b1b1"
+    },
+    {
+      "path": "scripts/build_retrieval_production.ps1",
+      "bytes": 1309,
+      "sha256": "39b8d9ede6071ed0475549ec7f61a8c0ce3d7e16b24a0f71e71e48e161aab983"
+    },
+    {
+      "path": "scripts/download_windows_models.py",
+      "bytes": 2280,
+      "sha256": "053708d3edce9990aff54e2ac8838eff4c22f96aed321cede366da7c2ab7a0b1"
+    },
+    {
+      "path": "scripts/export_public_source.py",
+      "bytes": 6893,
+      "sha256": "d9f36253a6fbaabc710416b57edc4a566d5519201f39068faad8e97ea1a2add2"
+    },
+    {
+      "path": "scripts/generate_native_video_semantic_canary.py",
+      "bytes": 7033,
+      "sha256": "47575c530fa42dc445a32488ac0f138a1045bedd62ce5dcdc3f303d119c4edfb"
+    },
+    {
+      "path": "scripts/generate_source_manifest_semantic_claims_v1.py",
+      "bytes": 6203,
+      "sha256": "bdf860156b3fc220cdc71b92d86524988cc0c2112564add7ec3afea26ae838b0"
+    },
+    {
+      "path": "scripts/install_native_video_semantic_app.ps1",
+      "bytes": 6954,
+      "sha256": "22a396a2cf4f653f507c1693d616de33a75d8bc9f703132d87b32baf737718f7"
+    },
+    {
+      "path": "scripts/install_native_video_workbench_app.ps1",
+      "bytes": 4076,
+      "sha256": "64c397a168cce3602e5fac5a769ce7e52c366b6aed90ec6c25cf9c76a4280afa"
+    },
+    {
+      "path": "scripts/lock_retrieval_model_bundle.ps1",
+      "bytes": 919,
+      "sha256": "30075e0695f37f7abf79c4434cb3b962d3e80e89645d529b7e96018bc8f646fc"
+    },
+    {
+      "path": "scripts/lock_retrieval_model_bundle.py",
+      "bytes": 2670,
+      "sha256": "b6f4b6f1ad22fd922561ef8700f8b44829ae2611abc0379ccd7ba1abd858be36"
+    },
+    {
+      "path": "scripts/manage_native_video_project.ps1",
+      "bytes": 3121,
+      "sha256": "fac89341f34825fbc9a930c63b0af6f70ec6cc80f20769cec2b5e836f786cfa8"
+    },
+    {
+      "path": "scripts/native_video_backend.py",
+      "bytes": 23311,
+      "sha256": "f122ddeb5d825e4f1ed8521edd83bafcc71676059d3620f99166707624495ffb"
+    },
+    {
+      "path": "scripts/native_video_canvas_layout.py",
+      "bytes": 3927,
+      "sha256": "41c33dde5cf757affeb83eaab6cbc1b6868c90856087a3815c80a4f1920c36ce"
+    },
+    {
+      "path": "scripts/native_video_chunks.py",
+      "bytes": 6615,
+      "sha256": "743cbfb170dee9b09c69bcff9f9d60467e0bd2dca9126fa9fa9144e9c68680d9"
+    },
+    {
+      "path": "scripts/native_video_contract.py",
+      "bytes": 47027,
+      "sha256": "3a6ce7de683f33faf71c82b1f7f8dc181e8814659d7999a574253316dd4afdaf"
+    },
+    {
+      "path": "scripts/native_video_cuda_backend.py",
+      "bytes": 29256,
+      "sha256": "b23e2675a507ec7919b775f2e1feb3b8f2ae57af42f92011eaa54e87ba15c0d6"
+    },
+    {
+      "path": "scripts/native_video_cuda_runner.py",
+      "bytes": 25510,
+      "sha256": "96c8aa0e184de957fcc2c30ef83add5302f2fb00e0ef53b89665838bffa8a207"
+    },
+    {
+      "path": "scripts/native_video_desktop_bridge.py",
+      "bytes": 145824,
+      "sha256": "9019a8c2ff626facc2ae3e9566e701b36d6eb8b9d8390e2368737a9f329c0f4c"
+    },
+    {
+      "path": "scripts/native_video_editing_contract.py",
+      "bytes": 19171,
+      "sha256": "a7c0a2c334a67a6dc8d2b270c630085998be23fb26e704b7cba274cd03f1affe"
+    },
+    {
+      "path": "scripts/native_video_editing_evidence.py",
+      "bytes": 20891,
+      "sha256": "f0cd30579c34619bf24d9f5d9d93ca77916fa2dc6d2ad0c9ffd10041feb56870"
+    },
+    {
+      "path": "scripts/native_video_editing_policy.py",
+      "bytes": 52100,
+      "sha256": "da8b49c57fccd2a11757e45e3f89e3da25256dd7332ddac797e7bb3f6fa27886"
+    },
+    {
+      "path": "scripts/native_video_executables.py",
+      "bytes": 1555,
+      "sha256": "090f028f26a5835402f083d22e5836562f08c8366d9b08cd4ede4bbb7a09af35"
+    },
+    {
+      "path": "scripts/native_video_migrations.py",
+      "bytes": 6409,
+      "sha256": "7cb9549c4b3aedbd37b0bba5884b5f5291e41cdebad5328f774eb529a6039fa0"
+    },
+    {
+      "path": "scripts/native_video_mlx_runner.py",
+      "bytes": 38222,
+      "sha256": "9141df3972758cbc1d2b462f154bfd834e330b194ab46fcfde79837b64e16210"
+    },
+    {
+      "path": "scripts/native_video_pipeline.py",
+      "bytes": 253134,
+      "sha256": "576c85a07998e0eb40a36c4da8ac0adcbaaeebdd00542a8feedfa739e190770e"
+    },
+    {
+      "path": "scripts/native_video_production.py",
+      "bytes": 127608,
+      "sha256": "1e35afbb4611250fd27e25e852f87211e9582a7590c32704fc4c78ce48e15ea6"
+    },
+    {
+      "path": "scripts/native_video_progress.py",
+      "bytes": 6771,
+      "sha256": "12132b00d7a4b0c121c901491ccae9c3b72476497e9780b7c4285ab615ae8a96"
+    },
+    {
+      "path": "scripts/native_video_report_contract_canary.py",
+      "bytes": 8757,
+      "sha256": "46b1d95236763c2dfcc150fe4d7b812ade41da0bfef27068d7982bec8005d565"
+    },
+    {
+      "path": "scripts/native_video_retrieval_contract.py",
+      "bytes": 28377,
+      "sha256": "6d6c7ac14c2ffa8dbc53663726e089c0637504be8cc185516f4d5182f2417106"
+    },
+    {
+      "path": "scripts/native_video_retrieval_documents.py",
+      "bytes": 12413,
+      "sha256": "263efbbf491c76b8a10ec7a98736f14bd65ff8aa6890232fc206d5a7dcef571c"
+    },
+    {
+      "path": "scripts/native_video_retrieval_encoder.py",
+      "bytes": 36093,
+      "sha256": "3ea2ec0feb4c1b4817c6e5be29713964224940ffa644cfc69a5707d7d7a92400"
+    },
+    {
+      "path": "scripts/native_video_retrieval_processor.py",
+      "bytes": 25300,
+      "sha256": "8ec5809bdb3f3377f68e9b1a9debd77f6a6fd16d73b16e37505607e1b254ce5f"
+    },
+    {
+      "path": "scripts/native_video_retrieval_v2.py",
+      "bytes": 24582,
+      "sha256": "9da2d36af64263192b339f22219de824e11c570ada29a874bd5944a76e91c48d"
+    },
+    {
+      "path": "scripts/native_video_semantic_canary.py",
+      "bytes": 22232,
+      "sha256": "2f392c1a32fe8a8c4de558fd1f88e3572375d5b8e29302c29b2cade158019b04"
+    },
+    {
+      "path": "scripts/native_video_store.py",
+      "bytes": 19266,
+      "sha256": "ef79f1c640196b0d42695177dbc327adb307221309b79af8e099279f085bcdbd"
+    },
+    {
+      "path": "scripts/native_video_v7_experimental.sh",
+      "bytes": 2175,
+      "sha256": "6084fc4a013c9e3f806c0638a3e02f93bc8b23939175994f74071afa4b5faf23"
+    },
+    {
+      "path": "scripts/native_video_workbench.py",
+      "bytes": 31012,
+      "sha256": "bf247d65bc56f7adadd21fd37f8abba8531394b182393eaa1647cf5b16bf4e85"
+    },
+    {
+      "path": "scripts/rejudge_native_video_v8.py",
+      "bytes": 11995,
+      "sha256": "5b85ef450177f1bf5eb3f2305516eecf7597ecd69edd84b948400317267771ff"
+    },
+    {
+      "path": "scripts/run_native_video_retrieval_selftest.py",
+      "bytes": 11011,
+      "sha256": "9457d246fdcef70f20509dd93c822d5893e79c54dd3925e79bc549c4e5f686d7"
+    },
+    {
+      "path": "scripts/run_retrieval_selftest.ps1",
+      "bytes": 1188,
+      "sha256": "83b42fcb97e69420f79c4661b99d9ad35866eb1abf23cc500bf182890b83c41d"
+    },
+    {
+      "path": "scripts/run_review_mac_contract.py",
+      "bytes": 1568,
+      "sha256": "077a3b4985afdc790d7662eaa921d89ef4523c20f04baae9bafbd874cf3de243"
+    },
+    {
+      "path": "scripts/run_review_offline_tests.py",
+      "bytes": 1781,
+      "sha256": "2612e40c182f2e7e26d0458d848781a45a1654fddec80961fabd2054dbe77a89"
+    },
+    {
+      "path": "scripts/search_native_video_retrieval.py",
+      "bytes": 22017,
+      "sha256": "306d1a5e150041d010dc8b42d9b2a43846d550380811950ba38af6912a663fee"
+    },
+    {
+      "path": "scripts/search_native_video_retrieval_v2.py",
+      "bytes": 22223,
+      "sha256": "d6bb2cf13700fdfa8d45885b8d9418ccdbdb1b262c43ec586e7838dd4767afa8"
+    },
+    {
+      "path": "scripts/search_retrieval.ps1",
+      "bytes": 1217,
+      "sha256": "87c66fd064a0c2f21f2b6f73b8ec9bedc4d4c031a44e02b7e0a9f7500cce9012"
+    },
+    {
+      "path": "scripts/uninstall_native_video_workbench_app.ps1",
+      "bytes": 1620,
+      "sha256": "8ddc4a3879b383ca49f8dbfc2dac1a9bc8a0d90a6c17712a21d949216ff4efe1"
+    },
+    {
+      "path": "scripts/verify_retrieval_model_bundle.py",
+      "bytes": 2374,
+      "sha256": "621d2ded7a0b950c8c1e493e0e80fe1e46ec420c1cb7238ef182e1cba03b71af"
+    },
+    {
+      "path": "tests/__init__.py",
+      "bytes": 75,
+      "sha256": "fca5a3d65ade1d0b1a094bf2997039d39b2a9d6bf521b582ca0d6212f361365b"
+    },
+    {
+      "path": "tests/native_video_claim_fixtures.py",
+      "bytes": 6933,
+      "sha256": "39f62e06f060c863358d26e440a2d0f956d2d4e9358237265640d9f076ac99be"
+    },
+    {
+      "path": "tests/test_native_video_canvas_layout.py",
+      "bytes": 2190,
+      "sha256": "2d9821875435d8e91a011ba6d08150cdb0b4fdb30b8a188f5d1eda1722145c0c"
+    },
+    {
+      "path": "tests/test_native_video_contract.py",
+      "bytes": 17442,
+      "sha256": "28ca938c0b756100ca5343c8ec6cf01a14cd468b549c059eceff4ec208e3d8ad"
+    },
+    {
+      "path": "tests/test_native_video_desktop_bridge.py",
+      "bytes": 59155,
+      "sha256": "31ed47d23b812a261219201257dd6c52060994f694266caabd0039fb9c71b41a"
+    },
+    {
+      "path": "tests/test_native_video_final_gates.py",
+      "bytes": 16361,
+      "sha256": "0d8b586bb0d924c9c17d6d16d9aa8dc59ed0e7906c64697f9053753a785bcb22"
+    },
+    {
+      "path": "tests/test_native_video_media_selection.py",
+      "bytes": 48846,
+      "sha256": "85515353a7de092e802ca16abb3cd9c49b3c89a4cec05ce431784d3d51ceb4f0"
+    },
+    {
+      "path": "tests/test_native_video_migrations.py",
+      "bytes": 4701,
+      "sha256": "51b58a8a4dce263051c4a3f7c03c7e11d84f4f4622cea624941ae60268bdbf21"
+    },
+    {
+      "path": "tests/test_native_video_native_app.py",
+      "bytes": 23287,
+      "sha256": "67be70a687f3092199622be5a25abd3308ba9b03455a6a8a5db761b5fa02d91a"
+    },
+    {
+      "path": "tests/test_native_video_phase2.py",
+      "bytes": 14818,
+      "sha256": "69b5cdd88cd35fe9ac34ccd3aea044d129a498f176e7b519f08ccfd888e59149"
+    },
+    {
+      "path": "tests/test_native_video_pipeline.py",
+      "bytes": 18242,
+      "sha256": "09bffc5c73962ea3f671f4bf1df993e0c86564c5697bd0b9fe15157d86943802"
+    },
+    {
+      "path": "tests/test_native_video_production.py",
+      "bytes": 36896,
+      "sha256": "608bb7ccd877174a2295e252919146ac47f0ad5d45b248fa1d74fd6a0cc6cdbf"
+    },
+    {
+      "path": "tests/test_native_video_progress.py",
+      "bytes": 10600,
+      "sha256": "92c75424cb18891f9b799353cf413b85047332d86b5d6e61c6c95888e490fc7c"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_delivery.py",
+      "bytes": 43846,
+      "sha256": "8ce2728950fe66cb769d4c8d1466253db99e7598d0910bec4d6b0bc1a4b1bf42"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_documents.py",
+      "bytes": 6955,
+      "sha256": "63f5c7463168a40d7f0a3666d2df99f41c177286ad1a5e2f0dbc7835e24faf81"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_encoder.py",
+      "bytes": 36353,
+      "sha256": "542389e75a90430a9e1c1aafdf54de0e023c1b89f140b7b4a1f3c1548ad1d84b"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_index.py",
+      "bytes": 70571,
+      "sha256": "c67df06e85f3bdc09cc346850f8db4142d00e6d44647b37e0c11e0bbf2cb5349"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_production.py",
+      "bytes": 46885,
+      "sha256": "6c8528e7bfbe47713a7e8eed4b5dcdf7926b50f54a56df1653fe7eb4acb1950d"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_search.py",
+      "bytes": 23522,
+      "sha256": "00c7794bcdce75b207b642069735a5d99616966a947aef764e8e36f6a4fcf9df"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_selftest.py",
+      "bytes": 9725,
+      "sha256": "17a01e8fe93ff9e4d9f1f1333b7b078fdfd6d8cad7a2ef7a02af8d7c9971c5eb"
+    },
+    {
+      "path": "tests/test_native_video_retrieval_v2.py",
+      "bytes": 58154,
+      "sha256": "c2781fed9bd18025e80f7c374484262f02483485b45883b0dce88ecb06f44003"
+    },
+    {
+      "path": "tests/test_native_video_review_modes.py",
+      "bytes": 12504,
+      "sha256": "340118b6fb604be6addba9c73ca5e418c990cf4eab3cd6efccab8a27fb83980a"
+    },
+    {
+      "path": "tests/test_native_video_runtime_telemetry.py",
+      "bytes": 30256,
+      "sha256": "8f09c309513eb76dad1ebc9a04f7ac1faa37ff97ad534f33409af51efeb5f1d7"
+    },
+    {
+      "path": "tests/test_native_video_v8.py",
+      "bytes": 93447,
+      "sha256": "eda7069749b07b4c5f781f79e98e1cf20b6646ee2d966b899b1f5ec35b1f898b"
+    },
+    {
+      "path": "tests/test_native_video_v9_editing_index.py",
+      "bytes": 53347,
+      "sha256": "39b8df71243184bf6d04492a3497f6a17607b7baaecd0a4fc79b8ab6628e49ad"
+    },
+    {
+      "path": "tests/test_public_source_export.py",
+      "bytes": 4528,
+      "sha256": "770d526bf5927922a234e665343db3b1d549478af58a6d61ca7e76c2e3eae802"
+    },
+    {
+      "path": "workbench/app.css",
+      "bytes": 44704,
+      "sha256": "4b440755425a83bb3bf724ee91af2071a32bde461b51952a6ffe5582a5b596d2"
+    },
+    {
+      "path": "workbench/app.js",
+      "bytes": 75061,
+      "sha256": "7595f601c8ca063f9a99e451ec521b26a57ec9310213d7f94ecada65da090b89"
+    },
+    {
+      "path": "workbench/index.html",
+      "bytes": 22356,
+      "sha256": "e93d5e8f8a6a72a168dbb27a097a7012099a4c902dfc153f7994a1185347a665"
+    }
+  ]
+}

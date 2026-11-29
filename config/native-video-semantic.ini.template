@@ -1,0 +1,17 @@
+; Native Video Semantic - local-only configuration template
+; Run scripts\install_native_video_semantic_app.ps1 to generate real values.
+[NativeVideoSemantic]
+ProjectRoot=<ABSOLUTE_WINDOWS_PROJECT_ROOT>
+PythonExe=<ABSOLUTE_PINNED_PYTHON_EXE>
+Database=<ABSOLUTE_ACCEPTED_RETRIEVAL_DATABASE>
+Contract=<ABSOLUTE_RETRIEVAL_CONTRACT_JSON>
+ModelBundleLock=<ABSOLUTE_RETRIEVAL_MODEL_BUNDLE_LOCK_JSON>
+ExpectedBundleSha256=<APPROVED_64_CHARACTER_BUNDLE_SHA256>
+; The lock must remain in the root of the complete, already-local bundle;
+; startup verifies its exact inventory and identity against RETRIEVAL_CONTRACT.
+Device=cuda
+DataRoot=<ABSOLUTE_LOCAL_APP_DATA_ROOT>
+FFplayExe=<ABSOLUTE_FFPLAY_EXE_OR_EMPTY>
+; Optional HF_HOME root for an approved offline cache outside the project.
+; Leave empty to preserve the direct-script project-root\models default.
+ModelCacheRoot=<ABSOLUTE_HF_HOME_CACHE_ROOT_OR_EMPTY>

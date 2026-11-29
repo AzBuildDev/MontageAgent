@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "path": "contracts/MODE_SEMANTICS.json",
+      "sha256": "2a203b4fffb5e53439d2fce5777627d75cc793ca5a16f8c1db93751011b46910"
+    },
+    {
+      "path": "contracts/REASON_SYNTHESIS.json",
+      "sha256": "1ea1c4571c4484e988ed1509c5ec6b21a3c33dfc3788f0b0ea90e20746e90ae8"
+    },
+    {
+      "path": "contracts/retrieval_v2_contract.schema.json",
+      "sha256": "3fa308e41683da2fd5dcf97feb511b738f08738e01c291e6c55c2548ee622caf"
+    },
+    {
+      "path": "contracts/siglip2_model_lock_metadata.json",
+      "sha256": "62e048dfd36155ccdee5b976ee3fc2c674e9b95e01a3396ee37d36203dfeca84"
+    }
+  ],
+  "authority_revision": "2026-09-26-segment-status-1",
+  "format": "native-video-retrieval-v2-authority-manifest-1",
+  "schema_sha256": "3fa308e41683da2fd5dcf97feb511b738f08738e01c291e6c55c2548ee622caf",
+  "storage_boundary": {
+    "external_contract": "native-video-retrieval-contract-2",
+    "frozen_retrieval_v1_compatible": false,
+    "storage_contract_version": "native-video-retrieval-contract-1"
+  }
+}

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="workbench-token" content="__WORKBENCH_TOKEN__">
+  <title>Native Video 工作台</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-project" viewBox="0 0 24 24">
+      <path d="M4 5.5h6l1.7 2H20v11H4z"></path>
+      <path d="M4 9h16"></path>
+    </symbol>
+    <symbol id="icon-media" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+      <path d="m9 9 6 3-6 3z"></path>
+    </symbol>
+    <symbol id="icon-process" viewBox="0 0 24 24">
+      <path d="M5 17V7m4 13V4m5 13V7m5 13V4"></path>
+    </symbol>
+    <symbol id="icon-review" viewBox="0 0 24 24">
+      <path d="M5 4h14v16H5z"></path>
+      <path d="m8 12 2.3 2.3L16 8.6"></path>
+    </symbol>
+    <symbol id="icon-acceptance" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path d="m8.5 12 2.2 2.2 4.8-5"></path>
+    </symbol>
+    <symbol id="icon-delivery" viewBox="0 0 24 24">
+      <path d="M5 8h14v11H5z"></path>
+      <path d="M8 8V5h8v3m-4 3v5m-2-2 2 2 2-2"></path>
+    </symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 16V5m-4 4 4-4 4 4"></path>
+      <path d="M5 14v5h14v-5"></path>
+    </symbol>
+    <symbol id="icon-drive" viewBox="0 0 24 24">
+      <path d="M5 7h14l2 8v3H3v-3z"></path>
+      <path d="M3 15h18m-5 0v.1"></path>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="titlebar">
+      <div class="brand-lockup">
+        <div class="app-mark" aria-hidden="true"><span>N</span><span>V</span></div>
+        <div class="brand-copy">
+          <strong>Native Video</strong>
+          <span>Windows Production Workbench</span>
+        </div>
+      </div>
+
+      <div class="project-title">
+        <span class="eyebrow">当前项目</span>
+        <strong id="project-subtitle">正在读取本地项目</strong>
+      </div>
+
+      <div class="top-status">
+        <div id="connection-state" class="connection-chip" data-state="loading">
+          <span class="status-light" aria-hidden="true"></span>
+          <span>连接中</span>
+        </div>
+        <div class="gpu-chip" title="RTX 实时状态">
+          <div class="gpu-copy">
+            <strong id="gpu-state">GPU 未读取</strong>
+            <span id="gpu-detail">等待本地遥测</span>
+          </div>
+          <div class="mini-meter" aria-hidden="true">
+            <span id="gpu-header-meter"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="tabs" role="tablist" aria-label="工作台页面">
+          <button id="tab-project" class="tab active" type="button" role="tab"
+                  aria-selected="true" aria-controls="view-project"
+                  data-view="project" tabindex="0">
+            <svg aria-hidden="true"><use href="#icon-project"></use></svg>
+            <span>项目</span>
+          </button>
+          <button id="tab-media" class="tab" type="button" role="tab"
+                  aria-selected="false" aria-controls="view-media"
+                  data-view="media" tabindex="-1">
+            <svg aria-hidden="true"><use href="#icon-media"></use></svg>
+            <span>素材</span>
+            <b id="media-nav-count" class="nav-count">0</b>
+          </button>
+          <button id="tab-processing" class="tab" type="button" role="tab"
+                  aria-selected="false" aria-controls="view-processing"
+                  data-view="processing" tabindex="-1">
+            <svg aria-hidden="true"><use href="#icon-process"></use></svg>
+            <span>分析</span>
+            <b id="processing-nav-count" class="nav-count">0</b>
+          </button>
+          <button id="tab-review" class="tab" type="button" role="tab"
+                  aria-selected="false" aria-controls="view-review"
+                  data-view="review" tabindex="-1">
+            <svg aria-hidden="true"><use href="#icon-review"></use></svg>
+            <span>异常复核</span>
+            <b id="review-nav-count" class="nav-count warning">0</b>
+          </button>
+          <button id="tab-acceptance" class="tab" type="button" role="tab"
+                  aria-selected="false" aria-controls="view-acceptance"
+                  data-view="acceptance" tabindex="-1">
+            <svg aria-hidden="true"><use href="#icon-acceptance"></use></svg>
+            <span>验收</span>
+          </button>
+          <button id="tab-delivery" class="tab" type="button" role="tab"
+                  aria-selected="false" aria-controls="view-delivery"
+                  data-view="delivery" tabindex="-1">
+            <svg aria-hidden="true"><use href="#icon-delivery"></use></svg>
+            <span>交付</span>
+          </button>
+        </nav>
+
+        <div class="privacy-card">
+          <span class="privacy-icon" aria-hidden="true">⌁</span>
+          <div>
+            <strong>LOCAL ONLY</strong>
+            <span>视频、帧与数据库不离开本机</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section id="view-project" class="view active" role="tabpanel"
+                 aria-labelledby="tab-project">
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">PRODUCTION CONTROL</span>
+              <h1>项目总览</h1>
+              <p>从素材身份到 Mac 交付的完整本地链路。</p>
+            </div>
+            <span id="project-health" class="large-status">正在检查</span>
+          </div>
+
+          <div class="summary-grid" id="project-summary"></div>
+
+          <div class="dashboard-grid dashboard-grid-primary">
+            <section class="panel workflow-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">PIPELINE</span>
+                  <h2>生产链路</h2>
+                </div>
+                <span class="muted">Windows → Mac</span>
+              </div>
+              <div id="pipeline-flow" class="pipeline-flow"></div>
+            </section>
+
+            <section class="panel system-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">SYSTEM</span>
+                  <h2>RTX 与存储</h2>
+                </div>
+                <span id="system-health" class="tag">读取中</span>
+              </div>
+              <div id="system-overview"></div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>最近事件</h2>
+                <span class="muted">任务记录只写入 project.sqlite</span>
+              </div>
+              <div id="recent-events" class="event-list empty">暂无事件</div>
+            </section>
+            <section class="panel">
+              <details class="identity-details">
+                <summary>
+                  <span>
+                    <span class="eyebrow">IMMUTABLE IDENTITY</span>
+                    <strong>配置身份</strong>
+                  </span>
+                  <span class="summary-hint">查看哈希与路径</span>
+                </summary>
+                <dl id="identity-list" class="definition-grid"></dl>
+              </details>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-media" class="view" role="tabpanel"
+                 aria-labelledby="tab-media" hidden>
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">MEDIA INTAKE</span>
+              <h1>第 1 步 · 素材预检</h1>
+              <p>只检查视频能否读取、记录规格与 SHA；不会启动 Qwen 或 Gemma，也不会复制大视频。</p>
+            </div>
+            <div class="header-actions">
+              <label class="check-control">
+                <input id="full-decode" type="checkbox">
+                <span>全文件解码检查</span>
+              </label>
+              <button id="preflight-button" class="primary" type="button">
+                开始预检
+              </button>
+            </div>
+          </div>
+
+          <section id="media-mode-note" class="mode-note" aria-live="polite"></section>
+          <section id="preflight-progress" class="operation-progress-card panel"
+                   aria-live="polite"></section>
+
+          <section id="media-dropzone" class="drop-zone panel" tabindex="0"
+                   role="button" aria-label="拖入素材或选择素材文件">
+            <input id="media-file-picker" type="file" accept="video/*,.mxf"
+                   multiple hidden>
+            <input id="media-folder-picker" type="file" accept="video/*,.mxf"
+                   multiple webkitdirectory hidden>
+            <div class="drop-icon" aria-hidden="true">
+              <svg><use href="#icon-upload"></use></svg>
+            </div>
+            <div class="drop-copy">
+              <h2>把素材或文件夹拖到这里</h2>
+              <p>即时读取设备、帧率、分辨率、编码与色彩规格；大视频不会经过浏览器上传。</p>
+              <div class="drop-actions">
+                <button id="choose-files-button" type="button">选择文件</button>
+                <button id="choose-folder-button" type="button">选择文件夹</button>
+              </div>
+            </div>
+            <div class="drop-boundary">
+              <svg aria-hidden="true"><use href="#icon-drive"></use></svg>
+              <span>仅匹配当前素材根目录</span>
+            </div>
+          </section>
+
+          <div id="drop-inspector" class="drop-inspector" hidden>
+            <div class="inspector-heading">
+              <div>
+                <span class="eyebrow">DROP INSPECTOR</span>
+                <h2>拖入素材规格</h2>
+              </div>
+              <div class="header-actions">
+                <button id="clear-dropped-button" type="button">清除</button>
+                <button id="scan-dropped-button" class="primary" type="button"
+                        disabled>预检已匹配素材</button>
+                <button id="enqueue-dropped-button" type="button"
+                        disabled>建立所选任务</button>
+              </div>
+            </div>
+            <div id="drop-spec-list" class="drop-spec-list"></div>
+          </div>
+
+          <div class="summary-grid compact" id="media-summary"></div>
+          <div class="operation-line" aria-live="polite">
+            <span id="preflight-operation"></span>
+          </div>
+
+          <div class="table-wrap media-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>素材</th>
+                  <th>拍摄设备</th>
+                  <th>画面规格</th>
+                  <th>编码与色彩</th>
+                  <th>文件与 SHA</th>
+                  <th>预检状态</th>
+                </tr>
+              </thead>
+              <tbody id="media-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-processing" class="view" role="tabpanel"
+                 aria-labelledby="tab-processing" hidden>
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">LOCAL INFERENCE</span>
+              <h1>第 2–3 步 · 双模型分析</h1>
+              <p>先建立分析任务，再点“启动分析”；Qwen 理解画面，Gemma 独立盲审与综合。</p>
+            </div>
+            <div class="header-actions queue-actions">
+              <button id="enqueue-button" type="button">建立缺失任务</button>
+              <button id="run-button" class="primary" type="button"
+                      title="启动队列">启动分析</button>
+              <button id="pause-button" type="button"
+                      title="当前任务完成后暂停">暂停</button>
+              <button id="cancel-button" class="danger" type="button"
+                      title="取消队列与活动任务">取消</button>
+            </div>
+          </div>
+
+          <section id="analysis-start-guide" class="start-guide" aria-live="polite"></section>
+
+          <section class="panel analysis-stage">
+            <div id="analysis-current" class="analysis-current"></div>
+            <div id="analysis-progress" class="analysis-progress"></div>
+            <div id="analysis-telemetry" class="analysis-telemetry"></div>
+          </section>
+
+          <div class="dashboard-grid processing-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">MODEL PASSES</span>
+                  <h2>当前阶段</h2>
+                </div>
+                <span id="queue-state" class="tag">队列读取中</span>
+              </div>
+              <div id="role-progress" class="role-progress"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">THROUGHPUT</span>
+                  <h2>任务速度</h2>
+                </div>
+                <span class="muted">源视频秒 / 墙钟秒</span>
+              </div>
+              <div id="throughput-chart" class="throughput-chart"></div>
+            </section>
+          </div>
+
+          <div class="summary-grid compact" id="processing-summary"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>素材</th>
+                  <th>状态</th>
+                  <th>阶段 / 进度</th>
+                  <th>尝试</th>
+                  <th>恢复方式</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-review" class="view" role="tabpanel"
+                 aria-labelledby="tab-review" hidden>
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">HUMAN REVIEW</span>
+              <h1>异常复核</h1>
+              <p>人工决定追加写入工作库，绝不覆盖模型证据与正式语义报告。</p>
+            </div>
+            <div class="header-actions">
+              <label>筛选
+                <select id="anomaly-filter">
+                  <option value="all">全部异常</option>
+                  <option value="disputed_fact">争议事实</option>
+                  <option value="candidate_fact">候选事实</option>
+                  <option value="low_confidence_fact">低置信事实</option>
+                  <option value="technical_failure">技术失败</option>
+                  <option value="timestamp_error">时间异常</option>
+                </select>
+              </label>
+              <label class="check-control">
+                <input id="hide-reviewed" type="checkbox" checked>
+                <span>隐藏已复核</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="review-layout">
+            <section class="panel review-queue">
+              <div class="panel-heading">
+                <h2>待复核证据</h2>
+                <span id="anomaly-count" class="tag warning">0</span>
+              </div>
+              <div class="table-wrap review-anomaly-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>素材与时间</th>
+                      <th>异常</th>
+                      <th>字段 / 值</th>
+                      <th>证据状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anomaly-table"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <aside class="panel review-inspector">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">APPEND ONLY</span>
+                  <h2>记录人工决定</h2>
+                </div>
+              </div>
+              <form id="review-form" class="review-form">
+                <label>目标类型
+                  <select name="target_type">
+                    <option value="fact">事实</option>
+                    <option value="segment">片段</option>
+                    <option value="clip">视频</option>
+                  </select>
+                </label>
+                <label>目标 ID<input name="target_id" required></label>
+                <label>决定
+                  <select name="decision">
+                    <option value="keep_disputed">保持争议</option>
+                    <option value="exclude_from_planning">不参与规划</option>
+                    <option value="accept_qwen">接受 Qwen</option>
+                    <option value="accept_gemma">接受 Gemma</option>
+                    <option value="confirm_stable">确认稳定</option>
+                    <option value="reject_fact">拒绝事实</option>
+                  </select>
+                </label>
+                <label>操作人<input name="reviewer" required></label>
+                <label>原因<input name="reason" required></label>
+                <button type="submit" class="primary">记录复核</button>
+              </form>
+            </aside>
+          </div>
+
+          <section class="panel review-history-panel">
+            <div class="panel-heading"><h2>复核历史</h2></div>
+            <div id="review-list" class="review-list empty">暂无人工复核</div>
+          </section>
+        </section>
+
+        <section id="view-acceptance" class="view" role="tabpanel"
+                 aria-labelledby="tab-acceptance" hidden>
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">QUALITY GATE</span>
+              <h1>质量验收</h1>
+              <p>硬错误会阻断交付；模型一致率等建议项单独显示，不冒充全绿。</p>
+            </div>
+            <button id="acceptance-button" class="primary" type="button">
+              运行质量验收
+            </button>
+          </div>
+
+          <section id="quality-visual" class="panel quality-visual"></section>
+          <div class="summary-grid compact" id="quality-summary"></div>
+
+          <div class="dashboard-grid acceptance-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>验收检查</h2>
+                <span class="muted">正式交付会再次执行媒体重放审计</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>检查项</th>
+                      <th>实际值</th>
+                      <th>阈值</th>
+                      <th>级别</th>
+                      <th>结果</th>
+                    </tr>
+                  </thead>
+                  <tbody id="checks-table"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">CAPABILITIES</span>
+                  <h2>自动化能力边界</h2>
+                </div>
+              </div>
+              <div id="capability-list" class="capability-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-delivery" class="view" role="tabpanel"
+                 aria-labelledby="tab-delivery" hidden>
+          <div class="view-header">
+            <div>
+              <span class="eyebrow">MAC HANDOFF</span>
+              <h1>版本化交付</h1>
+              <p>每次生成新版本，锁定数据库身份并在交付前执行严格审计。</p>
+            </div>
+            <button id="delivery-button" class="primary" type="button">
+              生成正式 Mac 数据交付包
+            </button>
+          </div>
+
+          <section id="delivery-readiness" class="panel delivery-readiness"></section>
+
+          <div class="dashboard-grid delivery-grid">
+            <section class="panel handoff-card">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">RUNTIME DELIVERY</span>
+                  <h2>正式数据交付</h2>
+                </div>
+                <span class="tag good">Mac 运行必需</span>
+              </div>
+              <p>包含只读 semantic-index.sqlite、IMPORT_MANIFEST、验收摘要、交付锁与校验文件；不含视频、帧、模型或 project.sqlite。</p>
+              <div class="handoff-chain">
+                <span>严格媒体审计</span><i></i>
+                <span>Immutable DB</span><i></i>
+                <span>SHA-256</span><i></i>
+                <span>版本锁</span>
+              </div>
+            </section>
+
+            <section class="panel handoff-card secondary">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">DEVELOPMENT HANDOFF</span>
+                  <h2>Mac 开发交接</h2>
+                </div>
+                <span class="tag">独立流程</span>
+              </div>
+              <p>开发源码包与正式数据包保持分层。Windows 工作台只生成正式数据交付，不把源码或媒体混入运行包。</p>
+            </section>
+          </div>
+
+          <div class="operation-line" aria-live="polite">
+            <span id="delivery-operation"></span>
+          </div>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>交付版本历史</h2>
+              <span class="muted">历史版本永不覆盖</span>
+            </div>
+            <div id="delivery-list" class="delivery-list empty">暂无正式交付</div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" data-tone="info"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

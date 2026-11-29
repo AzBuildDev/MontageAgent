@@ -1,0 +1,132 @@
+{
+  "status": "INTERNAL_REVIEW_ONLY_NOT_FOR_PUBLIC_DISTRIBUTION",
+  "version": "Windows Retrieval v2 Final Repair 2026-09-26 / native App 1.1.0",
+  "origin_root": "original_workspace (specified by requester; absolute machine path omitted)",
+  "source_tree": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/source/Windows-Retrieval",
+  "accepted_app": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/app/Native Video Semantic-Final-Repaired-20260926",
+  "source_archive": {
+    "sha256": "f7046b906d32e7ed743f1bfa2dc7e32d2561d2f0dc3f5605a133393068292fee",
+    "bytes": 661841,
+    "path": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/Windows-Retrieval-v2-Final-Repaired-Source-20260926.zip"
+  },
+  "app_archive": {
+    "sha256": "6959be72271621a0bc55d5c3ad6c413b8b40df517259cec127899b01240458f3",
+    "bytes": 40583,
+    "path": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/Windows-Retrieval-v2-Final-Repaired-App-20260926.zip"
+  },
+  "original_source_inventory": {
+    "entries_verified": 129,
+    "mismatches": 0,
+    "sha256": "5fe4c1d8cc1cfb0555f6b300aefa92e034e0c913fb990bf258443e8cbc8e7997"
+  },
+  "historical_acceptance": {
+    "windows_tests_run": 467,
+    "skipped": 1,
+    "failures": 0,
+    "note": "Report wording says 467 passed; raw unittest is Ran 467 / OK skipped=1, i.e. 466 passed.",
+    "mac_authority_validator_exit": 0,
+    "coverage_external": 22,
+    "coverage_database": 22,
+    "coverage_differences": 0,
+    "source_archive_entries": 131,
+    "inventoried_entries": 129
+  },
+  "evidence_fingerprints_only": {
+    "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/FINAL_ACCEPTANCE_REPORT.md": {
+      "name": "FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "6d3389df93217460f00658c5ab76a3db1705e000301c73732842ab09c3d1089b",
+      "bytes": 2854
+    },
+    "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/evidence/24-windows-final-source-full-tests.exitcode.txt": {
+      "name": "24-windows-final-source-full-tests.exitcode.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "bytes": 3
+    },
+    "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/evidence/26-source-zip-final-inventory-verify.json": {
+      "name": "26-source-zip-final-inventory-verify.json",
+      "sha256": "5d04e9b57e185f9ee727a37fab9305c2043a89ca140291e0b5c8d4eae1a7ecf5",
+      "bytes": 107
+    },
+    "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/evidence/27-final-authority-coverage-diff.json": {
+      "name": "27-final-authority-coverage-diff.json",
+      "sha256": "e36d4267a8db18559efaa6c7b816bae0ea3b8022d00607c6508cf9a112d7d8df",
+      "bytes": 103
+    },
+    "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/evidence/28-final-package.exitcodes.txt": {
+      "name": "28-final-package.exitcodes.txt",
+      "sha256": "6acb05bcae17f9c45add5281a801f11b6d3e6616ca2206c1d575114c3833af37",
+      "bytes": 35
+    }
+  },
+  "binary_comparison": {
+    "accepted": {
+      "name": "Native Video Semantic.exe",
+      "sha256": "b47a686b73378d5596fdff5a0532cf13f927952b07d10b612507d06b1dc2ae89",
+      "bytes": 89600
+    },
+    "rebuilt": {
+      "name": "Native Video Semantic.exe",
+      "sha256": "30f411a5d8db780fcef11ed6de2c3d640fa274dc04822f2c2387d80908afbc71",
+      "bytes": 89600
+    },
+    "different_bytes": 20,
+    "only_differences": [
+      {
+        "field": "PE COFF TimeDateStamp",
+        "offset": 136,
+        "bytes": 4
+      },
+      {
+        "field": "CLR ModuleVersionId",
+        "offset": 78872,
+        "bytes": 16
+      }
+    ],
+    "normalized_sha256": "de184a263a613a5e9c44798203e042b7e22a4f1c06cf2c0f493b6be7bdda9f0e",
+    "compiler_file_version": "4.8.9221.0 built by: NET481REL1LAST_25H2",
+    "authenticode_accepted": "NotSigned",
+    "authenticode_rebuilt": "NotSigned"
+  },
+  "candidates": [
+    {
+      "candidate": "Current workspace / Build43 pointer",
+      "record": "CURRENT_WINDOWS_HANDOFF.md",
+      "disposition": "Explicitly not a new Build44 acceptance; not selected"
+    },
+    {
+      "candidate": "GUI-Accepted 2026-09-18",
+      "record": "deliveries/Windows-Retrieval-v2-GUI-Accepted-20260918/evidence-stage/Windows-Acceptance-Evidence-GUI-Accepted-20260918/GUI_ACCEPTANCE_20260918.md",
+      "disposition": "Earlier candidate, superseded"
+    },
+    {
+      "candidate": "Standard-Handoff 2026-09-24",
+      "record": "deliveries/Windows-Retrieval-v2-Standard-Handoff-20260924/evidence/28-final-handoff-check.json",
+      "disposition": "Earlier generation, superseded by frozen-status repair"
+    },
+    {
+      "candidate": "State-Repaired 2026-09-25",
+      "record": "deliveries/Windows-Retrieval-v2-State-Repair-20260925/FINAL_ACCEPTANCE_REPORT.md",
+      "disposition": "Equivalent-validator pass recorded; later real frozen Mac validator rejected coverage"
+    },
+    {
+      "candidate": "Final Repair early blocker",
+      "record": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/STRUCTURAL_BLOCKER_REPORT.md",
+      "disposition": "Older frozen authority, superseded by revised authority and final acceptance"
+    },
+    {
+      "candidate": "Final-Repaired 2026-09-26",
+      "record": "deliveries/Windows-Retrieval-v2-Final-Repair-20260925/FINAL_ACCEPTANCE_REPORT.md",
+      "disposition": "Selected; latest located real Mac-authority-accepted v2 record"
+    }
+  ],
+  "packaging_changes": {
+    "excluded": "Private reports, task instructions, legacy baselines, database samples, caches, models, runtime, logs, user configuration and Git history.",
+    "modified_documentation": [
+      "docs/native-video-v9-r2/RETRIEVAL_V1_WINDOWS_RUNBOOK.md",
+      "docs/native-video-v9-r2/RETRIEVAL_V2_WINDOWS_RUNBOOK.md",
+      "README.md"
+    ],
+    "added": "Review instructions, observed dependency version lock, isolated offline runners, test package marker, Mac authority source/contracts, sanitized provenance and inventory.",
+    "implementation_source": "Original scripts, launcher, workbench and test implementation bytes retained; review runners and tests/__init__.py added."
+  }
+}

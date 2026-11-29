@@ -1,0 +1,53 @@
+{
+  "format": "native-video-retrieval-v2-mode-semantics-1",
+  "modes": {
+    "conflict_review": {
+      "adjudicator": "only when a closed reason exists; reuse blind reviewer identity",
+      "pair_must_differ": true,
+      "preserve_conflicts": true,
+      "roles": [
+        "generator",
+        "blind_reviewer",
+        "adjudicator"
+      ]
+    },
+    "fast": {
+      "auto_edit": false,
+      "editing_status": "index_limited",
+      "roles": [
+        "generator"
+      ],
+      "semantic_status": "unverified"
+    },
+    "standard": {
+      "adjudicator": "never",
+      "auto_edit": "only if machine_reviewed/index_ready/no hard-or-soft conflict",
+      "pair_must_differ": true,
+      "roles": [
+        "generator",
+        "blind_reviewer"
+      ]
+    }
+  },
+  "reason_order": [
+    "hard_conflict",
+    "soft_conflict",
+    "role_completeness",
+    "report_completeness",
+    "structured_list_asymmetry"
+  ],
+  "segment_status_derivation": {
+    "authority_revision": "2026-09-26-segment-status-1",
+    "source": "persisted per-segment conflicts and parsed role reports",
+    "priority": [
+      "fast: unverified/index_limited",
+      "hard_conflict: rejected_machine_conflict/index_limited",
+      "soft_conflict: needs_review/index_limited",
+      "role_completeness or report_completeness: unverified/index_limited",
+      "structured_list_asymmetry: stored clip semantic status if unverified or needs_review, otherwise needs_review; index_limited",
+      "no reasons: stored clip semantic and editing statuses"
+    ],
+    "auto_edit": "only for a clean segment with machine_reviewed/index_ready and zero hard or soft conflicts"
+  },
+  "storage_boundary": "native-video-retrieval-contract-1 tables remain frozen v1 storage; this kit is v2 external-contract-only"
+}

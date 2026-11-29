@@ -1,0 +1,54 @@
+{
+  "adjudicator": "required exactly when the emitted reason list is non-empty in conflict_review; reuse blind_reviewer identity",
+  "canonical_order": [
+    "hard_conflict",
+    "soft_conflict",
+    "role_completeness",
+    "report_completeness",
+    "structured_list_asymmetry"
+  ],
+  "format": "native-video-retrieval-v2-reason-synthesis-1",
+  "report_completeness_policy": {
+    "normalization": "lowercase summary; replace underscores and hyphens with spaces; collapse whitespace; substring match against closed aliases",
+    "condition": "subjects is absent or empty and at least one summary category is absent from structured categories",
+    "structured_categories": "people_presence=present contributes person; semantic_labels contribute only the listed closed labels",
+    "structured_subject_labels": ["animal", "buildings", "fields", "food_or_drink", "mountains", "roads", "screen_or_device", "snow", "vegetation", "vehicle", "water_or_lake"],
+    "summary_subject_aliases": {
+      "town_or_residential": ["town", "village", "residential", "built up", "neighborhood", "commercial structures"],
+      "industrial_site": ["industrial", "yard", "port", "factory", "warehouse", "storage facility", "complex", "containers"],
+      "rural_or_farmland": ["rural", "farmland", "field", "fields", "agricultural", "countryside", "farm"],
+      "mountain_or_hill": ["mountain", "mountains", "hill", "hills", "valley", "range"],
+      "road_or_highway": ["road", "roads", "street", "streets", "highway", "lane"],
+      "snow": ["snow", "snowy", "snow-covered", "frozen", "winter"],
+      "fields": ["field", "fields", "farmland"],
+      "roads": ["road", "roads", "street", "streets", "highway"],
+      "mountains": ["mountain", "mountains", "hill", "hills", "range"],
+      "buildings": ["building", "buildings", "houses", "structures"],
+      "water_or_lake": ["lake", "water", "river", "frozen lake"]
+    }
+  },
+  "rules": [
+    {
+      "conflict_count": "count persisted hard and soft conflicts only",
+      "emit": "hard_conflict",
+      "when": "persisted conflict kind is hard"
+    },
+    {
+      "conflict_count": "count persisted hard and soft conflicts only",
+      "emit": "soft_conflict",
+      "when": "persisted conflict kind is soft"
+    },
+    {
+      "emit": "role_completeness",
+      "when": "a required role is absent or incomplete"
+    },
+    {
+      "emit": "report_completeness",
+      "when": "a role report is absent or incomplete"
+    },
+    {
+      "emit": "structured_list_asymmetry",
+      "when": "one side has a non-empty subjects/actions/visible_text/quality_issues list and the other does not"
+    }
+  ]
+}

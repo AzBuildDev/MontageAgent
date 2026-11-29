@@ -1,0 +1,3 @@
+# Test/lint tooling only. Install runtime dependencies from requirements-windows.txt.
+pytest==8.4.2
+ruff==0.12.0

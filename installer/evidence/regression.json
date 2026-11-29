@@ -1,0 +1,117 @@
+{
+  "run": 467,
+  "passed": 440,
+  "skipped": [
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_builds_exact_delivery_and_root_level_zip",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cleanup_preserves_replaced_published_archive",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cleanup_preserves_replaced_published_archive_sha",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cleanup_preserves_replaced_published_directory",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cli_builds_delivery_with_external_receipt",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cli_does_not_overwrite_receipt_that_appears_during_build",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_cli_rejects_receipt_inside_immutable_delivery",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_delivery_inventory_rejects_reparse_root_and_identity_swap",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_identity_safe_cleanup_refuses_reparse_paths",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_identity_safe_cleanup_removes_owned_published_artifacts",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_identity_safe_cleanup_removes_owned_temporary_artifacts",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_identity_safe_cleanup_removes_partial_temporary_archive",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_identity_safe_cleanup_removes_partial_temporary_sha_receipt",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_mac_gate_rejects_manifest_or_post_checksum_tamper",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_refuses_overwrite",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_boolean_numeric_validation_gates",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_duplicate_selftest_key_with_lax_equivalent_hash",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_duplicate_validation_key_even_with_lax_receipt",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_explicit_fake_build",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_extra_or_forbidden_staging_files",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_failed_build",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_non_retrieval_extension_drift_from_source",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_selftest_hash_or_database_binding_tamper",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_sidecar_and_selftest_symlink",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_rejects_staging_or_archive_mutation_after_importer_gate",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_delivery.NativeVideoRetrievalDeliveryTests.test_requires_strict_true_production_vectors_marker",
+      "reason": "Private legacy v1 baseline database and Mac reference intentionally excluded"
+    },
+    {
+      "test": "tests.test_native_video_retrieval_encoder.ProcessorBundleTests.test_manifest_rejects_symlink",
+      "reason": "symlink creation is unavailable on this Windows host"
+    }
+  ],
+  "failures": [],
+  "errors": [],
+  "successful": true
+}
