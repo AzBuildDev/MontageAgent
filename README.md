@@ -20,6 +20,10 @@ Version 12.1 is the stable source snapshot. It includes separate model settings 
 
 Build the macOS app from the source steps below. Apple Developer ID signing and notarization apply to separately distributed macOS app builds. The Windows footage indexer is developed separately. Its exchange contracts and the Mac-side importer are included here.
 
+### 12.2 Beta demo
+
+![Mac workspace walkthrough](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.2.0-beta.1/MontageAgent-12.2.0-beta.1-demo.gif)
+
 ## Current editing routes
 
 - 创建剪辑（create）: plan from a written idea and the footage that is actually available.
