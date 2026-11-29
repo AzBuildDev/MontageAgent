@@ -378,6 +378,17 @@ struct OpenMontageJob: Codable, Equatable, Identifiable {
         return "\(route) · \(shotCount) 镜头 · \(String(format: "%.2f", durationSeconds)) 秒 · \(jobID.suffix(8)) · \(statusLabel)"
     }
 
+    func workbenchDisplayTitle(in language: MontageLanguage) -> String {
+        guard language != .simplifiedChinese else { return workbenchTitle }
+        let route = language.text(referenceStyleAvailable == true ? "参考复刻" : "素材剪辑")
+        let format = language.text("%@ · %lld 镜头 · %.2f 秒 · %@ · %@")
+        return String(
+            format: format, locale: language.locale, arguments: [
+                route, shotCount, durationSeconds, String(jobID.suffix(8)), language.text(statusLabel)
+            ]
+        )
+    }
+
     var isHistoryMetadataOnly: Bool { status == "history_metadata_only" }
 
     var deferredComponentsSummary: String? {
@@ -1203,16 +1214,16 @@ private struct OpenMontageStylePreparationPane: View {
         VStack(alignment: .leading, spacing: 6) {
             Picker("复刻画幅", selection: $framing) {
                 ForEach(job.isRetimeVariant == true ? [.uniform16x9] : OpenMontageReferenceFraming.allCases) { choice in
-                    Text(choice.label).tag(choice)
+                    MontageLocalizedText(choice.label).tag(choice)
                 }
             }.accessibilityIdentifier("openmontage-reference-framing")
-            Text(framing.explanation).font(.caption).foregroundStyle(.secondary)
+            MontageLocalizedText(framing.explanation).font(.caption).foregroundStyle(.secondary)
             Picker("画面纹理", selection: $texture) {
                 ForEach(OpenMontageTexture.allCases) { choice in
-                    Text(choice.label).tag(choice)
+                    MontageLocalizedText(choice.label).tag(choice)
                 }
             }.accessibilityIdentifier("openmontage-reference-texture")
-            Text(texture.explanation).font(.caption).foregroundStyle(.secondary)
+            MontageLocalizedText(texture.explanation).font(.caption).foregroundStyle(.secondary)
             if job.isRetimeVariant == true {
                 Text("保留全部变速曲线与边界；本步只在独立副本添加参考配色。变速叠加嵌入布局仍待接通。")
                     .font(.caption).foregroundStyle(.secondary)
@@ -1289,7 +1300,7 @@ private struct OpenMontageEffectsPane: View {
                                 get: { selected.contains(choice.afterCut) },
                                 set: { if $0 { selected.insert(choice.afterCut) } else { selected.remove(choice.afterCut) } }))
                                 .disabled(!choice.eligible || model.isBusy)
-                            if !choice.eligible { Text(choice.reason).font(.caption).foregroundStyle(.secondary) }
+                            if !choice.eligible { MontageLocalizedText(choice.reason).font(.caption).foregroundStyle(.secondary) }
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -1299,7 +1310,7 @@ private struct OpenMontageEffectsPane: View {
                     }
                 }.disabled(model.isBusy || choices.requests(selected: selected) == nil)
             }
-            if let message = model.message { Text(message).foregroundStyle(.red).textSelection(.enabled) }
+            if let message = model.message { MontageLocalizedText(message).foregroundStyle(.red).textSelection(.enabled) }
             Text("方案会保留备份；回到工作台后另行确认一次执行。新版画面与成片检查独立，不能沿用旧批准。")
                 .font(.caption).foregroundStyle(.secondary)
         }.padding(20).frame(width: 620, height: 580)
@@ -1333,7 +1344,7 @@ struct OpenMontagePictureReviewSheet: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let notice = model.openMontageResolveNotice, notice.matches(job) {
-                Text(notice.text).font(.caption).foregroundStyle(notice.isError ? Color.red : Color.secondary)
+                MontageLocalizedText(notice.text).font(.caption).foregroundStyle(notice.isError ? Color.red : Color.secondary)
                     .textSelection(.enabled)
             }
             OpenMontageAIReviewPane(job: job, model: model)
@@ -1374,6 +1385,8 @@ struct OpenMontagePictureReviewSheet: View {
 }
 
 struct OpenMontageView: View {
+    @Environment(\.locale) private var locale
+    private var language: MontageLanguage { MontageLanguage(locale: locale) }
     @EnvironmentObject private var model: AppModel
     var onReturnToChat: (() -> Void)? = nil
     @State private var pendingExecution: OpenMontageJob?
@@ -1415,16 +1428,17 @@ struct OpenMontageView: View {
         let search = taskFilter.trimmingCharacters(in: .whitespacesAndNewlines)
         let jobs = model.openMontageJobs.reversed().filter {
             search.isEmpty || $0.workbenchTitle.localizedStandardContains(search)
+                || $0.workbenchDisplayTitle(in: language).localizedStandardContains(search)
         }
         return Button {
             taskFilter = ""
             taskPickerPresented = true
         } label: {
-            Label(displayed?.workbenchTitle ?? "选择任务", systemImage: "chevron.up.chevron.down")
+            Label(displayed?.workbenchDisplayTitle(in: language) ?? language.text("选择任务"), systemImage: "chevron.up.chevron.down")
                 .lineLimit(1)
         }
         .accessibilityLabel("当前任务")
-        .accessibilityValue(displayed?.workbenchTitle ?? "")
+        .accessibilityValue(displayed?.workbenchDisplayTitle(in: language) ?? "")
         .accessibilityIdentifier("openmontage-current-job")
         .popover(isPresented: $taskPickerPresented, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
@@ -1441,7 +1455,7 @@ struct OpenMontageView: View {
                                     model.selectOpenMontageHistory(job.id)
                                 } label: {
                                     HStack {
-                                        Text(job.workbenchTitle)
+                                        Text(job.workbenchDisplayTitle(in: language))
                                         Spacer()
                                         if job.id == displayed?.id { Image(systemName: "checkmark") }
                                     }.padding(6).contentShape(Rectangle())
@@ -1563,7 +1577,7 @@ struct OpenMontageView: View {
                         LabeledContent("饱和度", value: card.saturation)
                         LabeledContent("肤色", value: card.skinHandling)
                         LabeledContent("纹理", value: card.texture)
-                        Text(card.hdrConstraints).font(.caption).foregroundStyle(.secondary)
+                        MontageLocalizedText(card.hdrConstraints).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 LabeledContent("交付格式", value: job.requestsDolbyVision ? "Dolby Vision" : "SDR")
@@ -1575,12 +1589,12 @@ struct OpenMontageView: View {
             }
             Text("计划 → 画面检查 → 配乐 / 参考风格 → 导出 → 播放确认")
                 .font(.caption).foregroundStyle(.secondary)
-            Text(flow.explanation).foregroundStyle(Color.accentColor)
+            MontageLocalizedText(flow.explanation).foregroundStyle(Color.accentColor)
             if job.creativeTexturePolicy == OpenMontageTexture.subtleGrain.rawValue {
                 LabeledContent("所选纹理", value: OpenMontageTexture.subtleGrain.label)
             }
             HStack {
-                Button(primaryProductionTitle(flow.action)) { continueProduction(job) }
+                Button(LocalizedStringKey(primaryProductionTitle(flow.action))) { continueProduction(job) }
                     .buttonStyle(.borderedProminent)
                     .disabled(continuationInProgress || model.isRunningOneSentence || model.isPreparingOneSentence ||
                         (model.nativeWritePending == true && flow.action != .inspectRecord && flow.action != .refresh &&
@@ -1617,13 +1631,13 @@ struct OpenMontageView: View {
                     }
                 }
             }
-            if let continuationNotice { Text(continuationNotice).font(.caption) }
+            if let continuationNotice { MontageLocalizedText(continuationNotice).font(.caption) }
             if job.canOpenWorkingCopy {
                 Button("打开 Resolve 工作副本") { pendingOpenWorkingCopy = job }
                     .disabled(!model.canNavigateOpenMontageResolve || model.nativeWritePending == true)
                     .accessibilityIdentifier("openmontage-open-working-copy")
                 if let notice = model.openMontageResolveNotice, notice.matches(job) {
-                    Text(notice.text).foregroundStyle(notice.isError ? Color.red : Color.secondary)
+                    MontageLocalizedText(notice.text).foregroundStyle(notice.isError ? Color.red : Color.secondary)
                         .textSelection(.enabled)
                         .accessibilityIdentifier("openmontage-resolve-open-result")
                 }
@@ -1679,7 +1693,7 @@ struct OpenMontageView: View {
             Text("在对话中提出想法，Agent 使用 OpenMontage 分阶段规划和已有素材语义；此处显示本地计划与 Resolve 回执。执行只创建新项目和副本时间线，不改原素材。")
                 .foregroundStyle(.secondary)
             if let message = model.message {
-                Text(message).foregroundStyle(.red).textSelection(.enabled)
+                MontageLocalizedText(message).foregroundStyle(.red).textSelection(.enabled)
                     .accessibilityIdentifier("openmontage-operation-message")
             }
             if model.nativeWritePending == true {
@@ -1739,10 +1753,10 @@ struct OpenMontageView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if model.openMontageJobs.isEmpty { Text(model.openMontageJobsReadback.emptyMessage) }
+                    if model.openMontageJobs.isEmpty { MontageLocalizedText(model.openMontageJobsReadback.emptyMessage) }
                     if let job = selectedJob {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(job.statusLabel).font(.headline)
+                            MontageLocalizedText(job.statusLabel).font(.headline)
                             productionFlow(job)
                             if let advice = job.recoveryAdvice {
                                 VStack(alignment: .leading, spacing: 6) {
@@ -2208,7 +2222,7 @@ struct OpenMontageView: View {
                     }
                     Button("在 Finder 中查看成片") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
                 }
-                if let message = model.message { Text(message).foregroundStyle(.red) }
+                if let message = model.message { MontageLocalizedText(message).foregroundStyle(.red) }
             }.padding(20).frame(width: 960, height: 760)
         }
         .sheet(isPresented: Binding(get: { musicPlaybackJobID != nil }, set: { if !$0 { musicPlaybackJobID = nil } })) {
@@ -2447,7 +2461,7 @@ struct OpenMontageMusicPane: View {
             }
             Text("试听设置：淡入 \(draft.fadeInSeconds, specifier: "%.2f") 秒、淡出 \(draft.fadeOutSeconds, specifier: "%.2f") 秒、\(draft.targetLUFS, specifier: "%.0f") LUFS；可在生成前修改。循环音乐暂不支持能量切点调整。")
                 .font(.caption).foregroundStyle(.secondary)
-            if let message = model.message { Text(message).foregroundStyle(.red).textSelection(.enabled) }
+            if let message = model.message { MontageLocalizedText(message).foregroundStyle(.red).textSelection(.enabled) }
             if model.isBusy { ProgressView("正在处理配乐，请等待当前操作完成…") }
             Button("准备配乐并返回试听") {
                 Task { if await model.prepareOpenMontageMusic(job, draft: draft) { close(); onPrepared() } }

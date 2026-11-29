@@ -11,6 +11,8 @@ import AppKit
 /// reference/Engine health/run/gate）经显式传入的唯一
 /// `MontageOrchestrationStore` 读取与编辑，不维护本地副本。
 struct ChatView: View {
+    @Environment(\.locale) private var locale
+    private var language: MontageLanguage { MontageLanguage(locale: locale) }
     /// ContentView 显式传入的同一 Store（与 NewRunView 共享）。
     @ObservedObject var store: MontageOrchestrationStore
     var onOpenWorkbench: (() -> Void)? = nil
@@ -57,7 +59,7 @@ struct ChatView: View {
                 proposalCard(pending)
             }
             if let notice = chatModel.proposalNotice {
-                Text(notice)
+                MontageLocalizedText(notice)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -220,11 +222,11 @@ struct ChatView: View {
                     .accessibilityLabel("运行中")
             }
             VStack(alignment: .trailing, spacing: 2) {
-                Text(statusTitle)
+                MontageLocalizedText(statusTitle)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(statusColor)
                 if !statusDetail.isEmpty {
-                    Text(statusDetail)
+                    MontageLocalizedText(statusDetail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
@@ -233,8 +235,8 @@ struct ChatView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("状态：\(statusTitle)")
-        .accessibilityValue(statusDetail)
+        .accessibilityLabel("状态：\(language.text(statusTitle))")
+        .accessibilityValue(language.text(statusDetail))
     }
 
     private var statusTitle: String {
@@ -278,7 +280,7 @@ struct ChatView: View {
                 ProgressView("正在读取已有任务与素材设置…").controlSize(.small)
             }
             if let notice = appModel.oneSentenceNotice {
-                Text(notice).font(.callout).foregroundStyle(.secondary)
+                MontageLocalizedText(notice).font(.callout).foregroundStyle(.secondary)
                     .accessibilityIdentifier("one-sentence-progress")
             }
             workbenchHandoff
@@ -288,7 +290,7 @@ struct ChatView: View {
                         Button {
                             if entry.changeNotice(for: store.state) != nil { pendingEntry = entry }
                             else { selectEntry(entry) }
-                        } label: { Label(entry.title, systemImage: entry.symbol) }
+                        } label: { Label(LocalizedStringKey(entry.title), systemImage: entry.symbol) }
                     }
                 }.disabled(chatModel.isRunning || appModel.isBusy || appModel.isRunningOneSentence)
                 ScrollView {
@@ -349,24 +351,24 @@ struct ChatView: View {
             if !store.state.referenceVideoPath.isEmpty {
                 Text("参考路径：\(store.state.referenceVideoPath)").textSelection(.enabled)
             }
-            Text(engineHealthSummary)
-            Text(runProjectionSummary)
+            MontageLocalizedText(engineHealthSummary)
+            MontageLocalizedText(runProjectionSummary)
             if store.state.runProjection?.nextAction == Phase18AExecutionGuard.boundaryNextAction
                 || appModel.phase18aLiveHandoff != nil
                 || appModel.phase18aBootstrapDirective != nil {
                 if appModel.phase18aBootstrapDirective != nil {
-                    Text(runtime.phase18ABootstrapStatus)
+                    MontageLocalizedText(runtime.phase18ABootstrapStatus)
                 } else {
-                    Text(runtime.phase18AExecutionStatus)
+                    MontageLocalizedText(runtime.phase18AExecutionStatus)
                 }
             }
             if store.state.runProjection?.nextAction == CandidateReviewExecutionGuard.boundaryNextAction,
                appModel.candidateReviewDirective != nil {
-                Text(runtime.candidateReviewStatus)
+                MontageLocalizedText(runtime.candidateReviewStatus)
             }
             if appModel.phase18BExecutionDirective != nil
                 || appModel.phase18BWorkflow.phase != .idle {
-                Text(runtime.phase18BStatus)
+                MontageLocalizedText(runtime.phase18BStatus)
                 if let workflowMessage = appModel.phase18BWorkflow.message {
                     Text("Phase18B：\(workflowMessage)")
                 }
@@ -411,7 +413,7 @@ struct ChatView: View {
         if let readback = appModel.referenceReviewReadback {
             Text(ReferenceReviewChatSummaryModel(readback: readback).text)
         } else if store.state.mode == .remake || store.state.mode == .hybrid {
-            Text(ReferenceReviewChatSummaryModel.noReadbackText)
+            MontageLocalizedText(ReferenceReviewChatSummaryModel.noReadbackText)
         }
     }
 
@@ -450,7 +452,7 @@ struct ChatView: View {
                 .foregroundStyle(.tertiary)
             Text("你想剪一个怎样的片子？")
                 .font(.headline)
-            Text(chatModel.isRunning ? "正在启动会话…" : "例如：用我的旅行素材剪一条 45 秒的短片，开头安静，后半段轻快。")
+            MontageLocalizedText(chatModel.isRunning ? "正在启动会话…" : "例如：用我的旅行素材剪一条 45 秒的短片，开头安静，后半段轻快。")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -546,7 +548,7 @@ struct ChatView: View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("对话用途", selection: $composerPurpose) {
                 ForEach(OneSentenceComposerPurpose.allCases) { purpose in
-                    Text(purpose.title).tag(purpose)
+                    MontageLocalizedText(purpose.title).tag(purpose)
                 }
             }
             .pickerStyle(.segmented)
@@ -579,7 +581,7 @@ struct ChatView: View {
                     )
                     .overlay(alignment: .topLeading) {
                         if trimmedDraft.isEmpty {
-                            Text(composerPurpose == .make ? "例如：剪一条 45 秒的旅行短片，从安静到轻快…" : "输入指令…")
+                            MontageLocalizedText(composerPurpose == .make ? "例如：剪一条 45 秒的旅行短片，从安静到轻快…" : "输入指令…")
                                 .font(.body)
                                 .foregroundStyle(.tertiary)
                                 .padding(.horizontal, 10)
@@ -589,14 +591,14 @@ struct ChatView: View {
                     }
                     .accessibilityLabel("对话输入")
                 Button(action: send) {
-                    Label(composerPurpose == .make ? "制作" : "发送", systemImage: "paperplane.fill")
+                    Label(LocalizedStringKey(composerPurpose == .make ? "制作" : "发送"), systemImage: "paperplane.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!canSend)
                 .keyboardShortcut(.return, modifiers: [.command])
                 .help("发送指令（⌘⏎）")
                 .accessibilityLabel("发送")
-                .accessibilityHint(sendDisabledReason ?? "发送当前输入")
+                .accessibilityHint(language.text(sendDisabledReason ?? "发送当前输入"))
             }
             HStack(spacing: 8) {
                 Button(action: {

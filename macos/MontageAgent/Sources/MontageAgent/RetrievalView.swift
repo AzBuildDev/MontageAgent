@@ -745,7 +745,7 @@ struct RetrievalView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Picker("索引类型", selection: $indexKindRaw) {
                         ForEach(RetrievalIndexKind.allCases) { kind in
-                            Text(kind.title).tag(kind.rawValue)
+                            MontageLocalizedText(kind.title).tag(kind.rawValue)
                         }
                     }.pickerStyle(.segmented)
                     if indexKind == .windowsV2 {
@@ -775,13 +775,13 @@ struct RetrievalView: View {
                     .disabled(isSearching || isLoadingActiveIndex || query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if isSearching {
                     ProgressView().controlSize(.small)
-                    Button(searchState.isStopping ? "正在停止…" : "停止检索") { searchState.cancel() }
+                    Button(LocalizedStringKey(searchState.isStopping ? "正在停止…" : "停止检索")) { searchState.cancel() }
                         .disabled(searchState.isStopping)
                 }
                 Stepper("返回 \(topK) 条", value: $topK, in: 1...50)
                     .fixedSize()
             }
-            Text(status).font(.caption).foregroundStyle(.secondary)
+            MontageLocalizedText(status).font(.caption).foregroundStyle(.secondary)
             shortlistControls
             Divider()
             ScrollView {
@@ -799,9 +799,9 @@ struct RetrievalView: View {
                                     }
                                 }
                                 if hit.retrievalKind == RetrievalIndexKind.localVerified.rawValue {
-                                    Text(String(format: "%.3f–%.3f 秒 · FTS 顺序 #%d · %@ · %@", hit.startSeconds, hit.endSeconds, hit.rank, hit.reviewModeTitle, hit.indexStatus))
+                                    MontageLocalizedFormat(source: "%.3f–%.3f 秒 · FTS 顺序 #%d · %@ · %@", arguments: [hit.startSeconds, hit.endSeconds, hit.rank, hit.reviewModeTitle, hit.indexStatus])
                                 } else {
-                                    Text(String(format: "%.3f–%.3f 秒 · 相似度 %.4f · %@ · %@", hit.startSeconds, hit.endSeconds, hit.similarity, hit.reviewModeTitle, hit.indexStatus))
+                                    MontageLocalizedFormat(source: "%.3f–%.3f 秒 · 相似度 %.4f · %@ · %@", arguments: [hit.startSeconds, hit.endSeconds, hit.similarity, hit.reviewModeTitle, hit.indexStatus])
                                 }
                                 if let summary = hit.summary, !summary.isEmpty { Text(summary) }
                                 if let camera = hit.camera, !camera.isEmpty {
@@ -930,7 +930,7 @@ struct RetrievalView: View {
                 HStack {
                     Picker("显示", selection: $resultFilter) {
                         ForEach(RetrievalResultFilter.allCases) { filter in
-                            Text(filter.title).tag(filter)
+                            MontageLocalizedText(filter.title).tag(filter)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -1015,7 +1015,7 @@ struct RetrievalView: View {
 
     private func pathRow(_ label: String, value: Binding<String>, directory: Bool) -> some View {
         HStack {
-            Text(label).frame(width: 125, alignment: .leading)
+            MontageLocalizedText(label).frame(width: 125, alignment: .leading)
             TextField(label, text: value).textFieldStyle(.roundedBorder)
             Button("选择") {
                 let panel = NSOpenPanel()
@@ -1313,7 +1313,7 @@ private struct RetrievalConflictReviewView: View {
             List(review.conflicts) { conflict in
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(conflict.kind) · \(conflict.field)").font(.headline)
-                    Text(conflict.detail).textSelection(.enabled)
+                    MontageLocalizedText(conflict.detail).textSelection(.enabled)
                 }
                 .padding(.vertical, 4)
             }
@@ -1329,7 +1329,7 @@ private struct RetrievalPlayerView: View {
     var body: some View {
         VStack {
             RetrievalAVPlayerView(player: player)
-            Text(String(format: "仅预览原视频 %.3f–%.3f 秒 · 未授权剪辑", item.start, item.end))
+            MontageLocalizedFormat(source: "仅预览原视频 %.3f–%.3f 秒 · 未授权剪辑", arguments: [item.start, item.end])
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding()

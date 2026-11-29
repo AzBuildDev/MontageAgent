@@ -60,6 +60,7 @@ struct AppNavigationState: Equatable {
 /// 渲染，不使用 `List(selection:)`——macOS 上非可空 selection Binding 的
 /// `List` 重载（`@_disfavoredOverload`）在真实窗口里会把根侧栏/详情渲染成空白。
 struct SidebarRowView: View {
+    @Environment(\.locale) private var locale
     let section: AppSection
     let isSelected: Bool
     let action: () -> Void
@@ -69,7 +70,7 @@ struct SidebarRowView: View {
             HStack(spacing: 10) {
                 Image(systemName: section.systemImage)
                     .frame(width: 20)
-                Text(section.title)
+                MontageLocalizedText(section.title)
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 5)
@@ -83,7 +84,7 @@ struct SidebarRowView: View {
             .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(section.title)
+        .accessibilityLabel(MontageLanguage(locale: locale).text(section.title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -149,7 +150,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
             if let message = model.message {
-                Text(message)
+                MontageLocalizedText(message)
                     .font(.callout)
                     .foregroundStyle(.red)
                     .padding(10)
@@ -1671,7 +1672,7 @@ struct Phase18APreviewSection: View {
 
     private func timelineColumn(_ label: String, _ timeline: ResolveTimelineSummary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption.bold())
+            MontageLocalizedText(label).font(.caption.bold())
             Text(timeline.timelineID).font(.caption2).monospacedDigit()
             Text(timeline.timelineName).font(.caption2)
             Text("index \(timeline.timelineIndex)").font(.caption2).monospacedDigit()
@@ -1844,7 +1845,7 @@ struct Phase18ALiveWorkbenchSection: View {
 
     private func timelineColumn(_ label: String, id: String?, name: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption.bold())
+            MontageLocalizedText(label).font(.caption.bold())
             Text(id ?? "—").font(.caption2).monospacedDigit()
             Text(name ?? "—").font(.caption2)
         }
@@ -2566,7 +2567,7 @@ struct DeliveryPreviewSection: View {
 
     private func dependencyRow(_ label: String, _ dependency: DeliveryDependencySummary) -> some View {
         HStack(spacing: 6) {
-            Text(label).font(.caption2).bold()
+            MontageLocalizedText(label).font(.caption2).bold()
             if dependency.present {
                 Text("已绑定 · \(shortSHA(dependency.artifactSHA256 ?? ""))").font(.caption2).monospacedDigit().foregroundStyle(.green)
             } else {
@@ -3410,6 +3411,7 @@ private struct DiscoverDirectionRow: View {
 }
 
 struct SettingsView: View {
+    @AppStorage(MontageLanguage.preferenceKey) private var language: MontageLanguage = .english
     @EnvironmentObject private var model: AppModel
     @State private var workspace = ""
     @State private var python = ""
@@ -3426,6 +3428,13 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("界面") {
+                Picker("界面语言", selection: $language) {
+                    ForEach(MontageLanguage.allCases) { option in
+                        Text(verbatim: option.name).tag(option)
+                    }
+                }
+            }
             Section {
               DisclosureGroup("高级：本地路径", isExpanded: $advancedPathsExpanded) {
                 pathRow("工作区", value: $workspace, field: .workspace)
@@ -3449,15 +3458,15 @@ struct SettingsView: View {
                 Button("准备 Python / Node 环境…") { runtimeSetupPresented = true }
                 Button("配置引擎与素材…") { engineConfigurationPresented = true }
                 Button("导入 Windows 索引…") { retrievalImportPresented = true }
-                Button(model.isCheckingEnvironment ? "正在检查…" : "检查已保存配置") {
+                Button(LocalizedStringKey(model.isCheckingEnvironment ? "正在检查…" : "检查已保存配置")) {
                     Task { await model.checkEnvironment() }
                 }.disabled(model.isCheckingEnvironment)
-                Text(EnvironmentCheckReport.limits).font(.caption).foregroundStyle(.secondary)
+                MontageLocalizedText(EnvironmentCheckReport.limits).font(.caption).foregroundStyle(.secondary)
                 if let report = model.environmentReport {
                     ForEach(report.setupSteps) { step in
                         VStack(alignment: .leading, spacing: 3) {
                             Text("\(step.id + 1). \(step.title)").font(.headline)
-                            Text(step.detail).font(.caption)
+                            MontageLocalizedText(step.detail).font(.caption)
                                 .foregroundStyle(step.filesFound ? Color.secondary : Color.orange)
                         }
                     }
@@ -3469,8 +3478,8 @@ struct SettingsView: View {
                             Label("\(item.title)：\(item.isPresent ? "已找到" : "需处理")",
                                   systemImage: item.isPresent ? "checkmark.circle" : "exclamationmark.circle")
                                 .foregroundStyle(item.isPresent ? Color.primary : Color.orange)
-                            Text(item.detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                            if !item.action.isEmpty { Text(item.action).font(.caption).foregroundStyle(.orange) }
+                            MontageLocalizedText(item.detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                            if !item.action.isEmpty { MontageLocalizedText(item.action).font(.caption).foregroundStyle(.orange) }
                         }
                     }
                 } else {

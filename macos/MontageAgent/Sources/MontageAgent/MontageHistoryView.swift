@@ -89,7 +89,7 @@ struct MontageHistoryView: View {
                 Text("正在准备新任务，不调用 Resolve。可停止等待；已写入的准备记录会保留，不会回滚或自动重试。")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if let error { Text(error).foregroundStyle(.orange).textSelection(.enabled) }
+            if let error { MontageLocalizedText(error).foregroundStyle(.orange).textSelection(.enabled) }
             if let history {
                 if let path = history.historyPath {
                     Text(path).font(.caption).textSelection(.enabled)
@@ -116,7 +116,7 @@ struct MontageHistoryView: View {
                                     Text("基础计划恢复不会带回原调色、转场和配乐。有已验证的最终原生快照时，可另选完整原生恢复；旧画面和成片批准始终只属历史。")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
-                                if let blocker = project.blocker { Text(blocker).foregroundStyle(.orange).textSelection(.enabled) }
+                                if let blocker = project.blocker { MontageLocalizedText(blocker).foregroundStyle(.orange).textSelection(.enabled) }
                                 if prepared.contains(project.id) { Text("已准备新任务，请回制作工作台继续。") }
                                 else {
                                     Button("恢复为新剪辑计划…") { pendingNative = false; pending = project }
@@ -124,7 +124,7 @@ struct MontageHistoryView: View {
                                     Button("准备完整原生项目恢复…") { pendingNative = true; pending = project }
                                         .disabled(!project.nativePreparationAvailable || app.isBusy || loading || workspace != app.configuration.workspaceRoot)
                                     if let blocker = project.nativeBlocker {
-                                        Text(blocker).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                                        MontageLocalizedText(blocker).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                                     }
                                 }
                             }.padding(12).frame(maxWidth: .infinity, alignment: .leading)

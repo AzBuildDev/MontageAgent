@@ -7,25 +7,21 @@ and can reimport a verified Retrieval v2 index. Normal `install` does not copy
 databases, source videos, models, API keys or existing project receipts.
 This is a local development distribution, not a notarized installer.
 
-## 当前本机候选包
+## Before installing or updating
 
-当前验收包为 `dist/Montage Agent Software Candidate v12.1 20261020.app`。
-本轮的签名更新先在外置工作区暂存，保留候选包的签名身份和版本号。
-暂存包通过签名、独立启动、Resolve 连接和任务列表读回后，在同一候选路径原位更新，
-并将旧包保留为回滚副本。实际安装以本机安装记录为准。
-通用构建命令默认写入正式包路径，因此本轮候选验收不要直接运行默认构建脚本。
+Build the stable app using the [getting started guide](getting-started.md).
+The commands below package that app and its matching support files for
+installation into a local workspace.
 
-更新前先解锁桌面，让运行中的原生操作返回，保留回执并退出候选 App。
-更新后重新打开同一个候选包，
-确认当前任务，再从工作台启动并核验连接。失败时先保存诊断与任务记录；回滚代码不代表
-回滚已执行的 Resolve 操作。不要用旧代码重放结果不确定的请求。
+Before updating, let running Resolve operations return and quit Montage Agent.
+After updating, reopen the same app and verify the task and its local Resolve
+connection. Rolling back app code does not roll back a Resolve operation.
+Keep the receipt and read back the result of any uncertain operation before
+retrying it.
 
-候选版首次连接可能需要 macOS 的辅助功能、System Events 自动化、文稿文件夹和
-可移动宗卷权限。这些权限由系统分别管理，签名验证成功不会自动授予访问权限。
-仅给正在验收的候选版授权。操作步骤与错误处理见 [macOS 使用说明](macos-app.md)。
-
-此包用于本机验收。当前没有替换正式版，也没有宣称已完成公证安装包或跨机器交付。
-下面的 release、install、update 命令是独立的交付工具流程，不代表本轮已经执行。
+macOS manages Accessibility, System Events automation, and file access
+independently of code signing. Grant the permissions requested by the app
+you are testing. See the [macOS application guide](macos-app.md) for details.
 
 ## Make a release
 
@@ -253,11 +249,11 @@ only after its separate confirmation and configuration readback.
 
 ### Native environment preparation
 
-Settings > “准备 Python / Node 环境” offers existing-venv verification, new
+Settings > “Prepare Python and Node” offers existing-venv verification, new
 Python preparation and locked Node preparation in an installed workspace.
 The development checkout is not converted or overwritten; install a new
 workspace first. Select the fixed Python profile before binding. Preparation
-does not change the selected Python. “切换到已准备的 Python” is a separate
+does not change the selected Python. “Switch to the prepared Python” is a separate
 confirmation which verifies the binding, writes private configuration backups
 and then changes only the App's saved Python path.
 
@@ -316,21 +312,21 @@ so an existing user must select the new workspace deliberately. The installer
 does not overwrite those preferences. Run the App's saved-configuration check.
 
 The current App also exposes **Settings > Install into a new workspace**
-(“安装到新工作区”). Select an extracted clean release directory, a destination
+(“Install into a new workspace”). Select an extracted clean release directory, a destination
 that does not exist, and existing Python and Node executables. The
 confirmation shows the exact release and destination. Cancelling does not run
 the installer. Installation reuses the App's bundled installer, not an incoming
 release's executable script. It runs asynchronously and retains the result or
 complete error in `Application Support/MontageAgent/InstallationLogs`.
 
-Success leaves the current workspace selected. “使用此工作区” has a separate
+Success leaves the current workspace selected. “Use this workspace” has a separate
 confirmation and refuses a switch while production work is running. Switching
 uses the new workspace and its selected Python, keeps the current CLI path and
 reloads the saved-configuration check. It does not copy provider configuration,
 models, databases, source videos, project receipts or approvals. Prepare Python
 and Node through the separate native setup sheet or explicit commands above.
 
-Settings > “配置引擎与素材” selects the existing engine, media root and SigLIP2
+Settings > “Configure the engine and footage” selects the existing engine, media root and SigLIP2
 lock file. This writes only `config/openmontage-engine.json`, preserves extra
 fields and retains a private backup when replacing old configuration. Missing
 engine files, mismatched lock metadata and stale confirmations are refused.
@@ -396,7 +392,7 @@ version uses rollback; update never overwrites that version.
 
 ## Migration boundary
 
-Settings > **迁移到新工作区** offers the same copy operation in the App.
+Settings > **Migrate to a new workspace** offers the same copy operation in the App.
 Choose the original source, a clean extracted release, a new destination and
 existing Python/Node. Index activation is off until explicitly selected. Copy
 confirmation lists its scope; a separate use-workspace confirmation changes the

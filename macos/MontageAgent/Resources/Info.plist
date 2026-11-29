@@ -7,8 +7,9 @@
 	<key>CFBundleIdentifier</key><string>io.github.azusagawa0409.MontageAgent</string>
 	<key>CFBundleName</key><string>Montage Agent</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.1.0</string>
-	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleShortVersionString</key><string>12.1.1</string>
+	<key>CFBundleVersion</key><string>12101</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSDocumentsFolderUsageDescription</key><string>Montage Agent 需要访问您明确选择的本地工作区、只读语义索引和视频素材。</string>

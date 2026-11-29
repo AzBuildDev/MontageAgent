@@ -1,0 +1,3 @@
+/* Montage Agent interface localization */
+"NSAppleEventsUsageDescription" = "Montage Agent 使用 System Events 向已核验的 Resolve 控制台提交固定回车，启动当前任务的本地连接。";
+"NSDocumentsFolderUsageDescription" = "Montage Agent 需要访问您明确选择的本地工作区、只读语义索引和视频素材。";

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct MontageAgentApp: App {
+    @AppStorage(MontageLanguage.preferenceKey) private var language: MontageLanguage = .english
     @StateObject private var model: AppModel
     @StateObject private var chatModel: ClaudeChatModel
     @StateObject private var runtime: ClaudeAppRuntime
@@ -23,6 +24,7 @@ struct MontageAgentApp: App {
                 .environmentObject(model)
                 .environmentObject(chatModel)
                 .environmentObject(runtime)
+                .environment(\.locale, language.locale)
                 .frame(minWidth: 980, minHeight: 650)
                 // 自动 bootstrap 只在窗口真正激活（前台）时启动外部 Python；
                 // 后台拉起（如 Computer Use 的 get_app_state）不触发，避免
@@ -33,7 +35,7 @@ struct MontageAgentApp: App {
                 }
         }
         .commands {
-            CommandGroup(after: .newItem) { Button("刷新运行") { Task { await model.load() } }.keyboardShortcut("r", modifiers: [.command]) }
+            CommandGroup(after: .newItem) { Button(language.text("刷新运行")) { Task { await model.load() } }.keyboardShortcut("r", modifiers: [.command]) }
         }
     }
 }

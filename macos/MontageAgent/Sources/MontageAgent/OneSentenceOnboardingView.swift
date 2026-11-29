@@ -52,13 +52,13 @@ struct OneSentenceProductionSheet: View {
                             Text("素材：\(draft.source.map { URL(fileURLWithPath: $0.path).lastPathComponent } ?? "尚未找到已验证素材库")")
                         }
                         Spacer()
-                        Button(draft.source == nil ? "选择素材…" : "更换素材…") {
+                        Button(LocalizedStringKey(draft.source == nil ? "选择素材…" : "更换素材…")) {
                             sourceKind = "local"; sourcePicker = true
                         }.disabled(bindingSource)
                     }
                     if bindingSource { ProgressView("正在核对已验证素材库…").controlSize(.small) }
                     if draft.source == nil {
-                        if let notice = draft.discoveryNotice { Text(notice).font(.caption).foregroundStyle(.secondary) }
+                        if let notice = draft.discoveryNotice { MontageLocalizedText(notice).font(.caption).foregroundStyle(.secondary) }
                         HStack {
                             Button("准备素材 / 检查设置…") {
                                 guard sourceHandoff.begin(draft: draft, context: sourceContext) != nil else {
@@ -92,8 +92,8 @@ struct OneSentenceProductionSheet: View {
                             if let path = draft.source?.path { Text(path).font(.caption).textSelection(.enabled) }
                             Toggle("自动准备并核验本次新任务的 Resolve 本地连接", isOn: $draft.automaticallyConnect)
                             Text("未指定时长时沿用现有设置，首次为 30 秒。目前输出横屏 16:9 故事蒙太奇。")
-                            Text(OneSentenceProductionDraft.scope)
-                            Text(OneSentenceProductionDraft.approvalBoundary)
+                            MontageLocalizedText(OneSentenceProductionDraft.scope)
+                            MontageLocalizedText(OneSentenceProductionDraft.approvalBoundary)
                         }.font(.caption).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -101,10 +101,14 @@ struct OneSentenceProductionSheet: View {
                     if let error { Text(error).font(.callout).foregroundStyle(.red) }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(modelDisclosure +
-                 (draft.automaticallyConnect ? "本次会自动准备并核验 Resolve 本地连接。" : "本次不自动启动 Resolve 连接。") +
-                 "画面和声音仍由你验收。")
-                .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                modelDisclosure
+                MontageLocalizedText(draft.automaticallyConnect
+                    ? "本次会自动准备并核验 Resolve 本地连接。"
+                    : "本次不自动启动 Resolve 连接。")
+                Text("画面和声音仍由你验收。")
+            }
+            .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("返回修改", role: .cancel) { dismiss() }
                 Spacer()
@@ -151,10 +155,10 @@ struct OneSentenceProductionSheet: View {
         .onDisappear { cancelSourceDiscovery() }
     }
 
-    private var modelDisclosure: String {
+    private var modelDisclosure: Text {
         let planner = app.productionModels.first(where: { $0.id == draft.selectedModelID })?.binding ?? .builtIn
         let picture = app.productionModels.first(where: { $0.id == draft.selectedPictureModelID })?.binding ?? .builtIn
-        return "制作需求和选片文本会发送到 \(planner.host)，使用 \(planner.model)。图检采样静帧使用 \(picture.host) 的 \(picture.model)。"
+        return Text("制作需求和选片文本会发送到 \(planner.host)，使用 \(planner.model)。图检采样静帧使用 \(picture.host) 的 \(picture.model)。")
     }
 
     private static let reconfirmationNotice = "制作设置或已有任务已变化，请返回修改后重新确认；需求已保留，尚未发送制作请求。"
@@ -270,14 +274,14 @@ struct OneSentenceOnboardingView: View {
                             if let report = app.environmentReport {
                                 ForEach(report.items.filter { !$0.isPresent }) { item in
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(item.title)
-                                        Text(item.detail).textSelection(.enabled)
-                                        Text(item.action)
+                                        MontageLocalizedText(item.title)
+                                        MontageLocalizedText(item.detail).textSelection(.enabled)
+                                        MontageLocalizedText(item.action)
                                     }
                                 }
                             }
                             Text("沿用现有服务和模型配置。API 认证或 macOS 权限由实际连接步骤提示；本地检查不会代替授权。")
-                            Text(EnvironmentCheckReport.limits)
+                            MontageLocalizedText(EnvironmentCheckReport.limits)
                         }.font(.caption).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }

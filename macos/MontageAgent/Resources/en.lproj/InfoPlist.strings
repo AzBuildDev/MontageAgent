@@ -1,0 +1,3 @@
+/* Montage Agent interface localization */
+"NSAppleEventsUsageDescription" = "Montage Agent uses System Events to connect to the verified DaVinci Resolve console for the current task.";
+"NSDocumentsFolderUsageDescription" = "Montage Agent accesses the workspace, read-only footage index and media you select.";

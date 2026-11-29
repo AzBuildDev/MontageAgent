@@ -1,155 +1,43 @@
 # Montage Agent
 
-Montage Agent is a local-first macOS editing application for DaVinci Resolve.
-It can turn an idea, a reference video, or a read-only personal-footage index
-into a reviewable edit plan and a controlled Resolve timeline operation.
+Montage Agent is a macOS app for editing in DaVinci Resolve. Start with a folder
+of footage, describe the edit you want, and review the plan before the app
+makes changes in Resolve. The Workbench shows what has run and lets you resume
+an existing production.
 
-The repository is Mac-first. A separate Windows indexer supplies footage
-indexes through the frozen contract in `contracts/CONTRACT_SET.json`.
-Windows provides semantic evidence. Mac is the primary editing side and never
-rewrites an accepted Windows database.
+[Get started](docs/getting-started.md) ·
+[Stable source release](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.1) ·
+[Documentation](docs/README.md)
 
-Windows 只读索引提供语义证据，Mac 是主剪辑端。只有用户显式要求维护本地语义索引
-时，Mac 才建立或更新自己的本地库。
+## macOS releases
 
-## Releases
+| Track | Version | What to use it for |
+| --- | --- | --- |
+| Stable | [12.1.1](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.1) | The production workflow. The app starts in English. Switch to Simplified Chinese under **Settings → Language**. |
+| Workspace Beta | [12.2.0-beta.1](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.2.0-beta.1) | A preview of the redesigned workspace. [Watch the GIF walkthrough](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.2.0-beta.1/MontageAgent-12.2.0-beta.1-demo.gif). |
 
-Version 12.1 is the stable source snapshot. It includes separate model settings for shot selection and picture review, production recovery, and faster opening of project history.
+Both releases provide source archives. Follow the [build and setup
+guide](docs/getting-started.md) to create a locally signed macOS app.
 
-[12.1 stable source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.0) · [12.2 Beta source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.2.0-beta.1)
+## What you can do
 
-Build the macOS app from the source steps below. Apple Developer ID signing and notarization apply to separately distributed macOS app builds. The Windows footage indexer is developed separately. Its exchange contracts and the Mac-side importer are included here.
+- Start from a written idea, a reference video, or an indexed footage library.
+- Choose separate models for shot selection and picture review.
+- Review the plan, continue an interrupted production, and check the finished export in the Workbench.
+- Use a Windows footage index through the [read-only import workflow](docs/native-video-v9-r2/MAC_HANDOFF_README.md). The Windows indexer is a separate application.
 
-### 12.2 Beta demo
+The stable production workflows cover story montages, talking-head edits,
+and short clip batches.
 
-![Mac workspace walkthrough](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.2.0-beta.1/MontageAgent-12.2.0-beta.1-demo.gif)
+## Work on the project
 
-## Current editing routes
+[Repository map](docs/README.md#repository-map) · [Contributing](CONTRIBUTING.md) ·
+[Security reporting](SECURITY.md)
 
-- 创建剪辑（create）: plan from a written idea and the footage that is actually available.
-- 素材发现（discover）: propose directions supported by a read-only semantic index.
-- 参考复刻（remake）: reproduce the structure and rhythm of a reviewed reference with different footage.
-- 混合剪辑（hybrid）: combine an idea, a reference and available footage under explicit priorities.
+The app connects to a local DaVinci Resolve installation. Footage, API keys,
+databases, model weights, and production receipts stay outside the source
+release. See the [privacy and reporting notes](docs/getting-started.md#privacy-and-reporting)
+for details on configured model providers.
 
-Production execution is currently open for `story_montage`, `talking_head` and
-`clip_factory`. Other profiles may be planned but are not presented as finished
-production workflows.
-
-## How the pieces fit
-
-The SwiftUI app owns chat, run state, candidate review and approval boundaries.
-Python produces deterministic artifacts and runs the local visual-review jobs.
-Claude CLI is the text agent and MCP client. DaVinci Resolve remains the only
-production timeline.
-
-The current development policy accepts existing footage semantics and prefers
-a genuine Qwen 4B result when available. It does not require a new dual-model
-semantic review before editing, and never relabels another model's output as
-4B. New reference analysis and task-bound picture checks remain separate.
-The optional legacy local review pipeline uses
-`mlx-community/Qwen3.5-9B-MLX-4bit` and
-`mlx-community/gemma-4-12B-it-4bit`. Model weights, source media, extracted
-frames and semantic databases are not included in this repository.
-
-## Requirements
-
-- macOS 14 or later
-- Swift 5.10 or later
-- Python 3.11 or later
-- Node.js 18.17 or later
-- DaVinci Resolve with local scripting enabled
-- Claude CLI runtime installed, with the selected API provider configured. The current candidate uses DeepSeek API configuration; this does not imply a separate Claude account sign-in.
-- FFmpeg and ffprobe on `PATH`
-- Apple Silicon for the current MLX visual pipeline
-
-The app does not use Blackmagic Cloud and does not upload source media to a
-DaVinci service.
-
-## Source setup
-
-From a clean checkout:
-
-```bash
-python3 -m venv .venv
-./.venv/bin/python -m pip install --upgrade pip
-./.venv/bin/python -m pip install -r requirements-macos-app.txt
-npm --prefix vendor/davinci-resolve-mcp ci
-./.venv/bin/python scripts/configure_montage_workspace.py --workspace "$PWD"
-swift test --package-path macos/MontageAgent
-./scripts/build_macos_app.sh
-```
-
-The current compatibility target is DaVinci Resolve Studio 21.1. Local
-connections use Resolve's normal local discovery and do not set
-`RESOLVE_SCRIPT_HOST`.
-
-The configuration command creates `.claude/montage-mcp.json` and
-`.claude/settings.local.json` with paths for the current checkout. Both files
-are machine-local and ignored by Git. Use `--resolve-script-host` only when the
-MCP should connect to an intentional remote Resolve instance.
-
-Open `dist/Montage Agent.app`, then check Settings. The workspace should point
-to the checkout, Python to `.venv/bin/python`, the run root to
-`.montage-agent-runs`, and Claude CLI to the discovered executable. All four
-paths can be changed in the app.
-
-App setup is described in [docs/macos-app.md](docs/macos-app.md). The Windows index format is described in [the retrieval handoff guide](docs/native-video-v9-r2/MAC_HANDOFF_README.md).
-
-The App's primary workflows are idea-driven editing and reference-driven
-editing. The workbench connects picture checks, independent style/music
-versions, local soundtrack preparation/import and final export/playback. Music
-can come from the local recommended library, a user file, or explicitly
-authorized audio from the task's bound reference. Reference transfer supports
-measured timing, limited SDR palette and optional static matte layouts; uniform
-16:9 is the default. Arbitrary transitions, speed ramps and full look equivalence
-are not promised. Subtitles and end tags are optional.
-
-Software release acceptance is separate from an editorial approval of a film.
-Installing a tested App does not require endorsing a demonstration soundtrack,
-and a software release never silently approves an unreviewed output.
-
-## Contracts and Windows integration
-
-Run this before delivering either platform:
-
-```bash
-python3 scripts/verify_contract_set.py
-```
-
-`montage-cross-platform-contract-1` freezes the database, retrieval and
-artifact files used between Mac and Windows. A breaking change requires a new
-major contract. Updating a hash without a deliberate contract release is not a
-valid fix.
-
-## Privacy and generated data
-
-The repository does not contain footage, model weights, databases or run
-receipts. A working checkout creates these local directories:
-
-```text
-.montage-agent-runs/
-semantic_databases/
-work/
-dist/
-```
-
-Keep those directories out of bug reports. Share a minimal redacted receipt or
-synthetic fixture when reporting a contract problem.
-
-## Status
-
-The macOS source can be built locally, and this repository includes Python, Swift and contract tests. Live Resolve acceptance requires a local Resolve installation and footage you can use for testing.
-
-## License
-
-Montage Agent is licensed under Apache-2.0. Modified DaVinci Resolve MCP source
-is included under its MIT license. Optional tools and model downloads keep
-their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Current App candidates carry the closed license list from
-`packaging/app-license-files.txt`; this preserves notices but does not replace
-the outstanding public-distribution review of the external OpenMontage
-AGPL-3.0 integration. `scripts/montage_distribution_sbom.py` creates a
-deterministic CycloneDX 1.6 candidate inventory from a verified release and,
-when supplied, that installed version's validated Python and Node receipts. It
-keeps unproved runtime, legal, signing, notarization and clean-machine gates
-explicit.
+Montage Agent is licensed under [Apache-2.0](LICENSE). The vendored Resolve MCP
+code and optional dependencies have their own [third-party licenses](THIRD_PARTY_NOTICES.md).

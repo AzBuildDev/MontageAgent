@@ -13,6 +13,8 @@ SECURITY.md
 THIRD_PARTY_NOTICES.md
 check_resolve_pro_connection.py
 contracts
+docs/README.md
+docs/getting-started.md
 docs/macos-app.md
 docs/macos-installation.md
 docs/native-video-v9-r2

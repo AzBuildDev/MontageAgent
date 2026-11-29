@@ -55,6 +55,10 @@ STAGED_APP="$STAGING/Montage Agent.app"
 mkdir -p "$STAGED_APP/Contents/MacOS" "$STAGED_APP/Contents/Resources/bridge/scripts"
 cp "$BUILD" "$STAGED_APP/Contents/MacOS/MontageAgent"
 cp "$PACKAGE/Resources/Info.plist" "$STAGED_APP/Contents/Info.plist"
+for LANGUAGE in en zh-Hans; do
+  mkdir -p "$STAGED_APP/Contents/Resources/$LANGUAGE.lproj"
+  cp "$PACKAGE/Resources/$LANGUAGE.lproj/"*.strings "$STAGED_APP/Contents/Resources/$LANGUAGE.lproj/"
+done
 # The bundled bridge remains under Resources/bridge/scripts, so its existing
 # parents[1]/scripts imports resolve without a checkout-specific path.
 BRIDGE_SCRIPTS="$STAGED_APP/Contents/Resources/bridge/scripts"
