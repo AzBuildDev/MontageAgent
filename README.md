@@ -9,6 +9,16 @@ an existing production.
 [Stable source release](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.1) ·
 [Documentation](docs/README.md)
 
+## From brief to timeline
+
+![English macOS workflow showing an editing brief, local footage selection, and production settings](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.1.1/montage-agent-workflow.gif)
+
+In this 12-second walkthrough, the editor asks for a Hokkaido travel cut, selects the local footage folder, and reviews the export format and model choices. [Watch the MP4](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.1.1/montage-agent-workflow.mp4).
+
+![DaVinci Resolve Edit page with two viewers and six editable clips on a video track](https://github.com/AzBuildDev/MontageAgent/releases/download/v12.1.1/montage-agent-resolve-timeline.jpg)
+
+A six-shot assembly in Resolve. Each shot is a separate clip, so the editor can trim a cut or change the sequence on the timeline.
+
 ## macOS releases
 
 | Track | Version | What to use it for |
