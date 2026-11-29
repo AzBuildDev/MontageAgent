@@ -1,0 +1,10 @@
+{
+  "kind": "Resolve UI warning, no source footage",
+  "source_operation": "operation-0008",
+  "source_review_queue": "work/official-color-apply-20261026/failed-frame-review-queue.json",
+  "source_png_sha256": "a25b94d07e777fccbe13e667c68f513ec7fa87e6fefef4f92c58a",
+  "fixture_sha256": "4e400c077347c2e8aec63879a3139ce33c1c6fc0cef1a6b8de98b5d899b5b26a",
+  "lossless_review_copy": true,
+  "human_read": true,
+  "scope": "Chinese warning layout observed at 1920x1080; detector absence never establishes usable footage or visual acceptance."
+}

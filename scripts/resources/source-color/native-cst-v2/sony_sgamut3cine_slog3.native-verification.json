@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "profile": "sony_sgamut3cine_slog3",
+  "target_pipeline": "rec709_gamma24_sdr",
+  "template_sha256": "891c44f8758792d40fce16954f94608e23793f532f479a143f2bb57ff3897d10",
+  "export_drx_sha256": "b744c42da563c805605acd657e68219a8d78596693bf4d68d279c622f7ddb8ca",
+  "native_readback_verified": true,
+  "resolve_version": "21.1.0.14",
+  "fixture_identity": "isolated_sony_apple_native_20261014_save_reopen_verified",
+  "export_file": "sony_sgamut3cine_slog3.native-export.drx"
+}

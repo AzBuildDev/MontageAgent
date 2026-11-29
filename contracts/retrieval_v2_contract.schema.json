@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native Video Retrieval v2 Delivery Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "format",
+    "base_database_contract",
+    "base_database_sha256",
+    "database_file",
+    "database_sha256",
+    "build_id",
+    "review_mode",
+    "model",
+    "coverage",
+    "build",
+    "capabilities",
+    "retrieval_contract_sha256"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "role": {
+      "type": "string",
+      "enum": ["generator", "blind_reviewer", "adjudicator"]
+    },
+    "role_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "model_revision"],
+      "properties": {
+        "model_id": {"type": "string", "minLength": 1},
+        "model_revision": {"type": "string", "minLength": 1}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_key",
+        "model_id",
+        "model_revision",
+        "processor_sha256",
+        "embedding_dim",
+        "dtype",
+        "pooling",
+        "l2_normalized",
+        "language_profile",
+        "similarity",
+        "contract_sha256"
+      ],
+      "properties": {
+        "model_key": {"$ref": "#/$defs/sha256"},
+        "model_id": {"type": "string", "minLength": 1},
+        "model_revision": {"type": "string", "minLength": 1},
+        "processor_sha256": {"$ref": "#/$defs/sha256"},
+        "embedding_dim": {"type": "integer", "minimum": 1},
+        "dtype": {"const": "float16-le"},
+        "pooling": {"const": "frame_l2_mean_then_l2"},
+        "l2_normalized": {"const": true},
+        "language_profile": {"const": "zh-en"},
+        "similarity": {"const": "cosine"},
+        "contract_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "coverage_segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip_id",
+        "attempt_id",
+        "segment_index",
+        "required_roles",
+        "completed_roles",
+        "run_ids",
+        "role_models",
+        "conflict_count",
+        "adjudication_reasons",
+        "adjudicator_required",
+        "auto_edit_eligible",
+        "semantic_status",
+        "editing_status"
+      ],
+      "properties": {
+        "clip_id": {"type": "string", "minLength": 1},
+        "attempt_id": {"type": "string", "minLength": 1},
+        "segment_index": {"type": "integer", "minimum": 0},
+        "required_roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/role"}
+        },
+        "completed_roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/role"}
+        },
+        "run_ids": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "generator": {"type": "string", "minLength": 1},
+            "blind_reviewer": {"type": "string", "minLength": 1},
+            "adjudicator": {"type": "string", "minLength": 1}
+          }
+        },
+        "role_models": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "generator": {"$ref": "#/$defs/role_model"},
+            "blind_reviewer": {"$ref": "#/$defs/role_model"},
+            "adjudicator": {"$ref": "#/$defs/role_model"}
+          }
+        },
+        "conflict_count": {"type": "integer", "minimum": 0},
+        "adjudication_reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "hard_conflict",
+              "soft_conflict",
+              "role_completeness",
+              "report_completeness",
+              "structured_list_asymmetry"
+            ]
+          }
+        },
+        "adjudicator_required": {"type": "boolean"},
+        "auto_edit_eligible": {"type": "boolean"},
+        "semantic_status": {
+          "type": "string",
+          "enum": [
+            "machine_reviewed",
+            "needs_review",
+            "rejected_machine_conflict",
+            "unverified",
+            "verified"
+          ]
+        },
+        "editing_status": {
+          "type": "string",
+          "enum": ["index_ready", "index_limited", "technical_failure"]
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": 2},
+    "format": {"const": "native-video-retrieval-contract-2"},
+    "base_database_contract": {"const": "native-video-v9-r2"},
+    "base_database_sha256": {"$ref": "#/$defs/sha256"},
+    "database_file": {"const": "semantic-index.sqlite"},
+    "database_sha256": {"$ref": "#/$defs/sha256"},
+    "build_id": {"type": "string", "minLength": 1},
+    "review_mode": {
+      "type": "string",
+      "enum": ["fast", "standard", "conflict_review"]
+    },
+    "model": {"$ref": "#/$defs/model"},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_segment_count",
+        "completed_segment_count",
+        "segments"
+      ],
+      "properties": {
+        "required_segment_count": {"type": "integer", "minimum": 0},
+        "completed_segment_count": {"type": "integer", "minimum": 0},
+        "segments": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/coverage_segment"}
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source_database_sha256_before",
+        "source_database_sha256_after",
+        "base_content_sha256_before",
+        "base_content_sha256_after",
+        "model_run_count_before",
+        "model_run_count_after",
+        "parsed_outputs_sha256_before",
+        "parsed_outputs_sha256_after",
+        "expected_segment_count",
+        "embedded_segment_count",
+        "failed_segment_count",
+        "validation"
+      ],
+      "properties": {
+        "status": {"const": "accepted"},
+        "source_database_sha256_before": {"$ref": "#/$defs/sha256"},
+        "source_database_sha256_after": {"$ref": "#/$defs/sha256"},
+        "base_content_sha256_before": {"$ref": "#/$defs/sha256"},
+        "base_content_sha256_after": {"$ref": "#/$defs/sha256"},
+        "model_run_count_before": {"type": "integer", "minimum": 0},
+        "model_run_count_after": {"type": "integer", "minimum": 0},
+        "parsed_outputs_sha256_before": {"$ref": "#/$defs/sha256"},
+        "parsed_outputs_sha256_after": {"$ref": "#/$defs/sha256"},
+        "expected_segment_count": {"type": "integer", "minimum": 0},
+        "embedded_segment_count": {"type": "integer", "minimum": 0},
+        "failed_segment_count": {"type": "integer", "minimum": 0},
+        "validation": {"type": "object"}
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_search",
+        "auto_edit",
+        "frozen_retrieval_v1_compatible",
+        "index_status"
+      ],
+      "properties": {
+        "candidate_search": {"const": true},
+        "auto_edit": {"type": "boolean"},
+        "frozen_retrieval_v1_compatible": {"const": false},
+        "index_status": {"enum": ["index_ready", "index_limited"]}
+      }
+    },
+    "retrieval_contract_sha256": {"$ref": "#/$defs/sha256"}
+  }
+}

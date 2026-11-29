@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/quality-artifact/v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "status", "passed", "manifest_sha256", "analysis_sha256", "frame_count", "sidecar_sha256", "sidecar_path", "quality_artifact_sha256"],
+  "properties": {"schema_version": {"const": 1}, "status": {"const": "verified"}, "passed": {"const": true}, "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "analysis_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "frame_count": {"type": "integer", "minimum": 1}, "sidecar_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "sidecar_path": {"type": "string", "minLength": 1}, "quality_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

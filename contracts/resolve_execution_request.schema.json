@@ -1,0 +1,384 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "local://resolve/execution-request/v1",
+    "type": "object",
+    "additionalProperties": false,
+    "$defs": {
+        "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+        },
+        "intent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "schema_version",
+                "request_kind",
+                "status",
+                "plan_id",
+                "original_timeline_id",
+                "original_timeline_name",
+                "requested_duplicate_name",
+                "steps",
+                "resolve_execution_request_sha256"
+            ],
+            "properties": {
+                "schema_version": {
+                    "const": 1
+                },
+                "request_kind": {
+                    "const": "duplicate_intent"
+                },
+                "status": {
+                    "const": "duplicate_intent"
+                },
+                "plan_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "original_timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "original_timeline_name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "requested_duplicate_name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "sequence",
+                            "tool",
+                            "action",
+                            "target_timeline_id",
+                            "params",
+                            "readback_required"
+                        ],
+                        "properties": {
+                            "sequence": {
+                                "const": 1
+                            },
+                            "tool": {
+                                "const": "timeline"
+                            },
+                            "action": {
+                                "const": "duplicate"
+                            },
+                            "target_timeline_id": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "params": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                    }
+                                }
+                            },
+                            "readback_required": {
+                                "const": true
+                            }
+                        }
+                    }
+                },
+                "resolve_execution_request_sha256": {
+                    "$ref": "#/$defs/sha"
+                }
+            }
+        },
+        "assembly_step": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "sequence",
+                "tool",
+                "action",
+                "target_timeline_id",
+                "params",
+                "readback_required"
+            ],
+            "properties": {
+                "sequence": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+        "tool": {
+          "enum": [
+            "timeline",
+            "media_pool"
+          ]
+                },
+                "action": {
+                    "enum": [
+            "set_current",
+            "get_current",
+            "add_track",
+            "get_track_count",
+            "append_to_timeline"
+                    ]
+                },
+                "target_timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "params": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "index": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "track_type": {
+                            "const": "video"
+                        },
+                        "options": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "index"
+                            ],
+                            "properties": {
+                                "index": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                }
+                            }
+                        },
+                        "clip_infos": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "media_pool_item_id",
+                                    "start_frame",
+                                    "end_frame",
+                                    "record_frame",
+                                    "track_index",
+                                    "media_type",
+                                    "record_frame_mode"
+                                ],
+                                "properties": {
+                                    "media_pool_item_id": {
+                                        "type": "string",
+                                        "minLength": 1
+                                    },
+                                    "start_frame": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "end_frame": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "record_frame": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "track_index": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "media_type": {
+                                        "const": 1
+                                    },
+                                    "record_frame_mode": {
+                                        "const": "relative"
+                                    }
+                                }
+                            }
+                        },
+                        "end_frame_semantics": {
+                            "const": "exclusive"
+                        },
+                        "required_for_every_appended_item": {
+                            "const": true
+                        },
+                        "rendered_before_after_required": {
+                            "const": true
+                        },
+                        "marker_required": {
+                            "const": true
+                        },
+                        "locator_required": {
+                            "const": true
+                        },
+                        "get_unique_id_readback_required": {
+                            "const": true
+                        },
+                        "recompute_snapshot_and_ending": {
+                            "const": true
+                        }
+                    }
+                },
+        "expected_readback": {
+          "anyOf": [
+            {"$ref": "#/$defs/current_readback"},
+            {"$ref": "#/$defs/track_count_readback"}
+          ]
+        },
+                "readback_required": {
+                    "const": true
+                }
+            }
+        },
+    "current_readback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "timeline_id", "timeline_name"],
+      "properties": {
+        "action": {"const": "get_current"},
+        "timeline_id": {"type": "string", "minLength": 1},
+        "timeline_name": {"type": "string", "minLength": 1}
+      }
+    },
+    "track_count_readback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "track_type", "count"],
+      "properties": {
+        "action": {"const": "get_track_count"},
+        "track_type": {"const": "video"},
+        "count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "assembly": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "schema_version",
+                "request_kind",
+                "status",
+                "plan_id",
+                "bound_resolve_edit_plan_sha256",
+                "phase17_execution_handoff_sha256",
+                "resolve_media_inventory_sha256",
+                "duplicate_handshake_sha256",
+                "original_timeline_id",
+                "duplicate_timeline_id",
+        "post_append_picture_repair_required",
+        "post_append_repair_gate",
+                "approval_policy",
+                "steps",
+                "idempotency_key",
+                "resolve_execution_request_sha256"
+            ],
+            "properties": {
+                "schema_version": {
+                    "const": 1
+                },
+                "request_kind": {
+                    "const": "post_duplicate_assembly"
+                },
+                "status": {
+                    "enum": [
+                        "synthetic_dry_run",
+                        "production_pending_approval"
+                    ]
+                },
+                "plan_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "bound_resolve_edit_plan_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "phase17_execution_handoff_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "resolve_media_inventory_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "duplicate_handshake_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "original_timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "duplicate_timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+        "post_append_picture_repair_required": {
+          "const": true
+        },
+        "post_append_repair_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "required", "locator_readback_required", "rendered_before_after_required", "marker_readback_required", "must_complete_before"],
+          "properties": {
+            "stage": {"const": "orchestrator_policy"},
+            "required": {"const": true},
+            "locator_readback_required": {"const": true},
+            "rendered_before_after_required": {"const": true},
+            "marker_readback_required": {"const": true},
+            "must_complete_before": {"const": "executed_verified"}
+          }
+        },
+                "approval_policy": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "human_approval_required",
+                        "ephemeral_confirm_token_required_at_execution",
+                        "confirm_token_persisted",
+                        "timeline_versioning_required"
+                    ],
+                    "properties": {
+                        "human_approval_required": {
+                            "const": true
+                        },
+                        "ephemeral_confirm_token_required_at_execution": {
+                            "const": true
+                        },
+                        "confirm_token_persisted": {
+                            "const": false
+                        },
+                        "timeline_versioning_required": {
+                            "const": true
+                        }
+                    }
+                },
+                "steps": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                        "$ref": "#/$defs/assembly_step"
+                    }
+                },
+                "idempotency_key": {
+                    "$ref": "#/$defs/sha"
+                },
+                "resolve_execution_request_sha256": {
+                    "$ref": "#/$defs/sha"
+                }
+            }
+        }
+    },
+    "anyOf": [
+        {
+            "$ref": "#/$defs/intent"
+        },
+        {
+            "$ref": "#/$defs/assembly"
+        }
+    ]
+}

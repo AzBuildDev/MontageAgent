@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/candidate-set/v1",
+  "title": "Deterministic Candidate Set",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_ref": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "evidence_sha256", "field_path", "source_kind", "chunk_id"], "properties": {"evidence_id": {"type": "string", "minLength": 1}, "evidence_sha256": {"$ref": "#/$defs/sha"}, "field_path": {"type": "string", "minLength": 1}, "source_kind": {"type": "string", "minLength": 1}, "chunk_id": {"type": "string", "minLength": 1}}},
+    "basis": {"type": "object", "additionalProperties": false, "required": ["requirement_id", "field", "value", "fact_evidence_sha256", "evidence_refs"], "properties": {"requirement_id": {"type": "string", "minLength": 1}, "field": {"type": "string", "minLength": 1}, "value": {}, "fact_evidence_sha256": {"$ref": "#/$defs/sha"}, "evidence_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}}}},
+    "evidence_identity": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "evidence_sha256"], "properties": {"evidence_id": {"type": "string", "minLength": 1}, "evidence_sha256": {"$ref": "#/$defs/sha"}}},
+    "candidate": {"type": "object", "additionalProperties": false, "required": ["rank", "score", "relative_path", "source_sha256", "clip_id", "attempt_id", "segment_index", "semantic_database_sha256", "material_inventory_sha256", "current_index_sha256", "segment_start_seconds", "segment_end_seconds", "source_start_seconds", "source_end_seconds", "editing_policy_version", "editing_policy_sha256", "chunk_id", "run_ids", "segment_provenance_receipt_sha256", "segment_evidence_identities", "stable_match_basis", "candidate_only_matches", "disputed_warnings", "evidence_receipts", "candidate_tier", "automatic_eligible", "overlap_group"], "properties": {"rank": {"type": "integer", "minimum": 1}, "score": {"type": "number"}, "relative_path": {"type": "string", "minLength": 1}, "source_sha256": {"$ref": "#/$defs/sha"}, "clip_id": {"type": "string", "minLength": 1}, "attempt_id": {"type": "string", "minLength": 1}, "segment_index": {"type": "integer", "minimum": 0}, "semantic_database_sha256": {"$ref": "#/$defs/sha"}, "material_inventory_sha256": {"$ref": "#/$defs/sha"}, "current_index_sha256": {"$ref": "#/$defs/sha"}, "segment_start_seconds": {"type": "number", "minimum": 0}, "segment_end_seconds": {"type": "number", "exclusiveMinimum": 0}, "source_start_seconds": {"type": "number", "minimum": 0}, "source_end_seconds": {"type": "number", "exclusiveMinimum": 0}, "editing_policy_version": {"type": "string", "minLength": 1}, "editing_policy_sha256": {"$ref": "#/$defs/sha"}, "chunk_id": {"type": "string", "minLength": 1}, "run_ids": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}, "segment_provenance_receipt_sha256": {"$ref": "#/$defs/sha"}, "segment_evidence_identities": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_identity"}}, "stable_match_basis": {"type": "array", "items": {"$ref": "#/$defs/basis"}}, "candidate_only_matches": {"type": "array", "items": {"$ref": "#/$defs/basis"}}, "disputed_warnings": {"type": "array", "items": {"$ref": "#/$defs/basis"}}, "evidence_receipts": {"type": "array", "items": {"$ref": "#/$defs/evidence_ref"}}, "candidate_tier": {"enum": ["automatic_eligible", "exploratory_only"]}, "automatic_eligible": {"type": "boolean"}, "suppression_reason": {"type": "string", "minLength": 1}, "overlap_group": {"type": "string", "minLength": 1}}}
+  },
+  "required": ["schema_version", "candidate_set_id", "blueprint_sha256", "semantic_database_sha256", "material_inventory_sha256", "retrieval_parameters", "candidate_set_sha256", "slots"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "candidate_set_id": {"type": "string", "minLength": 1},
+    "blueprint_sha256": {"$ref": "#/$defs/sha"},
+    "semantic_database_sha256": {"$ref": "#/$defs/sha"},
+    "material_inventory_sha256": {"$ref": "#/$defs/sha"},
+    "retrieval_parameters": {"type": "object", "additionalProperties": false, "required": ["top_k", "scorer_version"], "properties": {"top_k": {"type": "integer", "minimum": 1}, "scorer_version": {"const": "stable-fact-lexical-v1"}}},
+    "candidate_set_sha256": {"$ref": "#/$defs/sha"},
+    "slots": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["slot_id", "review_required", "suppressed_overlaps", "candidates"], "properties": {"slot_id": {"type": "string", "minLength": 1}, "review_required": {"type": "boolean"}, "suppressed_overlaps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["rank", "suppressed_by_rank", "reason"], "properties": {"rank": {"type": "integer", "minimum": 1}, "suppressed_by_rank": {"type": "integer", "minimum": 1}, "reason": {"type": "string", "minLength": 1}}}}, "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}}}}}
+  }
+}

@@ -1,0 +1,225 @@
+Composition {
+	CurrentTime = 0,
+	RenderRange = { 0, 269 },
+	GlobalRange = { 0, 895 },
+	CurrentID = 21,
+	HiQ = true,
+	PlaybackUpdateMode = 0,
+	StereoMode = false,
+	Version = "DaVinci Resolve Studio 21.1.0.0014",
+	SavedOutputs = 0,
+	HeldTools = 0,
+	DisabledTools = 0,
+	LockedTools = 0,
+	AudioOffset = 0,
+	Resumable = true,
+	OutputClips = {
+	},
+	Tools = {
+		MediaIn1 = Loader {
+			ExtentSet = true,
+			CustomData = { MediaProps = {
+					MEDIA_AUDIO_TRACKS_DESC = {
+						{
+							MEDIA_AUDIO_BIT_DEPTH = 32,
+							MEDIA_AUDIO_FRAME_RATE = 59.9400599400599,
+							MEDIA_AUDIO_NUM_CHANNELS = 2,
+							MEDIA_AUDIO_SAMPLE_RATE = 48000,
+							MEDIA_AUDIO_START_TIME = 0,
+							MEDIA_AUDIO_TRACK_ID = "Timeline Audio",
+							MEDIA_AUDIO_TRACK_NAME = "Timeline Audio [OpenMontage Output Merge Point Probe 20261009]"
+						}
+					},
+					MEDIA_AUDIO_TRACKS_NUM = 1,
+					MEDIA_FORMAT_TYPE = "QuickTime",
+					MEDIA_HAS_AUDIO = true,
+					MEDIA_HEIGHT = 2160,
+					MEDIA_ID = "e9a71059-ad63-4988-a006-c0f9b439380f",
+					MEDIA_IS_SOURCE_RES = true,
+					MEDIA_MARK_IN = 0,
+					MEDIA_MARK_OUT = 269,
+					MEDIA_NAME = "DJI_20250120145825_0145_D.MP4",
+					MEDIA_NUM_FRAMES = 896,
+					MEDIA_NUM_LAYERS = 1,
+					MEDIA_PAR = 1,
+					MEDIA_PATH = "/Volumes/ExampleMedia/DJI_20250120145825_0145_D.MP4",
+					MEDIA_SRC_FRAME_RATE = 59.9400599400599,
+					MEDIA_START_FRAME = 0,
+					MEDIA_WIDTH = 3840
+				}, },
+			Inputs = {
+				GlobalOut = Input { Value = 895, },
+				AudioTrack = Input { Value = FuID { "Timeline Audio" }, },
+				Layer = Input { Value = "0", },
+				ClipTimeEnd = Input { Value = 895, },
+				["Gamut.SLogVersion"] = Input { Value = FuID { "SLog2" }, },
+				DeepOutputMode = Input {
+					Value = 0,
+					Disabled = true,
+				},
+			},
+			Version = 1,
+			Clips = {
+				Clip {
+					ID = "Clip1",
+					Multiframe = true,
+					Filename = "/Volumes/ExampleMedia/DJI_20250120145825_0145_D.MP4",
+					Length = 896,
+					LengthSetManually = true,
+					GlobalEnd = 895,
+					TrimOut = 895,
+				}
+			}
+		},
+		MediaOut1 = Saver {
+			Inputs = {
+				Index = Input { Value = "0", },
+				Input = Input {
+					SourceOp = "MontageComposite",
+					Source = "Output",
+				}
+			},
+		},
+		MontageMatte = Background {
+			Inputs = {
+				GlobalOut = Input { Value = 895, },
+				Width = Input { Value = 1920, },
+				Height = Input { Value = 1080, },
+				["Gamut.SLogVersion"] = Input { Value = FuID { "SLog2" }, },
+				TopLeftRed = Input { Value = 0.725490196078431, },
+				TopLeftGreen = Input { Value = 0.725490196078431, },
+				TopLeftBlue = Input { Value = 0.725490196078431, }
+			},
+		},
+		Path2 = Path {
+			DrawMode = "InsertAndModify",
+			CtrlWZoom = false,
+			Inputs = {
+				Displacement = Input {
+					SourceOp = "Path2位移",
+					Source = "Value",
+				},
+				PolyLine = Input {
+					Value = Polyline {
+						Points = {
+							{ Linear = true, LockY = true, X = -0.2, Y = 0, RX = 0.0666666666666667, RY = 0 },
+							{ Linear = true, LockY = true, X = 0, Y = 0, LX = -0.0666666666666667, LY = 0, RX = 0.0666666666666667, RY = 0 },
+							{ Linear = true, LockY = true, X = 0.2, Y = 0, LX = -0.0666666666666667, LY = 0 }
+						}
+					},
+				}
+			},
+		},
+		["Path1位移"] = BezierSpline {
+			SplineColor = { Red = 50, Green = 236, Blue = 33 },
+			CtrlWZoom = false,
+			KeyFrames = {
+				[0] = { 0, RH = { 44.8333333333333, 0.166666666666667 }, Flags = { LockedY = true } },
+				[134.5] = { 0.5, LH = { 89.6666666666667, 0.333333333333333 }, RH = { 179.333333333333, 0.666666666666667 }, Flags = { Linear = true, LockedY = true } },
+				[269] = { 1, LH = { 224.166666666667, 0.833333333333333 }, Flags = { Linear = true, LockedY = true } }
+			}
+		},
+		MontageWindow = RectangleMask {
+			Inputs = {
+				Filter = Input { Value = FuID { "Fast Gaussian" }, },
+				MaskWidth = Input { Value = 3840, },
+				MaskHeight = Input { Value = 2160, },
+				PixelAspect = Input { Value = { 1, 1 }, },
+				UseFrameFormatSettings = Input { Value = 1, },
+				ClippingMode = Input { Value = FuID { "None" }, },
+				Center = Input {
+					SourceOp = "Path2",
+					Source = "Position",
+				},
+				Width = Input { Value = 0.4, },
+				Height = Input { Value = 0.4, }
+			},
+		},
+		MontageInset = Transform {
+			Inputs = {
+				Size = Input { Value = 0.2, },
+				Input = Input {
+					SourceOp = "MediaIn1",
+					Source = "Output",
+				}
+			},
+		},
+		MontageComposite = Merge {
+			Inputs = {
+				EffectMask = Input {
+					SourceOp = "MontageWindow",
+					Source = "Mask",
+				},
+				Background = Input {
+					SourceOp = "MontageMatte",
+					Source = "Output",
+				},
+				Foreground = Input {
+					SourceOp = "MontageInset",
+					Source = "Output",
+				},
+				Center = Input {
+					SourceOp = "Path1",
+					Source = "Position",
+				},
+				PerformDepthMerge = Input { Value = 0, }
+			},
+		},
+		Path1 = Path {
+			DrawMode = "InsertAndModify",
+			CtrlWZoom = false,
+			Inputs = {
+				Displacement = Input {
+					SourceOp = "Path1位移",
+					Source = "Value",
+				},
+				PolyLine = Input {
+					Value = Polyline {
+						Points = {
+							{ Linear = true, LockY = true, X = -0.2, Y = 0, RX = 0.0666666666666667, RY = 0 },
+							{ Linear = true, LockY = true, X = 0, Y = 0, LX = -0.0666666666666667, LY = 0, RX = 0.0666666666666667, RY = 0 },
+							{ Linear = true, LockY = true, X = 0.2, Y = 0, LX = -0.0666666666666667, LY = 0 }
+						}
+					},
+				}
+			},
+		},
+		["Path2位移"] = BezierSpline {
+			SplineColor = { Red = 50, Green = 236, Blue = 33 },
+			CtrlWZoom = false,
+			KeyFrames = {
+				[0] = { 0, RH = { 44.8333333333333, 0.166666666666667 }, Flags = { LockedY = true } },
+				[134.5] = { 0.5, LH = { 89.6666666666667, 0.333333333333333 }, RH = { 179.333333333333, 0.666666666666667 }, Flags = { Linear = true, LockedY = true } },
+				[269] = { 1, LH = { 224.166666666667, 0.833333333333333 }, Flags = { Linear = true, LockedY = true } }
+			}
+		}
+	},
+	Frames = {
+	},
+	Prefs = {
+		Comp = {
+			Interactive = {
+				Proxy = {
+					Scale = 1,
+				},
+			},
+			Paths = {
+				Map = {
+					["ResolveCaches:"] = "/Users/tester/ExampleMedia/Fusion",
+				},
+			},
+			FrameFormat = {
+				Width = 3840,
+				Height = 2160,
+				Rate = 59.9400599400599,
+				GuideRatio = 1.77777777777778,
+				DepthFull = 3,
+				DepthPreview = 3,
+				DepthInteractive = 3,
+			},
+			Unsorted = {
+				GlobalEnd = 895
+			},
+		}
+	},
+}

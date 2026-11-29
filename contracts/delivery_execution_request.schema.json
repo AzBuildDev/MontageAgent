@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_version",
+    "phase18a_binding",
+    "delivery_profile_sha256",
+    "delivery_approval_bundle_sha256",
+    "delivery_approval_subject_sha256",
+    "hdr_grade_plan_sha256",
+    "grade_execution_receipt_sha256",
+    "visual_qc_receipt_sha256",
+    "mode",
+    "steps",
+    "delivery_execution_request_sha256"
+  ],
+  "properties": {
+    "artifact_version": {
+      "const": "phase18b2.delivery_execution_request.v2"
+    },
+    "phase18a_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "delivery_profile_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "delivery_approval_bundle_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delivery_approval_subject_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hdr_grade_plan_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "grade_execution_receipt_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "visual_qc_receipt_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "mode": {
+      "enum": [
+        "plan",
+        "dry_run",
+        "execute"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "delivery_execution_request_sha256": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "index"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase18a_executed_receipt_sha256",
+        "phase18a_execution_request_sha256",
+        "bound_resolve_edit_plan_sha256",
+        "resolve_media_inventory_sha256",
+        "phase17_execution_handoff_sha256",
+        "blueprint_sha256",
+        "duplicate_timeline"
+      ],
+      "properties": {
+        "phase18a_executed_receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase18a_execution_request_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bound_resolve_edit_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "resolve_media_inventory_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase17_execution_handoff_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "blueprint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "duplicate_timeline": {
+          "$ref": "#/$defs/timeline"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "TargetDir",
+        "CustomName",
+        "ExportVideo",
+        "ExportAudio",
+        "FormatWidth",
+        "FormatHeight",
+        "FrameRate",
+        "ColorSpaceTag",
+        "GammaTag",
+        "ExportSubtitle"
+      ],
+      "properties": {
+        "TargetDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "CustomName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ExportVideo": {
+          "type": "boolean"
+        },
+        "ExportAudio": {
+          "type": "boolean"
+        },
+        "FormatWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "FormatHeight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "FrameRate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ColorSpaceTag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "GammaTag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ExportSubtitle": {
+          "type": "boolean"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "tool",
+        "action",
+        "params"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tool": {
+          "enum": [
+            "render",
+            "deliverable"
+          ]
+        },
+        "action": {
+          "enum": [
+            "export_render_boundary_report",
+            "validate_render_settings",
+            "prepare_render_job",
+            "safe_execute_delivery",
+            "deliverable_qc",
+            "loudness_qc"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "include_matrix": {
+              "type": "boolean"
+            },
+            "include_quick_export": {
+              "type": "boolean"
+            },
+            "settings": {
+              "$ref": "#/$defs/settings"
+            },
+            "target_dir": {
+              "type": "string",
+              "minLength": 1
+            },
+            "format": {
+              "type": "string",
+              "minLength": 1
+            },
+            "codec": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            },
+            "output_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "allow_render": {
+              "type": "boolean"
+            },
+            "timeout_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "spec": {
+              "type": "object"
+            },
+            "target": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

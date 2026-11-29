@@ -1,0 +1,409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_version",
+    "phase18a_binding",
+    "audio_evidence_manifest_sha256",
+    "item_bindings",
+    "caption_plan_sha256",
+    "audio_finishing_plan_sha256",
+    "approval_bundle_sha256",
+    "mode",
+    "generate_subtitles",
+    "steps",
+    "custom_caption_delivery",
+    "external_actions",
+    "audio_caption_execution_request_sha256"
+  ],
+  "properties": {
+    "artifact_version": {
+      "const": "phase18b1.v1"
+    },
+    "phase18a_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "audio_evidence_manifest_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "item_bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/locator"
+      }
+    },
+    "caption_plan_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "audio_finishing_plan_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "dry_run",
+        "generate",
+        "apply",
+        "review"
+      ]
+    },
+    "approval_bundle_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "generate_subtitles": {
+      "type": "boolean"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "custom_caption_delivery": {
+      "const": "sidecar_only"
+    },
+    "external_actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cloud",
+        "tts",
+        "music_generation"
+      ],
+      "properties": {
+        "cloud": {
+          "const": false
+        },
+        "tts": {
+          "const": false
+        },
+        "music_generation": {
+          "const": false
+        }
+      }
+    },
+    "audio_caption_execution_request_sha256": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "index"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase18a_executed_receipt_sha256",
+        "phase18a_execution_request_sha256",
+        "bound_resolve_edit_plan_sha256",
+        "resolve_media_inventory_sha256",
+        "phase17_execution_handoff_sha256",
+        "blueprint_sha256",
+        "duplicate_timeline"
+      ],
+      "properties": {
+        "phase18a_executed_receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase18a_execution_request_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bound_resolve_edit_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "resolve_media_inventory_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase17_execution_handoff_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "blueprint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "duplicate_timeline": {
+          "$ref": "#/$defs/identity"
+        }
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_type",
+        "track_index",
+        "item_index",
+        "timeline_item_id",
+        "media_pool_item_id"
+      ],
+      "properties": {
+        "track_type": {
+          "const": "audio"
+        },
+        "track_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "item_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeline_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_pool_item_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0,
+      "properties": {
+        "_reserved": {
+          "const": null
+        }
+      }
+    },
+    "item_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_type",
+        "track_index",
+        "item_index"
+      ],
+      "properties": {
+        "track_type": {
+          "enum": [
+            "audio",
+            "video"
+          ]
+        },
+        "track_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "item_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "set_current": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "count_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_type"
+      ],
+      "properties": {
+        "track_type": {
+          "enum": [
+            "audio",
+            "subtitle"
+          ]
+        }
+      }
+    },
+    "subtitle_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settings",
+        "allow_generate"
+      ],
+      "properties": {
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "maxProperties": 0,
+          "properties": {
+            "_reserved": {
+              "const": null
+            }
+          }
+        },
+        "allow_generate": {
+          "type": "boolean"
+        }
+      }
+    },
+    "transcript_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "with_timecodes"
+      ],
+      "properties": {
+        "with_timecodes": {
+          "const": true
+        }
+      }
+    },
+    "safe_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_type",
+        "track_index",
+        "item_index",
+        "properties",
+        "restore",
+        "dry_run"
+      ],
+      "properties": {
+        "track_type": {
+          "const": "audio"
+        },
+        "track_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "item_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "Volume": {
+              "type": "number"
+            },
+            "Pan": {
+              "type": "number"
+            },
+            "AudioSyncOffsetIsManual": {
+              "type": "boolean"
+            },
+            "AudioSyncOffset": {
+              "type": "number"
+            }
+          }
+        },
+        "restore": {
+          "const": false
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      }
+    },
+    "params": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/empty"
+        },
+        {
+          "$ref": "#/$defs/set_current"
+        },
+        {
+          "$ref": "#/$defs/count_params"
+        },
+        {
+          "$ref": "#/$defs/subtitle_params"
+        },
+        {
+          "$ref": "#/$defs/transcript_params"
+        },
+        {
+          "$ref": "#/$defs/item_params"
+        },
+        {
+          "$ref": "#/$defs/safe_params"
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "tool",
+        "action",
+        "params",
+        "readback_required"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tool": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "readback_required": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

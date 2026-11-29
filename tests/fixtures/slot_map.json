@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "slot_map_id": "slot-map-001",
+  "blueprint_sha256": "pending",
+  "material_inventory_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "entries": [{"slot_id": "s1", "status": "accepted", "source_binding": {"clip_id": "clip-001", "attempt_id": "attempt-001", "segment_index": 0, "segment_start_seconds": 0, "segment_end_seconds": 2, "source_in_seconds": 0, "source_out_seconds": 1, "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "semantic_database_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "current_index_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}, "segment_provenance": {"chunk_id": "chunk-001", "editing_policy_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "provenance_receipt_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}, "windows_index_evidence": [{"evidence_id": "evidence-001", "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111", "field_path": "subject.category", "source_kind": "stable_fact", "chunk_id": "chunk-001"}], "frame_review_receipt": {"receipt_sha256": "2222222222222222222222222222222222222222222222222222222222222222", "status": "verified", "batch_id": "batch-001", "reviewer": "agent"}, "frame_review_evidence": [{"frame_sha256": "3333333333333333333333333333333333333333333333333333333333333333", "time_seconds": 0.5, "frame_id": "frame-001"}]}]
+}

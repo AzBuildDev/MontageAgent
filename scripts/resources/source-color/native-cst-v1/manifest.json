@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "target_pipeline": "rec709_gamma24_sdr",
+  "native_apply_verified": false,
+  "verification_scope": "offline_CST_tool_preservation_only_anonymity_rejected",
+  "limitations": [
+    "Decoded native OOTF null values are not interpreted or reconstructed.",
+    "Historical Apple native labels do not establish an independent Apple Log2 transfer function.",
+    "No HDR/PQ or Resolve application acceptance.",
+    "Native tool container retains source grade-version UUID; assets are evidence only and must not be packaged."
+  ],
+  "assets": [
+    {
+      "profile": "apple_native_log2_space_log_gamma",
+      "file": "apple_native_log2_space_log_gamma.drx",
+      "sha256": "7c570fb4b63bb1a1db6c1c394a50a7d9acb880a90fe4daffe735257ac29eadba",
+      "tool_sha256": "7708eaa7f168ca947da9996bd69d7d2bc3e0c30dea99148342ed1cfa3d7d1803",
+      "native_apply_verified": false,
+      "status": "rejected_pending_identity_sanitization"
+    },
+    {
+      "profile": "sony_sgamut3cine_slog3",
+      "file": "sony_sgamut3cine_slog3.drx",
+      "sha256": "15f135e9b55b3c11374470ad94cba850cd87d0ef045a06b68d74bc8e1c2dd1e5",
+      "tool_sha256": "5349f0c32c5b1dbacf46573961b166c106b6b0299a87b5c369125b104ebdeb38",
+      "native_apply_verified": false,
+      "status": "rejected_pending_identity_sanitization"
+    }
+  ],
+  "status": "rejected_pending_identity_sanitization",
+  "packaging_allowed": false
+}

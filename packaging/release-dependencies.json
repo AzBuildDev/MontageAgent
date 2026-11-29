@@ -1,0 +1,122 @@
+{
+  "format": "montage-release-dependencies-1",
+  "scope": "direct integrations and runtime input files; not a complete transitive SBOM",
+  "distribution": "local_development",
+  "public_license_review_complete": false,
+  "app_license_manifest": "packaging/app-license-files.txt",
+  "notices_file": "THIRD_PARTY_NOTICES.md",
+  "project_license_file": "LICENSE",
+  "sbom_generator": "scripts/montage_distribution_sbom.py",
+  "integrations": [
+    {
+      "id": "davinci-resolve-mcp",
+      "repository": "https://github.com/samuelgursky/davinci-resolve-mcp",
+      "revision": "fcdb642d5329f31e9c1adbeb55f77cfd2471267b",
+      "license": "MIT",
+      "delivery": "modified_source_in_support",
+      "source_directory": "vendor/davinci-resolve-mcp",
+      "license_file": "vendor/davinci-resolve-mcp/LICENSE",
+      "license_sha256": "ab45769f0fc180bec9877e050c5467283f4c023e8571a44780195dc16d764d97",
+      "license_text_bundled_in_app": true
+    },
+    {
+      "id": "openmontage",
+      "repository": "https://github.com/calesthio/OpenMontage",
+      "revision": "c36e41223e819441748817105635ac4036d41b10",
+      "license": "AGPL-3.0",
+      "delivery": "external_user_installed_checkout",
+      "adapter_file": "scripts/openmontage_adapter.py",
+      "music_adapter_file": "scripts/openmontage_music_search.py",
+      "license_file": "packaging/licenses/OpenMontage-AGPL-3.0.txt",
+      "license_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "license_text_bundled_in_app": true,
+      "source_code_bundled_in_app": false,
+      "program_boundary": "external checkout invoked through subprocess or its separate Python interpreter",
+      "legal_classification": "requires qualified review before public distribution",
+      "review_note": "Bundling the verbatim license text and keeping upstream source external do not decide whether the integrated product is one combined work under AGPL-3.0."
+    }
+  ],
+  "runtime_inputs": [
+    {
+      "id": "python-app",
+      "delivery": "separately_prepared_environment",
+      "files": [
+        "requirements-macos-app.txt",
+        "requirements-native-video.lock"
+      ]
+    },
+    {
+      "id": "node-mcp",
+      "delivery": "separately_prepared_environment",
+      "files": [
+        "vendor/davinci-resolve-mcp/package.json",
+        "vendor/davinci-resolve-mcp/package-lock.json"
+      ]
+    },
+    {
+      "id": "optional-beats",
+      "delivery": "separately_prepared_environment",
+      "files": [
+        "requirements-macos-beats.txt"
+      ]
+    },
+    {
+      "id": "optional-reference-separation",
+      "delivery": "separate_isolated_environment",
+      "files": [
+        "requirements-macos-separation.txt",
+        "requirements-macos-separation.lock",
+        "packaging/separation-runtime-artifacts.json",
+        "packaging/wheels/demucs-4.0.1-py3-none-any.whl",
+        "packaging/licenses/Demucs-MIT.txt"
+      ]
+    },
+    {
+      "id": "external-tool-attestation",
+      "delivery": "release_bound_local_receipt",
+      "files": [
+        "scripts/montage_external_tools.py"
+      ]
+    },
+    {
+      "id": "runtime-license-audit",
+      "delivery": "release_bound_local_receipt",
+      "files": [
+        "scripts/montage_runtime_license_audit.py"
+      ]
+    },
+    {
+      "id": "distribution-license-review",
+      "delivery": "release_bound_local_receipt",
+      "files": [
+        "scripts/montage_distribution_license_review.py"
+      ]
+    },
+    {
+      "id": "retrieval-model",
+      "delivery": "external_model_bundle",
+      "files": [
+        "contracts/siglip2_model_lock_metadata.json"
+      ]
+    }
+  ],
+  "external_tools": [
+    "CPython",
+    "Node.js",
+    "FFmpeg",
+    "Claude CLI",
+    "DaVinci Resolve"
+  ],
+  "assets_not_bundled": [
+    "model_weights",
+    "source_videos",
+    "acquired_music",
+    "semantic_databases",
+    "api_credentials"
+  ],
+  "remaining_public_release_work": [
+    "Obtain qualified review of integrated OpenMontage licensing and source-delivery obligations.",
+    "Obtain qualified dependency-license compatibility and distribution-obligation review using the release-bound technical review packet.",
+    "Verify public signing, notarization and clean-machine installation."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "base_database_contract": "native-video-v9-r2",
+  "base_database_sha256": "fdcbe665c5f7c095d4dac4c881971d31d1b74875ab916a593dc93e283e828d81",
+  "build": {
+    "base_content_sha256_after": "e23442575157dbe5d06f0830508a83584501467a48972d4859fcf4ab1d9535ae",
+    "base_content_sha256_before": "e23442575157dbe5d06f0830508a83584501467a48972d4859fcf4ab1d9535ae",
+    "embedded_segment_count": 1,
+    "expected_segment_count": 1,
+    "failed_segment_count": 0,
+    "model_run_count_after": 2,
+    "model_run_count_before": 2,
+    "parsed_outputs_sha256_after": "f258d37214230db1551d27c3397fa65d9759a52489aa08d8a37f8890339515d1",
+    "parsed_outputs_sha256_before": "f258d37214230db1551d27c3397fa65d9759a52489aa08d8a37f8890339515d1",
+    "source_database_sha256_after": "fdcbe665c5f7c095d4dac4c881971d31d1b74875ab916a593dc93e283e828d81",
+    "source_database_sha256_before": "fdcbe665c5f7c095d4dac4c881971d31d1b74875ab916a593dc93e283e828d81",
+    "status": "accepted",
+    "validation": {
+      "accepted": true,
+      "actual_embedding_count": 1,
+      "auto_edit_eligible_segment_count": 1,
+      "automatic_verified_count": 0,
+      "build_identity_mismatch_count": 0,
+      "coverage_segment_count": 1,
+      "current_segment_count": 1,
+      "eligible_segment_count": 1,
+      "embedded_segment_count": 1,
+      "errors": [],
+      "expected_segment_count": 1,
+      "failed_segment_count": 0,
+      "fake_vectors": false,
+      "foreign_key_error_count": 0,
+      "foreign_key_errors": 0,
+      "frozen_retrieval_v1_compatible": false,
+      "integrity_check": "ok",
+      "non_production": false,
+      "noncurrent_attempt_excluded_count": 0,
+      "pixel_replay_built_segment_count": 1,
+      "pixel_replay_verified": true,
+      "production_vectors": true,
+      "review_mode": "standard",
+      "sample_binding_mismatch_count": 0,
+      "source_video_mismatch_count": 0,
+      "source_video_verified_count": 1,
+      "stale_embedding_count": 0,
+      "stale_segment_excluded_count": 0,
+      "structural_pass": true,
+      "technical_failure_embedding_count": 0,
+      "technical_failure_excluded_count": 0,
+      "v2_accepted": true,
+      "v9_acceptance_receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "v9_source_database_sha256": "fdcbe665c5f7c095d4dac4c881971d31d1b74875ab916a593dc93e283e828d81",
+      "valid": true,
+      "vector_validation_errors": 0
+    }
+  },
+  "build_id": "74e8ad5d721315e9c3b19c43cc7b7642e7916b969e447afacc11fc23ce618a62",
+  "capabilities": {
+    "auto_edit": true,
+    "candidate_search": true,
+    "frozen_retrieval_v1_compatible": false,
+    "index_status": "index_ready"
+  },
+  "coverage": {
+    "completed_segment_count": 1,
+    "required_segment_count": 1,
+    "segments": [
+      {
+        "adjudication_reasons": [],
+        "adjudicator_required": false,
+        "attempt_id": "attempt",
+        "auto_edit_eligible": true,
+        "clip_id": "clip",
+        "completed_roles": [
+          "generator",
+          "blind_reviewer"
+        ],
+        "conflict_count": 0,
+        "editing_status": "index_ready",
+        "required_roles": [
+          "generator",
+          "blind_reviewer"
+        ],
+        "role_models": {
+          "blind_reviewer": {
+            "model_id": "fixture/reviewer",
+            "model_revision": "2222222222222222222222222222222222222222"
+          },
+          "generator": {
+            "model_id": "fixture/generator",
+            "model_revision": "1111111111111111111111111111111111111111"
+          }
+        },
+        "run_ids": {
+          "blind_reviewer": "run-0-blind_reviewer",
+          "generator": "run-0-generator"
+        },
+        "segment_index": 0,
+        "semantic_status": "machine_reviewed"
+      }
+    ]
+  },
+  "database_file": "semantic-index.sqlite",
+  "database_sha256": "72325a77a051cbc19855d8200917c6bf690183e064a2c4851ebbe4db7e075955",
+  "format": "native-video-retrieval-contract-2",
+  "model": {
+    "contract_sha256": "8394f433faf0ee7ab76a626d499649ebc71c142443d92aff04fe286b8894f37d",
+    "dtype": "float16-le",
+    "embedding_dim": 4,
+    "l2_normalized": true,
+    "language_profile": "zh-en",
+    "model_id": "test/local-pixel-model",
+    "model_key": "8394f433faf0ee7ab76a626d499649ebc71c142443d92aff04fe286b8894f37d",
+    "model_revision": "1111111111111111111111111111111111111111",
+    "pooling": "frame_l2_mean_then_l2",
+    "processor_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "similarity": "cosine"
+  },
+  "retrieval_contract_sha256": "75d5017d658ff72058d1fc9c45953ab68998c7832661a294531d19d9d0c34c54",
+  "review_mode": "standard",
+  "schema_version": 2
+}

@@ -1,0 +1,8 @@
+{
+  "brief_version": "mac-intent-brief-1",
+  "blueprint_id": "fixture-normalized-story-001",
+  "production_profile": "story_montage",
+  "deliverables": [{"id": "hero", "kind": "hero_cut", "platform": "vertical"}],
+  "structure": {"beats": [{"id": "b1", "order": 0, "role": "hook", "duration_seconds": 2}], "ending": {"kind": "button"}},
+  "slots": [{"id": "s1", "beat_id": "b1", "required": true, "target_duration_seconds": 1.5, "visual_query": "wide establishing movement", "semantic_requirements": [{"id": "r1", "field": "environment.context", "accepted_values": ["outdoor"], "required": true, "match": "exact", "eligibility_layer": "stable_only"}], "editorial_role": "hook visual"}]
+}

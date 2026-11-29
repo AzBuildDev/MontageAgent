@@ -1,0 +1,31 @@
+{
+  "brief_version": "native-video-editing-brief-1",
+  "project_name": "dji-first10",
+  "target_duration_seconds": 60,
+  "aspect_ratio": "16:9",
+  "timeline_fps": 25,
+  "style": "cinematic_slow",
+  "opening_preference": [
+    "establishing-shot",
+    "wide",
+    "aerial"
+  ],
+  "body_preference": [
+    "moving",
+    "rural",
+    "snow"
+  ],
+  "ending_preference": [
+    "wide",
+    "static"
+  ],
+  "minimum_shot_seconds": 2.5,
+  "maximum_shot_seconds": 6.0,
+  "exclude_disputed_facts": true,
+  "allow_candidate_facts_for_search_only": true,
+  "require_index_ready": true,
+  "media_root": "/Volumes/Media/DJI",
+  "verify_source_sha256": true,
+  "output_directory": "./work"
+}
+

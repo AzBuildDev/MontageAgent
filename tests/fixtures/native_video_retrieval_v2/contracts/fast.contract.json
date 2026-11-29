@@ -1,0 +1,86 @@
+{
+  "base_database_contract": "native-video-v9-r2",
+  "base_database_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "build": {
+    "base_content_sha256_after": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "base_content_sha256_before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "embedded_segment_count": 1,
+    "expected_segment_count": 1,
+    "failed_segment_count": 0,
+    "model_run_count_after": 1,
+    "model_run_count_before": 1,
+    "parsed_outputs_sha256_after": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "parsed_outputs_sha256_before": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "source_database_sha256_after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_database_sha256_before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "accepted",
+    "validation": {
+      "accepted": true,
+      "fake_vectors": false,
+      "frozen_retrieval_v1_compatible": false,
+      "non_production": false,
+      "pixel_replay_verified": true,
+      "production_vectors": true,
+      "structural_pass": true,
+      "v2_accepted": true
+    }
+  },
+  "build_id": "fixture-fast-clean",
+  "capabilities": {
+    "auto_edit": false,
+    "candidate_search": true,
+    "frozen_retrieval_v1_compatible": false,
+    "index_status": "index_limited"
+  },
+  "coverage": {
+    "completed_segment_count": 1,
+    "required_segment_count": 1,
+    "segments": [
+      {
+        "adjudication_reasons": [],
+        "adjudicator_required": false,
+        "attempt_id": "fixture-attempt",
+        "auto_edit_eligible": false,
+        "clip_id": "fixture-clip",
+        "completed_roles": [
+          "generator"
+        ],
+        "conflict_count": 0,
+        "editing_status": "index_limited",
+        "required_roles": [
+          "generator"
+        ],
+        "role_models": {
+          "generator": {
+            "model_id": "google/siglip2-base-patch16-224",
+            "model_revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+          }
+        },
+        "run_ids": {
+          "generator": "fixture-run-generator"
+        },
+        "segment_index": 0,
+        "semantic_status": "unverified"
+      }
+    ]
+  },
+  "database_file": "semantic-index.sqlite",
+  "database_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "format": "native-video-retrieval-contract-2",
+  "model": {
+    "contract_sha256": "0cb7e8557bab35736bee547bd8abd4d414b72a5eb1f0b86571b8dfc4f029054d",
+    "dtype": "float16-le",
+    "embedding_dim": 4,
+    "l2_normalized": true,
+    "language_profile": "zh-en",
+    "model_id": "google/siglip2-base-patch16-224",
+    "model_key": "0cb7e8557bab35736bee547bd8abd4d414b72a5eb1f0b86571b8dfc4f029054d",
+    "model_revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+    "pooling": "frame_l2_mean_then_l2",
+    "processor_sha256": "18c0c09c274c3424cb0a81175399c2f1294b3cae750939c8690d63fb2ba25b5b",
+    "similarity": "cosine"
+  },
+  "retrieval_contract_sha256": "162c6ee89dd467872c7a92ced063153932fa1f9166f8c59a8f4b3783b71c8460",
+  "review_mode": "fast",
+  "schema_version": 2
+}

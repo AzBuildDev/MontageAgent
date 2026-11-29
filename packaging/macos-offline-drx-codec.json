@@ -1,0 +1,465 @@
+{
+  "format": "montage-offline-drx-codec-closure-1",
+  "files": [
+    {
+      "path": "vendor/davinci-resolve-mcp/LICENSE",
+      "sha256": "ab45769f0fc180bec9877e050c5467283f4c023e8571a44780195dc16d764d97"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/fzstd/LICENSE",
+      "sha256": "62249119bb7df6e54300f37a37145c26a6d4420410aac8881a119c5b427cf751"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/fzstd/esm/index.mjs",
+      "sha256": "1a901fc5a58c349bbdb4f2aa1e688637ef56891ec58243a9f0cd863166b0d2a4"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/fzstd/package.json",
+      "sha256": "e339e1eda5d0a30fc7cb8fef70378836cc80d27c1fa6ce7a1232080788d4fc15"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/LICENSE.md",
+      "sha256": "beaa6b04fb82e41dd2ad679e19e27953afb5999b1abbb455b6564e78ebfeb332"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/index.js",
+      "sha256": "22b5ab1089b5c33049fda7774213bc442dcbb455b083c4b6250d9eaa3d3dca0e"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/max.js",
+      "sha256": "d163efcf7f2dab3aac090e475d23b70f55e17d7d9857b62b2b5376b04a01d78c"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/md5.js",
+      "sha256": "c390019956471f76354d75b61701a4710e096377b89cadef354fe6ba0ce8bee2"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/native.js",
+      "sha256": "951f4974e6f2ddeac9e02133b73c742e106f895e7efeac3e32cb36f630f23450"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/nil.js",
+      "sha256": "6565dd5b2084d594da0ed0d37f31499b6cdc55ca73ba6c46dd8417efcb558932"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/package.json",
+      "sha256": "dbf8353f77358bc12169b7bb7301e1978d5b503e002ee927229a8993672818fc"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/parse.js",
+      "sha256": "59be9952d92d9939a08cd89d769336116716ea45148fb169010d9d00d0147d6f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/regex.js",
+      "sha256": "2f77679506ef5d2770f7a5889fc724f9cb6ea265f2316654f8ba0d2fab200b67"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/rng.js",
+      "sha256": "8a1485ba1fe28d4d6ca5b41a30b522da73b3b9e566e8798de29a1fcd5e9d2ec2"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/sha1.js",
+      "sha256": "82007a13729350dfeec44bdcbe299e5e9fd1ed7567e3d799f797bd84d0e5f4f7"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/stringify.js",
+      "sha256": "154caa4a1bef53d3bb336c0451bd42c87b38bed56bbd32c51ff09d25664251cb"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v1.js",
+      "sha256": "ab103eb50addc408f0e773ee1e112e61ff10e8bf4fff54a1ce6d58c03cb6809d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v1ToV6.js",
+      "sha256": "104bb70bb256d18d3a25fb392462296f0440a0f3e0dd6d3d5f6600eddb312692"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v3.js",
+      "sha256": "8a2536068ae46c8de0bf92285ae2042907cc48036fe16221394960ff502d8a29"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v35.js",
+      "sha256": "9691294997fec5c0ebefbabef0f81413932f23d49a89fb03d44ae98e8d27a155"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v4.js",
+      "sha256": "6b50a22ef711d3028fa7231543d10f44c7bc07cf55913e027f24aa153cc1ac5d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v5.js",
+      "sha256": "3af0404ae46e84fb34b0e2ccedac1595f0a6f8f609572fb4304da377625ead6f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v6.js",
+      "sha256": "eb3c940e0c2de0c7cc9fdb7487fff7d5b041cb8cf4c2a20bc115385cafc27d2f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v6ToV1.js",
+      "sha256": "fde1e8251afa5b782b903bae7b17b410819c3e8421460b6fffeec399fc6cf086"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/v7.js",
+      "sha256": "e9f3c349fb16ad9fa90fd5de40edb492ea0ee02d003fe0719d198f4dfcbd992f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/validate.js",
+      "sha256": "da5822aa41665cdf2ddd41dbef18fd9d78c48ec819c18a707a73c15c7f6254ea"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/dist/cjs/version.js",
+      "sha256": "850710c3f67fa6177066ba792ddaa865a98c83516ebb3a34f4ad269a5f3c0346"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/uuid/package.json",
+      "sha256": "e5ebc4600db1bfcb5c00d8cc3430d869bdbe229c8d46b4bfac06ab2dfc180c39"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/LICENSE",
+      "sha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/index.js",
+      "sha256": "6419c4ac0e637ff08463083e31886d10354f74cbcc4e584400b2b837e39ac881"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/package.json",
+      "sha256": "70eedbe34fd52385a4ae2f3e5759b19682189f0118ea73a6e7c32c677f61668e"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/ZodError.js",
+      "sha256": "f5ac9e86b92e201d41e294d7aa35986a2aa28829e1bcc8ac25f7c8dce0674b99"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/errors.js",
+      "sha256": "d40831f478288d76e82bbbcc3b7e95c8513b6e76471f2d49a37c979bc57d492d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/external.js",
+      "sha256": "5d26d2e47e2352def36f89a3e8bf8581da22b7f857e07ef3114cd52cf4813445"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/helpers/errorUtil.js",
+      "sha256": "68589c0cf44c8b4ad19b77418f53caad2cd1dbc8d714f526e1876ebdee4828c5"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/helpers/parseUtil.js",
+      "sha256": "b57484013bb360bac2e334d58fcd5f6cbfa63ffcc7d8ff3dbbb3380ca659b956"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/helpers/typeAliases.js",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/helpers/util.js",
+      "sha256": "906ef685e5853d496e293ee8f8a2bb8b1ed2d078a1bcdfedb2dfd61d75b6330c"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/locales/en.js",
+      "sha256": "51a6dcc5d4bd52a64da127c012c6c963395c1d9a343ad75d4a8eca662fc8b205"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zod/v3/types.js",
+      "sha256": "9763a2938f0e7f983363ef4bf6530e7583e3f2d54f8a4a6684efad58febc6e8e"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/index.js",
+      "sha256": "8b79ee7cdc070394e3251fe7881c531a3eaebc85a4942e5e4e39de4ee5ec3d71"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/constants.js",
+      "sha256": "92bc8916371ddf80adbf16ae8f3b117274d6b2213c3b633a6e4dde12618f8c79"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/helpers.js",
+      "sha256": "605c735d861d5449f49608220858ff3a7ac6961b5363b14d2eaf8818428d1c0a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/module.js",
+      "sha256": "1b3813798f030bc1e8bd88c03152891c96a4de370b58df164e52531c83c0118a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/zstd-codec-binding-wasm.js",
+      "sha256": "762753d10201fa54cd468924bf761583dc661d0ea11c59f722a051ac52653da9"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/zstd-codec-binding.js",
+      "sha256": "abc1a38a63c292235707ca767783cf9c2f50d69b4a48a2ec2ec683e605018a0f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/zstd-codec.js",
+      "sha256": "0d13f33586acce786b98be4472918246845bb3cdf53a9967b7ecc0bb15afddc5"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/lib/zstd-stream.js",
+      "sha256": "a123e12fb43d97213b0f48df52204b92429be1ad75ad425b396ad879378768f2"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/node_modules/zstd-codec/package.json",
+      "sha256": "553a62392efa2a819be554947b54012d274cb40bbd7312b649069824f436cc8c"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/package.json",
+      "sha256": "294406c96d7f0cea378b7f8ba50268e245dca99cdab5df2ffb7d086c191c468c"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/package.json",
+      "sha256": "f80672f60c26110e9f48eac5f79400c07b0ac4bfa8fedc84d5f6e6e4b800fdb4"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/black-balance.mjs",
+      "sha256": "f99271c4e7c8073b10fe9e198b3d2dfce6a298e3be0dfec5d94f4973c301865d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/capabilities.mjs",
+      "sha256": "429df6b574c5e71f8c841294edb47386b583ef87ad31a5c851b77f3a2561e87b"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/cdl-io.mjs",
+      "sha256": "51f4017e48c377df902b482fa18ace3d77dd17b4ec52e713a051fc4835ea1227"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/contrast-normalize.mjs",
+      "sha256": "e14412a7dca7321741a8fc4ef4bc12fc28d04c9436446f806f5e1aad8e3fe67c"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/db-patch.mjs",
+      "sha256": "21d822b509c7b7bda90fa92cdf9bef8765949af403c946423835a28e7a15e641"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/exposure-level.mjs",
+      "sha256": "1df825f189823725e9675ab6f44a5f5b7f8913e1dfd6f1a6582bf34d92ef81ae"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/extract-frames.mjs",
+      "sha256": "81084621184dbb340cf7d132fe0f7c1cf2aad0200a246e932dcacc252cab1189"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/gamut-legal.mjs",
+      "sha256": "77ebcf4e88c48c217fa25c6fea20c45b781d9ffbdec06dd1000224d69789bcac"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/grade-body-patch.mjs",
+      "sha256": "9006f91522df7d4d3adbfb9b01bc3a9bd40734d6d3b965ac541444968de7f604"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/grade-transfer.mjs",
+      "sha256": "d37e6579c5e1cc94d36c29284920f1415a8ff9cba8c0abc8270ca163ba8ab7fd"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/group-grade-read.mjs",
+      "sha256": "0c949530b1489816a1344075d0c546300d743e7e531d5b22ac358daad35cd388"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/libs.mjs",
+      "sha256": "357125d697bb4ba665fb31e665cf515eff5928590c3cad047a7efd87132212cf"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/lut-apply.mjs",
+      "sha256": "2f2e53e22a8e9f41303342a1e6d0a8d000a69275c6f8eff93cbbf19088bcb8e0"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/match-to-reference.mjs",
+      "sha256": "3a2a7cb0cde55dccc18851745b3f6575e35782dc3765d2b96740ed4e52857cfe"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/node-provenance.mjs",
+      "sha256": "9e16429e775ff3cb79da40aa0fab4e8cefa98bf6538c92e76cf9623ca5249a10"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/saturation-match.mjs",
+      "sha256": "afd4600895882dd51b94890b14bf5a40baf08fd36ef4541fa0e986699a73cf6a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/scope-read.mjs",
+      "sha256": "770a5293914183fb6ce7c18b768ca5ce68991ae88c03980ace20857a9f87d948"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/season-look.mjs",
+      "sha256": "0cae4720801b4225f26b4cf20ec7cbf86d626dc63414ca6513b2ebc9dfce594f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/shot-intent.mjs",
+      "sha256": "54ee7e19d3d281b5145dcd30945eef22bab7a0fd6bb6c35111fa26a59b13d6fb"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/shot-match.mjs",
+      "sha256": "0d43488252c23806651101a9372b634c63cb50ce2c5dac2c490cf89f8cb6f995"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/skin-match.mjs",
+      "sha256": "10b0ace0c1c090305ea6399bbba589189ebbb6dd37370b9c00df73fc9321e8bc"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/tone-curve-transfer.mjs",
+      "sha256": "1a6b01d24e48b22adfd5f4fa67e13e8bc49c260f46ffc838f8762ce3619ac9e6"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/tools/color_trace.mjs",
+      "sha256": "3a3359c358ab1b28404f569bf139156414fe5403902761b3d1ed02a1a2349106"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/tools/drx.mjs",
+      "sha256": "1001c98790ab0cd7d09cdf3eeeb41d15265fc86fa5a93f45e3aee6951aeaf912"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/tools/project_read.mjs",
+      "sha256": "89b58783b5e75ddac07707a577b4ce1fe992b0223ac2db382ec5af46e8c4db56"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/verify-grade.mjs",
+      "sha256": "5e131b60255153d92b6eafbe8863e57d6786682c3a3aaf187c3f64f407eb4fce"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/server/white-balance-match.mjs",
+      "sha256": "27637843eacf2fc81ad8f02198f4054eec0433565fe6dc8daabb6d85af11bdbc"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/curves-roundtrip.test.js",
+      "sha256": "8e3b354b7b6573d2847c599d2d58f5418683f03f2f96268f9f049f44efc0f377"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/hsl-curves-roundtrip.test.js",
+      "sha256": "0b341cd4a29f0b4b2b389fc0562ff444ab192700fcbfe651cecc7b91ee856585"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/lut-refs-roundtrip.test.js",
+      "sha256": "9e63a3a42fe9df32d1aa0038724545dbf3ea06e2069437e226adc8b586d036c6"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/matte-roundtrip.test.js",
+      "sha256": "c8e1de0fe2cb7c3f2dd7e1ab9e9cf94c005ab15524037ddc471a49805354e28f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/ofx-roundtrip.test.js",
+      "sha256": "6e893e9195c62b9aa73adc3c2cfab9180c09d032110499077986e1bab1e62fd1"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/ofx-slugs-discovery.test.js",
+      "sha256": "61f4b79f04e6f0d9cea6537b35901ce741c15ba2c7afc2f1b93187154267ea9b"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/power-window-roundtrip.test.js",
+      "sha256": "ce143b04a9b5e3d2fb17035346b710f8b11671fb45dca44af8ff0bccb6775b95"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/__tests__/qualifier-roundtrip.test.js",
+      "sha256": "5f39cadb62bcb3edde7bcae3d6a1b3607bd36d54bd7a27cbad8572f5487cb923"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/cdl-exporter.js",
+      "sha256": "c2a65a337f45b6e04c7d2d1d89b40355c5e764f17317d07889b5eb983dd139b0"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/color-nlp-parser.js",
+      "sha256": "0bcecf31e5b9216b58431be251bbca3e233ea8f620096ab2644085df22464ed5"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/data/color-nlp-action-mappings.json",
+      "sha256": "a0583e7a655f69ce8737e1a0b6d09077af171c508274376c6d52857948f0cb0a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/drx-generator.js",
+      "sha256": "8032b0da29ffcaf53adc1d43c55667aa301396a858be2b55773feacc1b14d750"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/drx-merger.js",
+      "sha256": "2e453f9fe612f770e747eb3af4729ee9ebf4f0664069b5a466c5c3713b5c6c2d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/drx-parser.js",
+      "sha256": "62a16c17ce98acf230eb0862de01c7f06c72fcea5ae8795c116eccebbe130466"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-custom-curves.js",
+      "sha256": "507a9bd2b7d73f96cb00841fd7a65ceaa59cf9f094daf4a85df2a5e36981e0ea"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-hsl-curves.js",
+      "sha256": "59961415ca8f8c4c44d6f98abb6979b192e9f0300dd42a8c2fe70ed4bec929ff"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-lut-refs.js",
+      "sha256": "1ee2839d1bfb85a0ffec9acb38b02b235d0cf3864bbb3f75c8079d5eefac8ee2"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-matte-finesse.js",
+      "sha256": "a115e219c77cbeae3b00d15aa7b9fc97a5a33010db0d6f99d103a6c859910a8b"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-ofx-params.js",
+      "sha256": "f2c478d4a8cbad74320bd535ca5c9ec290638d368fb8762110015797175944c1"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-power-window.js",
+      "sha256": "3c8e976320f6f93b6c94d2d58c0b504bc2e2c2aaedbef468399c140ef83a9f0f"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/extract-qualifier.js",
+      "sha256": "3686201789218adac80912a0a8bd865edbda864e65ad358708fdafb11e3e79dc"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/index.js",
+      "sha256": "467c60936fef73cc4ebf91f46ad76bf03823b690eb03fe4b506cb66ffdebf22b"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/node-layout.js",
+      "sha256": "58a0004c5290380bb9fe107fa1e9199c7168e77ef4ad4adac954b907a74e1fd0"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/resolved-drx-generator.js",
+      "sha256": "74012f063a70bff7803a8265c1d24102531f4e427e7f53b70f2934fcc51333ee"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/tool-resolver.js",
+      "sha256": "304804af4694406e79bf9e88b7895a4173a496da48b2001e2a8857ae71e3095d"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/training-examples.js",
+      "sha256": "fdcfe620655dd13a2f00f75fd8faa529cbb243f4b14e4a44e3b953faf776f1cc"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-codec/vocabulary-intents.js",
+      "sha256": "78db50085282c67e29034e06444efc8c97a4c3353ac35f6acf870ed37499c010"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/calibrated-ranges.json",
+      "sha256": "f00f5c28452d27d86c7819a531feeee1454872671fd15a544a3dceddc040ec31"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/corrector-types.js",
+      "sha256": "2f112d3bbe6ffbc03415589b37d4be3749380d83dc489e7158530b2ba716ede1"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/index.js",
+      "sha256": "3e82c1623a1105df95b587d8dfe166a6c05dcf97e7611fb9d8fe85346225af8a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/parameter-codec.js",
+      "sha256": "f810cb61c229d7c435f828e7158d29056fe0b7fd5060877a3fc266f4b5fc393a"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/parameter-ids.js",
+      "sha256": "8104c12b2a8a1bc4934fbb42aac643da580080b9b1c17285438b9677ad6cc9f4"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/parameter-ranges.js",
+      "sha256": "0d97a5f362ee6412f7dbf24508282f25dde9784d332a21eb2dcdcd3b9bc12ef5"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/parameter-validator.js",
+      "sha256": "f213c76fae7287bfcbd63d67b338b3eaa77beb93b222bc0f89d2f07d0aa5b706"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/resolvefx-registry.json",
+      "sha256": "0e800f20211be5c77ea3ff5007bc5d1c8b80774a053d2002ace2049bc4722b38"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/tool-registry.descriptor.js",
+      "sha256": "5088bc42c728e40e5fd613a999d607189e994413a20bee738d44ce18257d9550"
+    },
+    {
+      "path": "vendor/davinci-resolve-mcp/resolve-advanced/vendor/drx-parameters/tools/drx-analyzer.js",
+      "sha256": "af29306b8da71db4f88bed3981b966f2e9ad155455beb3a553b02c94e8bd4dd4"
+    }
+  ]
+}

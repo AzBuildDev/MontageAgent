@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["artifact_version", "phase18a_binding", "review", "timeline", "audio_origin", "language", "language_evidence_sha256", "cues", "audio_evidence_manifest_sha256"],
+  "properties": {
+    "artifact_version": {"const": "phase18b1.v1"},
+    "phase18a_binding": {"$ref": "#/$defs/binding"},
+    "review": {"type": "object", "additionalProperties": false, "required": ["status", "origin", "evidence_sha256", "heard_audio", "transcript_exact", "review_evidence"], "properties": {"status": {"const": "reviewed"}, "origin": {"enum": ["local_transcript_review", "resolve_get_transcript_readback"]}, "evidence_sha256": {"$ref": "#/$defs/sha"}, "heard_audio": {"const": false}, "transcript_exact": {"type": "boolean"}, "review_evidence": {"$ref": "#/$defs/review_evidence"}}},
+    "timeline": {"type": "object", "additionalProperties": false, "required": ["fps", "start_frame", "end_frame"], "properties": {"fps": {"$ref": "#/$defs/rational"}, "start_frame": {"type": "integer"}, "end_frame": {"type": "integer"}}},
+    "audio_origin": {"enum": ["local_heard_audio", "local_transcript_review", "resolve_get_transcript_readback"]},
+    "language": {"type": ["string", "null"]}, "language_evidence_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+    "cues": {"type": "array", "items": {"$ref": "#/$defs/cue"}},
+    "audio_evidence_manifest_sha256": {"$ref": "#/$defs/sha"}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "[0-9a-f]{64}"},
+    "rational": {"type": "object", "additionalProperties": false, "required": ["numerator", "denominator"], "properties": {"numerator": {"type": "integer"}, "denominator": {"type": "integer", "minimum": 1}}},
+    "timeline_identity": {"type": "object", "additionalProperties": false, "required": ["id", "name", "index"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1}, "index": {"type": "integer", "minimum": 1}}},
+    "binding": {"type": "object", "additionalProperties": false, "required": ["phase18a_executed_receipt_sha256", "phase18a_execution_request_sha256", "bound_resolve_edit_plan_sha256", "resolve_media_inventory_sha256", "phase17_execution_handoff_sha256", "blueprint_sha256", "duplicate_timeline"], "properties": {"phase18a_executed_receipt_sha256": {"$ref": "#/$defs/sha"}, "phase18a_execution_request_sha256": {"$ref": "#/$defs/sha"}, "bound_resolve_edit_plan_sha256": {"$ref": "#/$defs/sha"}, "resolve_media_inventory_sha256": {"$ref": "#/$defs/sha"}, "phase17_execution_handoff_sha256": {"$ref": "#/$defs/sha"}, "blueprint_sha256": {"$ref": "#/$defs/sha"}, "duplicate_timeline": {"$ref": "#/$defs/timeline_identity"}}},
+    "review_evidence": {"type": "object", "additionalProperties": false, "required": ["artifact_version", "kind", "raw_text", "raw_cues", "raw_sha256"], "properties": {"artifact_version": {"const": "phase18b1.audio_review.v1"}, "kind": {"enum": ["local_transcript_review", "resolve_transcript_readback"]}, "raw_text": {"type": "string"}, "raw_cues": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["text", "start", "end"], "properties": {"text": {"type": "string"}, "start": {"type": "integer"}, "end": {"type": "integer"}}}}, "raw_sha256": {"$ref": "#/$defs/sha"}}},
+    "cue": {"type": "object", "additionalProperties": false, "required": ["cue_id", "order", "start_frame", "end_frame", "text", "cue_text_sha256", "evidence_sha256", "language", "speaker", "speaker_evidence_sha256"], "properties": {"cue_id": {"type": "string", "minLength": 1}, "order": {"type": "integer", "minimum": 1}, "start_frame": {"type": "integer"}, "end_frame": {"type": "integer"}, "text": {"type": "string", "minLength": 1}, "cue_text_sha256": {"$ref": "#/$defs/sha"}, "evidence_sha256": {"$ref": "#/$defs/sha"}, "language": {"type": ["string", "null"]}, "speaker": {"type": ["string", "null"]}, "speaker_evidence_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]}}}
+  }
+}

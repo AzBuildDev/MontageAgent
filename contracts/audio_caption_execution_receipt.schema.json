@@ -1,0 +1,677 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_version",
+    "phase18a_binding",
+    "audio_caption_execution_request_sha256",
+    "audio_evidence_manifest_sha256",
+    "evidence_origin",
+    "status",
+    "responses",
+    "transcript_reviewed",
+    "sidecar_present",
+    "sidecar_receipt",
+    "failure_reason",
+    "failed_step_sequence",
+    "failed_action",
+    "audio_caption_execution_receipt_sha256"
+  ],
+  "properties": {
+    "artifact_version": {
+      "const": "phase18b1.v1"
+    },
+    "phase18a_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "audio_caption_execution_request_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "audio_evidence_manifest_sha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "evidence_origin": {
+      "enum": [
+        "local_contract_validation",
+        "davinci_resolve_pro_live"
+      ]
+    },
+    "status": {
+      "enum": [
+        "dry_run_verified",
+        "generated_pending_review",
+        "applied_verified",
+        "reviewed_no_change_verified",
+        "failed"
+      ]
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/success"
+          },
+          {
+            "$ref": "#/$defs/current"
+          },
+          {
+            "$ref": "#/$defs/count"
+          },
+          {
+            "$ref": "#/$defs/subtitle"
+          },
+          {
+            "$ref": "#/$defs/transcript"
+          },
+          {
+            "$ref": "#/$defs/unique"
+          },
+          {
+            "$ref": "#/$defs/media"
+          },
+          {
+            "$ref": "#/$defs/audio_write"
+          },
+          {
+            "$ref": "#/$defs/audio_dry_write"
+          },
+          {
+            "$ref": "#/$defs/probe"
+          },
+          {
+            "$ref": "#/$defs/vendor_error"
+          },
+          {
+            "$ref": "#/$defs/failure"
+          }
+        ]
+      }
+    },
+    "transcript_reviewed": {
+      "type": "boolean"
+    },
+    "sidecar_present": {
+      "type": "boolean"
+    },
+    "sidecar_receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sidecar"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failure_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "failed_step_sequence": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failed_action": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "audio_caption_execution_receipt_sha256": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "index"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase18a_executed_receipt_sha256",
+        "phase18a_execution_request_sha256",
+        "bound_resolve_edit_plan_sha256",
+        "resolve_media_inventory_sha256",
+        "phase17_execution_handoff_sha256",
+        "blueprint_sha256",
+        "duplicate_timeline"
+      ],
+      "properties": {
+        "phase18a_executed_receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase18a_execution_request_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bound_resolve_edit_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "resolve_media_inventory_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase17_execution_handoff_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "blueprint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "duplicate_timeline": {
+          "$ref": "#/$defs/identity"
+        }
+      }
+    },
+    "success": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "const": true
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        }
+      }
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "id",
+        "start_frame",
+        "end_frame",
+        "start_timecode"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "start_frame": {
+          "type": "integer"
+        },
+        "end_frame": {
+          "type": "integer"
+        },
+        "start_timecode": {
+          "type": "string"
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "subtitle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "verified",
+        "subtitle_tracks_before",
+        "subtitle_tracks_after",
+        "settings",
+        "ignored_settings"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "subtitle_tracks_before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "subtitle_tracks_after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "line_break": {
+              "type": "string"
+            }
+          }
+        },
+        "ignored_settings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "transcript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "cue_count",
+        "has_subtitles",
+        "cues"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "cue_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "has_subtitles": {
+          "type": "boolean"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "start",
+              "end"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "unique": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "id"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "write_value": {
+      "type": [
+        "number",
+        "boolean",
+        "string",
+        "null"
+      ]
+    },
+    "audio_values": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Volume": {
+          "$ref": "#/$defs/write_value"
+        },
+        "Pan": {
+          "$ref": "#/$defs/write_value"
+        },
+        "AudioSyncOffsetIsManual": {
+          "$ref": "#/$defs/write_value"
+        },
+        "AudioSyncOffset": {
+          "$ref": "#/$defs/write_value"
+        }
+      }
+    },
+    "write_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "original",
+        "write",
+        "readback"
+      ],
+      "properties": {
+        "requested": {
+          "$ref": "#/$defs/write_value"
+        },
+        "original": {
+          "$ref": "#/$defs/write_value"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "readback": {
+          "$ref": "#/$defs/write_value"
+        },
+        "restore": {
+          "type": "boolean"
+        }
+      }
+    },
+    "audio_write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "results"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Volume": {
+              "$ref": "#/$defs/write_row"
+            },
+            "Pan": {
+              "$ref": "#/$defs/write_row"
+            },
+            "AudioSyncOffsetIsManual": {
+              "$ref": "#/$defs/write_row"
+            },
+            "AudioSyncOffset": {
+              "$ref": "#/$defs/write_row"
+            }
+          }
+        }
+      }
+    },
+    "audio_dry_write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "would_set",
+        "original"
+      ],
+      "properties": {
+        "success": {
+          "const": true
+        },
+        "would_set": {
+          "$ref": "#/$defs/audio_values"
+        },
+        "original": {
+          "$ref": "#/$defs/audio_values"
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "would_generate",
+        "settings",
+        "ignored_settings",
+        "note"
+      ],
+      "properties": {
+        "success": {
+          "const": true
+        },
+        "would_generate": {
+          "const": true
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "line_break": {
+              "type": "string"
+            }
+          }
+        },
+        "ignored_settings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "vendor_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "message",
+            "code",
+            "category",
+            "retryable"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "category": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "remediation": {
+              "type": "string"
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "busy_with": {
+                  "type": "string"
+                },
+                "age_seconds": {
+                  "type": "number"
+                },
+                "same_process": {
+                  "type": "boolean"
+                },
+                "unknown": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "supported": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "live_supported": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "_reserved": {
+                  "const": null
+                }
+              },
+              "minProperties": 0
+            }
+          }
+        }
+      }
+    },
+    "sidecar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "format",
+        "sha256",
+        "size",
+        "cue_count",
+        "caption_plan_sha256",
+        "audio_evidence_manifest_sha256",
+        "sidecar_receipt_sha256",
+        "sidecar",
+        "resolve_insertion"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "srt",
+            "vtt"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cue_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "caption_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "audio_evidence_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "sidecar_receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "sidecar": {
+          "const": true
+        },
+        "resolve_insertion": {
+          "const": "not_supported_by_public_api"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.swift text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.plist text eol=lf
+*.drx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+
+# Contract and retrieval fixture digests bind the original file bytes.
+contracts/** -text
+tests/fixtures/native_video_retrieval_v2/** -text

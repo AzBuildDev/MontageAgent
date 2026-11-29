@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/normalized-idea-brief/v1",
+  "title": "Agent Normalized Idea Brief",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "requirement": {"type": "object", "additionalProperties": false, "required": ["id", "field", "accepted_values", "required", "match", "eligibility_layer"], "properties": {"id": {"type": "string", "minLength": 1}, "field": {"type": "string", "minLength": 1}, "accepted_values": {"type": "array", "minItems": 1, "items": {}}, "required": {"type": "boolean"}, "match": {"enum": ["exact", "token"]}, "eligibility_layer": {"enum": ["stable_only", "search_only"]}}},
+    "slot": {"type": "object", "additionalProperties": false, "required": ["id", "beat_id", "required", "target_duration_seconds", "visual_query", "semantic_requirements", "editorial_role"], "properties": {"id": {"type": "string", "minLength": 1}, "beat_id": {"type": "string", "minLength": 1}, "required": {"type": "boolean"}, "target_duration_seconds": {"type": "number", "exclusiveMinimum": 0}, "visual_query": {"type": "string", "minLength": 1}, "semantic_requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}}, "editorial_role": {"type": "string", "minLength": 1}}},
+    "structure": {"type": "object", "additionalProperties": false, "required": ["beats", "ending"], "properties": {"beats": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "order", "role", "duration_seconds"], "properties": {"id": {"type": "string", "minLength": 1}, "order": {"type": "integer", "minimum": 0}, "role": {"type": "string", "minLength": 1}, "duration_seconds": {"type": "number", "exclusiveMinimum": 0}}}}, "ending": {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"type": "string", "minLength": 1}}}}},
+    "capability_policy": {"type": "object", "additionalProperties": false, "required": ["policy_mode", "allowed_capabilities", "external_generation", "approved_records"], "properties": {"policy_mode": {"enum": ["local_only", "approved_external"]}, "allowed_capabilities": {"type": "array", "items": {"type": "string"}}, "external_generation": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"type": "boolean"}, "provider": {"type": "string"}, "approval_reference": {"type": "string"}, "cost_limit": {"type": "object", "additionalProperties": false, "required": ["currency", "amount"], "properties": {"currency": {"type": "string", "minLength": 1}, "amount": {"type": "number", "minimum": 0}}}, "media_export_boundary": {"type": "string"}}}, "approved_records": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "provider", "approved", "cost_limit", "media_export_boundary"], "properties": {"id": {"type": "string", "minLength": 1}, "provider": {"type": "string", "minLength": 1}, "approved": {"type": "boolean"}, "cost_limit": {"type": "object", "additionalProperties": false, "required": ["currency", "amount"], "properties": {"currency": {"type": "string", "minLength": 1}, "amount": {"type": "number", "minimum": 0}}}, "media_export_boundary": {"type": "string", "minLength": 1}}}}}},
+    "deliverable": {"type": "object", "additionalProperties": false, "required": ["id", "kind"], "properties": {"id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "minLength": 1}, "platform": {"type": "string"}, "duration_seconds": {"type": "number", "exclusiveMinimum": 0}}},
+    "support_layer": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "purpose"], "properties": {"id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "minLength": 1}, "purpose": {"type": "string", "minLength": 1}}}
+  },
+  "required": ["brief_version", "blueprint_id", "production_profile", "deliverables", "structure", "slots"],
+  "properties": {
+    "brief_version": {"const": "mac-intent-brief-1"},
+    "blueprint_id": {"type": "string", "minLength": 1},
+    "production_profile": {"type": "string", "minLength": 1},
+    "delivery_promise": {"type": "string", "minLength": 1},
+    "deliverables": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/deliverable"}},
+    "support_layers": {"type": "array", "items": {"$ref": "#/$defs/support_layer"}},
+    "capability_policy": {"$ref": "#/$defs/capability_policy"},
+    "compiler": {"type": "string", "minLength": 1},
+    "structure": {"$ref": "#/$defs/structure"},
+    "slots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/slot"}}
+  }
+}

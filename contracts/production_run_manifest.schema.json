@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifact_version", "run_id", "mode", "production_profile", "route_id", "route_sha256", "execution_context", "run_directory_sha256", "manifest_basename", "current_stage", "next_action", "stages", "trust_chain", "gaps", "approval_history", "checkpoint_history", "production_run_manifest_sha256"],
+  "properties": {
+    "artifact_version": {"const": "phase19.production_run_manifest.v1"},
+    "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "mode": {"enum": ["remake", "discover", "create", "hybrid"]},
+    "production_profile": {"enum": ["story_montage", "talking_head", "clip_factory"]},
+    "route_id": {"type": "string", "minLength": 1},
+    "route_sha256": {"$ref": "#/$defs/sha"},
+    "execution_context": {"enum": ["production", "test_only"]},
+    "run_directory_sha256": {"$ref": "#/$defs/sha"},
+    "manifest_basename": {"const": "manifest.json"},
+    "current_stage": {"enum": ["intake", "coverage", "transcript", "candidate_review", "slot_map", "edit_plan", "phase17_handoff", "phase18a", "audio_captions", "style_hdr_qc", "delivery", "complete", "blocked"]},
+    "next_action": {"type": "string", "minLength": 1},
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry", "blueprint", "inventory", "coverage", "candidate_set", "transcript", "candidate_review", "slot_map", "edit_plan", "phase17_handoff", "phase18a", "audio_captions", "style_hdr_qc", "delivery"],
+      "properties": {
+        "entry": {"$ref": "#/$defs/stage"},
+        "blueprint": {"$ref": "#/$defs/stage"},
+        "inventory": {"$ref": "#/$defs/stage"},
+        "coverage": {"$ref": "#/$defs/stage"},
+        "candidate_set": {"$ref": "#/$defs/stage"},
+        "transcript": {"$ref": "#/$defs/stage"},
+        "candidate_review": {"$ref": "#/$defs/stage"},
+        "slot_map": {"$ref": "#/$defs/stage"},
+        "edit_plan": {"$ref": "#/$defs/stage"},
+        "phase17_handoff": {"$ref": "#/$defs/stage"},
+        "phase18a": {"$ref": "#/$defs/stage"},
+        "audio_captions": {"$ref": "#/$defs/stage"},
+        "style_hdr_qc": {"$ref": "#/$defs/stage"},
+        "delivery": {"$ref": "#/$defs/stage"}
+      }
+    },
+    "trust_chain": {"$ref": "#/$defs/trust_chain"},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+    "approval_history": {"type": "array", "items": {"$ref": "#/$defs/approval"}},
+    "checkpoint_history": {"type": "array", "items": {"$ref": "#/$defs/checkpoint"}},
+    "production_run_manifest_sha256": {"$ref": "#/$defs/sha"}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "state", "artifact_kind", "artifact_json", "artifact_sha256", "source", "reason"],
+      "properties": {
+        "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "state": {"enum": ["attached", "pending", "unavailable"]},
+        "artifact_kind": {"type": "string", "minLength": 1},
+        "artifact_json": {"type": ["string", "null"]},
+        "artifact_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "source": {"enum": ["compiled", "supplied", "phase17", "phase18", "system"]},
+        "reason": {"type": ["string", "null"]}
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "artifacts", "gaps", "evidence_context"],
+      "properties": {
+        "status": {"enum": ["pending", "proposed", "verified", "dry_run", "blocked", "failed"]},
+        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+        "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+        "evidence_context": {"enum": ["none", "test_only", "production_readback", "proposed", "dry_run", "pending_review"]}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "stage", "severity", "message"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "stage": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["blocking", "warning", "informational"]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    },
+    "trust_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blueprint_sha256", "semantic_database_sha256", "material_inventory_sha256", "candidate_set_sha256", "slot_map_sha256", "deterministic_edit_plan_sha256", "phase17_execution_handoff_sha256", "resolve_media_inventory_sha256", "bound_resolve_edit_plan_sha256", "resolve_execution_request_sha256", "resolve_execution_receipt_sha256", "audio_evidence_manifest_sha256", "caption_plan_sha256", "audio_execution_request_sha256", "audio_execution_receipt_sha256", "style_card_sha256", "hdr_grade_plan_sha256", "grade_execution_request_sha256", "grade_execution_receipt_sha256", "visual_qc_receipt_sha256", "delivery_profile_sha256", "delivery_execution_request_sha256", "delivery_execution_receipt_sha256"],
+      "properties": {
+        "blueprint_sha256": {"$ref": "#/$defs/sha"},
+        "semantic_database_sha256": {"$ref": "#/$defs/sha"},
+        "material_inventory_sha256": {"$ref": "#/$defs/sha"},
+        "candidate_set_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "slot_map_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "deterministic_edit_plan_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "phase17_execution_handoff_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "resolve_media_inventory_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "bound_resolve_edit_plan_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "resolve_execution_request_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "resolve_execution_receipt_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "audio_evidence_manifest_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "caption_plan_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "audio_execution_request_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "audio_execution_receipt_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "style_card_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "hdr_grade_plan_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "grade_execution_request_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "grade_execution_receipt_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "visual_qc_receipt_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "delivery_profile_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "delivery_execution_request_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]},
+        "delivery_execution_receipt_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"type": "null"}]}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "run_id", "route_sha256", "gate", "actor", "approved", "blueprint_sha256", "previous_entry_sha256", "entry_sha256"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "route_sha256": {"$ref": "#/$defs/sha"},
+        "gate": {"type": "string", "minLength": 1},
+        "actor": {"const": "human"},
+        "approved": {"type": "boolean"},
+        "blueprint_sha256": {"$ref": "#/$defs/sha"},
+        "previous_entry_sha256": {"$ref": "#/$defs/sha"},
+        "entry_sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "run_id", "route_sha256", "blueprint_sha256", "stage", "status", "next_action", "manifest_projection_json", "manifest_projection_sha256", "previous_entry_sha256", "entry_sha256"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "route_sha256": {"$ref": "#/$defs/sha"},
+        "blueprint_sha256": {"$ref": "#/$defs/sha"},
+        "stage": {"type": "string", "minLength": 1},
+        "status": {"enum": ["pending", "proposed", "verified", "dry_run", "blocked", "failed"]},
+        "next_action": {"type": "string", "minLength": 1},
+        "manifest_projection_json": {"type": "string", "minLength": 2},
+        "manifest_projection_sha256": {"$ref": "#/$defs/sha"},
+        "previous_entry_sha256": {"$ref": "#/$defs/sha"},
+        "entry_sha256": {"$ref": "#/$defs/sha"}
+      }
+    }
+  }
+}

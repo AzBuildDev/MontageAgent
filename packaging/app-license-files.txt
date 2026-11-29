@@ -1,0 +1,7 @@
+# Relative source paths copied verbatim under Contents/Resources/licenses.
+LICENSE
+THIRD_PARTY_NOTICES.md
+vendor/davinci-resolve-mcp/LICENSE
+packaging/licenses/OpenMontage-AGPL-3.0.txt
+packaging/licenses/Demucs-MIT.txt
+packaging/release-dependencies.json

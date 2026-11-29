@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "profile": "apple_native_log2_space_log_gamma",
+  "target_pipeline": "rec709_gamma24_sdr",
+  "template_sha256": "6b6caa60c5138352a84d2a9ee46002ca4d13650fef64598d3fc9c40799897d5e",
+  "export_drx_sha256": "cc129633784142681d571f9bda9ee1b2e49c4f2f30622ea86396e5119cb44da1",
+  "native_readback_verified": true,
+  "resolve_version": "21.1.0.14",
+  "fixture_identity": "isolated_sony_apple_native_20261014_save_reopen_verified",
+  "export_file": "apple_native_log2_space_log_gamma.native-export.drx"
+}

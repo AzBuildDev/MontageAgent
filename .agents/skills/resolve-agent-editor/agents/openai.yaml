@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resolve Agent Editor"
+  short_description: "本地素材驱动的参考复刻、故事发现与 Resolve 剪辑"
+  default_prompt: "Use $resolve-agent-editor to turn my reference, idea, or indexed footage into a verified DaVinci Resolve edit."

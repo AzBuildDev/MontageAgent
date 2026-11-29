@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_version",
+    "phase18a_binding",
+    "profile_id",
+    "status",
+    "output_root",
+    "container",
+    "codec",
+    "resolution",
+    "fps",
+    "color_space",
+    "hdr_metadata",
+    "audio_qc_target",
+    "audio_evidence_manifest",
+    "caption_plan",
+    "variants",
+    "approval_bundle",
+    "delivery_profile_sha256"
+  ],
+  "properties": {
+    "artifact_version": {
+      "const": "phase18b2.delivery_profile.v2"
+    },
+    "phase18a_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "pending_approval",
+        "approved"
+      ]
+    },
+    "output_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "container": {
+      "type": "string",
+      "minLength": 1
+    },
+    "codec": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "fps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "color_space": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hdr_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transfer",
+        "mastering"
+      ],
+      "properties": {
+        "transfer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mastering": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "audio_qc_target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "integrated": { "type": "number" },
+            "integratedTol": { "type": "number", "exclusiveMinimum": 0 },
+            "truePeakMax": { "type": "number" },
+            "lraMax": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "audio_evidence_manifest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "caption_plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant_id",
+          "filename",
+          "language"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "filename": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "approval_bundle": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/approval"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delivery_profile_sha256": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "index"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase18a_executed_receipt_sha256",
+        "phase18a_execution_request_sha256",
+        "bound_resolve_edit_plan_sha256",
+        "resolve_media_inventory_sha256",
+        "phase17_execution_handoff_sha256",
+        "blueprint_sha256",
+        "duplicate_timeline"
+      ],
+      "properties": {
+        "phase18a_executed_receipt_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase18a_execution_request_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bound_resolve_edit_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "resolve_media_inventory_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "phase17_execution_handoff_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "blueprint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "duplicate_timeline": {
+          "$ref": "#/$defs/timeline"
+        }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_sha256",
+        "artifact_json"
+      ],
+      "properties": {
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "artifact_json": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_version",
+        "blueprint_sha256",
+        "subject_kind",
+        "subject_sha256",
+        "decision_log",
+        "approval_bundle_sha256"
+      ],
+      "properties": {
+        "artifact_version": {
+          "const": "phase18b2.delivery_approval.v1"
+        },
+        "blueprint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "subject_kind": {
+          "const": "delivery_profile"
+        },
+        "subject_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "decision_log": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "revision",
+              "actor",
+              "created_at",
+              "decision",
+              "payload",
+              "prev_hash",
+              "entry_hash"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actor": {
+                "const": "human"
+              },
+              "created_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "const": "human_approval"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stage",
+                  "subject_sha256",
+                  "approved"
+                ],
+                "properties": {
+                  "stage": {
+                    "const": "delivery_profile"
+                  },
+                  "subject_sha256": {
+                    "$ref": "#/$defs/sha"
+                  },
+                  "approved": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "prev_hash": {
+                "$ref": "#/$defs/sha"
+              },
+              "entry_hash": {
+                "$ref": "#/$defs/sha"
+              }
+            }
+          }
+        },
+        "approval_bundle_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    }
+  }
+}

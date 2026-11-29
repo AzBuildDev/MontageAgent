@@ -1,0 +1,6 @@
+# Local Mac application runtime. Model weights are downloaded separately.
+-r requirements-native-video.lock
+mcp==1.28.1
+pyaaf2==1.7.1
+jsonschema==4.26.0
+torch==2.9.1

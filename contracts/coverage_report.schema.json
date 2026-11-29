@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/coverage-report/v1",
+  "title": "Material Coverage Feasibility Report",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_ref": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "evidence_row_sha256", "field_path", "source_kind", "source_run_id", "confidence", "metrics"], "properties": {"evidence_id": {"type": "string", "minLength": 1}, "evidence_row_sha256": {"$ref": "#/$defs/sha"}, "field_path": {"type": "string", "minLength": 1}, "source_kind": {"type": "string", "minLength": 1}, "source_run_id": {"type": "string"}, "confidence": {"type": "string"}, "metrics": {"type": "object"}}},
+    "basis": {"type": "object", "additionalProperties": false, "required": ["requirement_id", "field", "value", "fact_evidence_sha256", "evidence_refs"], "properties": {"requirement_id": {"type": "string", "minLength": 1}, "field": {"type": "string", "minLength": 1}, "value": {}, "fact_evidence_sha256": {"$ref": "#/$defs/sha"}, "evidence_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence_ref"}}}},
+    "support": {"type": "object", "additionalProperties": false, "required": ["beat_id", "clip_id", "attempt_id", "segment_index", "basis"], "properties": {"beat_id": {"type": "string", "minLength": 1}, "clip_id": {"type": "string", "minLength": 1}, "attempt_id": {"type": "string", "minLength": 1}, "segment_index": {"type": "integer", "minimum": 0}, "basis": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/basis"}}}}
+  },
+  "required": ["schema_version", "coverage_report_id", "blueprint_sha256", "material_inventory_sha256", "coverage_report_sha256", "aggregate_status", "slots", "blocking_gaps"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "coverage_report_id": {"type": "string", "minLength": 1},
+    "blueprint_sha256": {"$ref": "#/$defs/sha"},
+    "material_inventory_sha256": {"$ref": "#/$defs/sha"},
+    "coverage_report_sha256": {"$ref": "#/$defs/sha"},
+    "aggregate_status": {"enum": ["supported", "weak", "missing", "mixed"]},
+    "blocking_gaps": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["slot_id", "beat_id", "reason"], "properties": {"slot_id": {"type": "string", "minLength": 1}, "beat_id": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}}},
+    "slots": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["slot_id", "status", "stable_supports", "candidate_only_hints", "disputed_warnings", "usable_segment_count"], "properties": {"slot_id": {"type": "string", "minLength": 1}, "status": {"enum": ["supported", "weak", "missing"]}, "stable_supports": {"type": "array", "items": {"$ref": "#/$defs/support"}}, "candidate_only_hints": {"type": "array", "items": {"$ref": "#/$defs/support"}}, "disputed_warnings": {"type": "array", "items": {"$ref": "#/$defs/support"}}, "usable_segment_count": {"type": "integer", "minimum": 0}}}}
+  }
+}

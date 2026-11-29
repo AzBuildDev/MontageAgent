@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--DbAppVer="19.1.3.0007" DbPrjVer="14"-->
+<Gallery::GyStill DbId="00000000-0000-0000-0000-000000000001">
+ <FieldsBlob/>
+ <SrcHint>Anonymous source color template</SrcHint>
+ <SrcType>1</SrcType>
+ <GalleryPath/>
+ <Label>Source technical CST</Label>
+ <RecTC>00:00:00:00</RecTC>
+ <SrcTC>00:00:00:00</SrcTC>
+ <DpxDescriptor>50</DpxDescriptor>
+ <Width>1920</Width>
+ <Height>1080</Height>
+ <BitDepth>10</BitDepth>
+ <PAR>1</PAR>
+ <Endianship>1</Endianship>
+ <CreateTime>2000-01-01T00:00:00.000</CreateTime>
+ <pClipFullVer>
+  <ListMgt::LmVersion DbId="00000000-0000-0000-0000-000000000002">
+   <FieldsBlob/>
+   <Name/>
+   <HasCorrection>true</HasCorrection>
+   <VerType>0</VerType>
+   <ImplVersion>1</ImplVersion>
+   <IncludedInRecording>true</IncludedInRecording>
+   <FlatPassEnabled>false</FlatPassEnabled>
+   <RGBAOutputEnabled>false</RGBAOutputEnabled>
+   <Body>8128b52ffd60b10175100086dd7247106daa0e0000001084c8cea11860763aed08200000007a116407c0f9a15e9075eb91829c3e8032b7392cad3aee278f3ebd341c1bfd86640e608cb13b89124a8d86940b691042025f005e005f002d6655a5ad9e3a5395a96238cdd50746654f0ef7847807196bdc5dbcef0bf23957c4c405dfe69123b857e699ae17ceeeee7eb62e76a468b60e1a1b885de1a101379bcd66125ef671afd7799906f7ee07afa6197899e6de3f60d9347e8b580e7804c886c726b2b6718acf3953f6d3f378529b8d4fa7672e1d8ee7e3d2d10fe7e279ba77e96827c5313399b2edee2a15b9b0eeae2ce89e1d45435d65aa24181a42e011507c296b5e6acba2add56cdd7e9aac56cbaed8130343fb6bc5b67aa372330a4b6369e1148e9a779da9aae628e7cd432008358a612904cbd089046ec80e13683412e0956e045d176b4db9ac80674a132896a6d1f3dc75960652554932856baf9554c19d880cc35406119b9a648e6fbb80a5c31f62271e8bd8380492122321221e17a2c6417e9bb72d5b05bc27954f67fc5b3e3d790c11efaf7cbaf26f41e97f0c0e49899110110f6d63129fb306b301c02dba954d5b6d9fa07386d8118ac81329448514c88e530264040c363e604814c007b82e56e7041c6432810217004d04e762c4c05b3a05d75efbbbc58d22d713c6623a38273889294822549221443a5678200f3459f07cd884b2a32a5b328942e20ee1e0bc34e4d4d6bd163c</Body>
+   <UseVersionClipProcParams>true</UseVersionClipProcParams>
+  </ListMgt::LmVersion>
+ </pClipFullVer>
+ <pTrackVer>
+  <ListMgt::LmVersion DbId="00000000-0000-0000-0000-000000000003">
+   <FieldsBlob/>
+   <Name/>
+   <HasCorrection>false</HasCorrection>
+   <VerType>1</VerType>
+   <ImplVersion>1</ImplVersion>
+   <IncludedInRecording>true</IncludedInRecording>
+   <FlatPassEnabled>false</FlatPassEnabled>
+   <RGBAOutputEnabled>false</RGBAOutputEnabled>
+   <Body>8128b52ffd20684103000a4408ffffffff0f10011a2208800f10b8081d0000803f20800f28b808350000803f38800f40b80848ffffffff0f20c2fb124a0408021040520408031040580160b28fb7d6061a2020be0128b401380140554a00520c0a0a08818080800c12021002609690b7d606</Body>
+   <UseVersionClipProcParams>true</UseVersionClipProcParams>
+  </ListMgt::LmVersion>
+ </pTrackVer>
+ <PrimaryCCMode>0</PrimaryCCMode>
+</Gallery::GyStill>

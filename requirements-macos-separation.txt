@@ -1,0 +1,6 @@
+# Optional isolated audio worker; never installed into the app/vision environment.
+demucs==4.0.1
+torch==2.9.1
+torchaudio==2.9.1
+soundfile==0.14.0
+numpy==2.2.6

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Gallery::GyStill DbId="00000000-0000-0000-0000-000000000001">
+<pClipFullVer>
+  <ListMgt::LmVersion DbId="e080451e-5653-4677-8de6-959a40752adb">
+   <FieldsBlob/>
+   <Name/>
+   <HasCorrection>true</HasCorrection>
+   <VerType>0</VerType>
+   <ImplVersion>1</ImplVersion>
+   <IncludedInRecording>true</IncludedInRecording>
+   <FlatPassEnabled>false</FlatPassEnabled>
+   <RGBAOutputEnabled>false</RGBAOutputEnabled>
+   <Body>8128b52ffd60df013d1100b69f7a47108dea01008022945d1d2fb1af3d1427a36e02c10200005276e292eb798c642c1c18899aaeb2653abb78e0c18a157d7e5ae27ed331dfd8bcad46c05d3b684bac899a9817ad25ed680066006600a7faf1593f3aea2411bac1ce5ee699f77d47f4de160d24c75c2c950b07c0b120c4a632267eea89a62c05d4bb9f475b901fd38870870e36f9b087b5c58401877a392e0186ee76bbdd367449d8bd26d4cb71a0b7a273e0fd502fc719d0255ef7ea0d0ef6b0be78d801279bfb720abd77c8fc909d22b0041a9d27f0e4217999c9532a91461e0d90047a7c081c814c206fb6de55d3952be25df68b2eea673395a79d6b4b64363ae80f5068d71685aced9fd9d8b3753d7ad66ced573ffa1199f910f5db7cfb6169a9cdcbd09476ae15d02996c91a5d5dbfe0e7ba9eacbd1174959882c5c8d1358a26abc354b960b014461fc03d7ad662ed57bfe882d4d8b4db9d1e325f2269be58ba6fee6b17ca9586d99ace85b0ad4de6ab721c6516565f1660771d7f05383c7fd86042e71098431ec133ef3b9241e7384505098a4786c4605ee128436ccae0544e4e9000e18127e02f6f422f6bcd09bdac2d48fce14de861ad39300f6b0b0e9ca28204c583fb7209bdb7e8a351e917cefed4d67a09de26404618572584d6081b3b4ade350276c609541255e445c77041beb715f4d4eb1514004c04f7734606c2da1b76b7b851e472c2584c07d704273d4102a450164db508dc40e306cf872da1ece0240a893b8483e1a5bd999e95034001</Body>
+   <UseVersionClipProcParams>true</UseVersionClipProcParams>
+  </ListMgt::LmVersion>
+ </pClipFullVer>
+<pTrackVer>
+  <ListMgt::LmVersion DbId="fd4ac90c-cf19-42a8-9410-05569dec2414">
+   <FieldsBlob/>
+   <Name/>
+   <HasCorrection>false</HasCorrection>
+   <VerType>1</VerType>
+   <ImplVersion>1</ImplVersion>
+   <IncludedInRecording>true</IncludedInRecording>
+   <FlatPassEnabled>false</FlatPassEnabled>
+   <RGBAOutputEnabled>false</RGBAOutputEnabled>
+   <Body>8128b52ffd208eb50300a4060a6a08ffffffff0f10011a4808800f10b8081d0000803f20800f28b808350000803f38800f40b808487a240000803f0020c6b51a4a0408011040520408021040580160fccfdcd3031a2020be0128b401380140554a00520c0a0a08818080800c120210026086a8eee9010300333d803b9374a932</Body>
+   <UseVersionClipProcParams>true</UseVersionClipProcParams>
+  </ListMgt::LmVersion>
+ </pTrackVer>
+</Gallery::GyStill>

@@ -1,0 +1,1014 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "local://resolve/execution-receipt/v1",
+    "type": "object",
+    "additionalProperties": false,
+    "$defs": {
+        "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+        },
+        "item": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "execution_placement_id",
+                "timeline_item_id",
+                "media_pool_item_id",
+                "track_type",
+                "track_index",
+                "item_index",
+                "source_start_frame",
+                "source_end_frame",
+                "record_start_frame",
+                "record_start_frame_relative",
+                "record_end_frame"
+            ],
+            "properties": {
+                "execution_placement_id": {
+                    "$ref": "#/$defs/sha"
+                },
+                "timeline_item_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "media_pool_item_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "track_type": {
+                    "const": "video"
+                },
+                "track_index": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "item_index": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "source_start_frame": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "source_end_frame": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "record_start_frame": {
+                    "type": "integer"
+                },
+                "record_start_frame_relative": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "record_end_frame": {
+                    "type": "integer"
+                }
+            }
+        },
+        "snapshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "timeline_id",
+                "timeline_name",
+                "timeline_index",
+                "timeline_start_frame",
+                "tracks",
+                "snapshot_sha256"
+            ],
+            "properties": {
+                "timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "timeline_name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "timeline_index": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "timeline_start_frame": {
+                    "type": "integer"
+                },
+                "tracks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "track_type",
+                            "track_index",
+                            "items"
+                        ],
+                        "properties": {
+                            "track_type": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "track_index": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "timeline_item_id",
+                                        "media_pool_item_id",
+                                        "record_start_frame",
+                                        "record_end_frame"
+                                    ],
+                                    "properties": {
+                                        "timeline_item_id": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "media_pool_item_id": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "record_start_frame": {
+                                            "type": "integer"
+                                        },
+                                        "record_end_frame": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "snapshot_sha256": {
+                    "$ref": "#/$defs/sha"
+                }
+            }
+        },
+        "transform": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "Pan",
+                "Tilt",
+                "ZoomX",
+                "ZoomY",
+                "ZoomGang",
+                "RotationAngle",
+                "AnchorPointX",
+                "AnchorPointY",
+                "Pitch",
+                "Yaw",
+                "FlipX",
+                "FlipY"
+            ],
+            "properties": {
+                "Pan": {
+                    "type": "number"
+                },
+                "Tilt": {
+                    "type": "number"
+                },
+                "ZoomX": {
+                    "type": "number"
+                },
+                "ZoomY": {
+                    "type": "number"
+                },
+                "ZoomGang": {
+                    "type": "number"
+                },
+                "RotationAngle": {
+                    "enum": [
+                        0,
+                        90,
+                        180,
+                        270
+                    ]
+                },
+                "AnchorPointX": {
+                    "type": "number"
+                },
+                "AnchorPointY": {
+                    "type": "number"
+                },
+                "Pitch": {
+                    "type": "number"
+                },
+                "Yaw": {
+                    "type": "number"
+                },
+                "FlipX": {
+                    "type": "boolean"
+                },
+                "FlipY": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "crop": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "CropLeft",
+                "CropRight",
+                "CropTop",
+                "CropBottom",
+                "CropSoftness",
+                "CropRetain"
+            ],
+            "properties": {
+                "CropLeft": {
+                    "type": "number"
+                },
+                "CropRight": {
+                    "type": "number"
+                },
+                "CropTop": {
+                    "type": "number"
+                },
+                "CropBottom": {
+                    "type": "number"
+                },
+                "CropSoftness": {
+                    "type": "number"
+                },
+                "CropRetain": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "picture_properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "transform",
+                "crop"
+            ],
+            "properties": {
+                "transform": {
+                    "$ref": "#/$defs/transform"
+                },
+                "crop": {
+                    "$ref": "#/$defs/crop"
+                }
+            }
+        },
+        "marker_info": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "color",
+                "duration",
+                "note",
+                "name",
+                "customData"
+            ],
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "number"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "customData": {
+                    "type": "string"
+                }
+            }
+        },
+        "marker_map": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+                "^-?[0-9]+(?:\\.0)?$": {
+                    "$ref": "#/$defs/marker_info"
+                }
+            }
+        },
+        "marker_lookup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "markers"
+            ],
+            "properties": {
+                "markers": {
+                    "$ref": "#/$defs/marker_map"
+                }
+            }
+        },
+        "marker_add": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "success",
+                "frame"
+            ],
+            "properties": {
+                "success": {
+                    "const": true
+                },
+                "frame": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "timeline_readback": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "available",
+                "timeline",
+                "item_count",
+                "tracks",
+                "warnings"
+            ],
+            "properties": {
+                "available": {
+                    "type": "boolean"
+                },
+                "timeline": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "name",
+                        "id"
+                    ],
+                    "properties": {
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                "item_count": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "tracks": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "video",
+                        "audio",
+                        "subtitle"
+                    ],
+                    "properties": {
+                        "video": {
+                            "$ref": "#/$defs/readback_track_group"
+                        },
+                        "audio": {
+                            "$ref": "#/$defs/readback_track_group"
+                        },
+                        "subtitle": {
+                            "$ref": "#/$defs/readback_track_group"
+                        }
+                    }
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "readback_track_group": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "track_count",
+                "tracks"
+            ],
+            "properties": {
+                "track_count": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "tracks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "track_index",
+                            "item_count",
+                            "item_ids"
+                        ],
+                        "properties": {
+                            "track_index": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "item_count": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "item_ids": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "response_item": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "timeline_item_id",
+                "name"
+            ],
+            "properties": {
+                "timeline_item_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "name": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            }
+        },
+        "append_response": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "success",
+                "count",
+                "items",
+                "verified_operation"
+            ],
+            "properties": {
+                "success": {
+                    "const": true
+                },
+                "count": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/response_item"
+                    }
+                },
+                "verified_operation": {
+                    "$ref": "#/$defs/verified_operation"
+                }
+            }
+        },
+        "verified_operation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "preflight",
+                "requested",
+                "execution",
+                "readback",
+                "verified",
+                "verification_status",
+                "journal_event"
+            ],
+            "properties": {
+                "name": {
+                    "const": "media_pool.append_to_timeline"
+                },
+                "preflight": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "ok",
+                        "current_timeline_available",
+                        "expected_item_count_delta"
+                    ],
+                    "properties": {
+                        "ok": {
+                            "const": true
+                        },
+                        "current_timeline_available": {
+                            "const": true
+                        },
+                        "expected_item_count_delta": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "requested": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "mode",
+                        "clip_info_count",
+                        "expected_count"
+                    ],
+                    "properties": {
+                        "mode": {
+                            "const": "clip_infos"
+                        },
+                        "clip_info_count": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "expected_count": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "execution": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "api",
+                        "attempted",
+                        "success"
+                    ],
+                    "properties": {
+                        "api": {
+                            "const": "MediaPool.AppendToTimeline"
+                        },
+                        "attempted": {
+                            "const": true
+                        },
+                        "success": {
+                            "const": true
+                        }
+                    }
+                },
+                "readback": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "before",
+                        "after",
+                        "before_item_count",
+                        "after_item_count",
+                        "item_count_delta",
+                        "expected_item_count_delta"
+                    ],
+                    "properties": {
+                        "before": {
+                            "$ref": "#/$defs/timeline_readback"
+                        },
+                        "after": {
+                            "$ref": "#/$defs/timeline_readback"
+                        },
+                        "before_item_count": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "after_item_count": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "item_count_delta": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "expected_item_count_delta": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                },
+                "verified": {
+                    "const": true
+                },
+                "verification_status": {
+                    "const": "readback_verified"
+                },
+                "journal_event": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "type",
+                        "success",
+                        "verified",
+                        "expected_count",
+                        "item_count_delta"
+                    ],
+                    "properties": {
+                        "type": {
+                            "const": "timeline.appended"
+                        },
+                        "success": {
+                            "const": true
+                        },
+                        "verified": {
+                            "const": true
+                        },
+                        "expected_count": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "item_count_delta": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                }
+            }
+        },
+        "track_creation_receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "sequence",
+                "target_timeline_id",
+                "track_type",
+                "track_index",
+                "expected_count",
+                "current_readback_sequence",
+                "current_readback",
+                "add_track_sequence",
+                "add_track_response",
+                "get_track_count_sequence",
+                "get_track_count_response"
+            ],
+            "properties": {
+                "sequence": {"type": "integer", "minimum": 1},
+                "target_timeline_id": {"type": "string", "minLength": 1},
+                "track_type": {"const": "video"},
+                "track_index": {"type": "integer", "minimum": 1},
+                "expected_count": {"type": "integer", "minimum": 1},
+                "current_readback_sequence": {"type": "integer", "minimum": 1},
+                "current_readback": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["name", "id", "start_frame", "end_frame", "start_timecode"],
+                    "properties": {
+                        "name": {"type": "string", "minLength": 1},
+                        "id": {"type": "string", "minLength": 1},
+                        "start_frame": {"type": "integer"},
+                        "end_frame": {"type": "integer"},
+                        "start_timecode": {"type": "string", "minLength": 1}
+                    }
+                },
+                "add_track_sequence": {"type": "integer", "minimum": 1},
+                "add_track_response": {"type": "object", "additionalProperties": false, "required": ["success"], "properties": {"success": {"const": true}}},
+                "get_track_count_sequence": {"type": "integer", "minimum": 1},
+                "get_track_count_response": {"type": "object", "additionalProperties": false, "required": ["count"], "properties": {"count": {"type": "integer", "minimum": 1}}}
+            }
+        },
+        "repair": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "status",
+                "evidence_origin",
+                "duplicate_timeline_id",
+                "timeline_item_id",
+                "media_pool_item_id",
+                "target",
+                "locator",
+                "locator_readback",
+                "repair_action",
+                "before_frame_sha256",
+                "after_frame_sha256",
+                "marker",
+                "properties_before",
+                "properties_after",
+                "rotation_confirmed",
+                "mirror_confirmed",
+                "fit_reason",
+                "picture_repair_receipt_sha256"
+            ],
+            "properties": {
+                "status": {
+                    "const": "verified"
+                },
+                "evidence_origin": {
+                    "const": "davinci_resolve_pro_live"
+                },
+                "duplicate_timeline_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "timeline_item_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "media_pool_item_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "target": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "timeline_id",
+                        "timeline_item_id"
+                    ],
+                    "properties": {
+                        "timeline_id": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "timeline_item_id": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                },
+                "locator": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "track_type",
+                        "track_index",
+                        "item_index"
+                    ],
+                    "properties": {
+                        "track_type": {
+                            "const": "video"
+                        },
+                        "track_index": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "item_index": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    }
+                },
+                "locator_readback": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "id"
+                    ],
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                },
+                "repair_action": {
+                    "enum": [
+                        "confirmed_no_change",
+                        "rotation",
+                        "mirror",
+                        "fit_crop"
+                    ]
+                },
+                "before_frame_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "after_frame_sha256": {
+                    "$ref": "#/$defs/sha"
+                },
+                "marker": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "custom_data",
+                        "frame",
+                        "add_response",
+                        "get_by_custom_data_response",
+                        "get_all_response"
+                    ],
+                    "properties": {
+                        "custom_data": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "frame": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "add_response": {
+                            "$ref": "#/$defs/marker_add"
+                        },
+                        "get_by_custom_data_response": {
+                            "$ref": "#/$defs/marker_lookup"
+                        },
+                        "get_all_response": {
+                            "$ref": "#/$defs/marker_lookup"
+                        }
+                    }
+                },
+                "properties_before": {
+                    "$ref": "#/$defs/picture_properties"
+                },
+                "properties_after": {
+                    "$ref": "#/$defs/picture_properties"
+                },
+                "rotation_confirmed": {
+                    "type": "boolean"
+                },
+                "mirror_confirmed": {
+                    "type": "boolean"
+                },
+                "fit_reason": {
+                    "anyOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "rotation_angle",
+                                "visible_borders"
+                            ],
+                            "properties": {
+                                "rotation_angle": {
+                                    "enum": [
+                                        90,
+                                        180,
+                                        270
+                                    ]
+                                },
+                                "visible_borders": {
+                                    "const": true
+                                }
+                            }
+                        }
+                    ]
+                },
+                "picture_repair_receipt_sha256": {
+                    "$ref": "#/$defs/sha"
+                }
+            }
+        }
+    },
+    "required": [
+        "schema_version",
+        "status",
+        "evidence_origin",
+        "resolve_execution_request_sha256",
+        "bound_resolve_edit_plan_sha256",
+        "duplicate_handshake_sha256",
+        "original_timeline_id",
+        "duplicate_timeline_id",
+        "mcp_response",
+        "mcp_response_sha256",
+        "actual_items",
+        "track_creation_receipts",
+        "picture_repair_receipts",
+        "before_snapshot",
+        "after_snapshot",
+        "original_after_snapshot",
+        "qc",
+        "failure_reason",
+        "resolve_execution_receipt_sha256"
+    ],
+    "properties": {
+        "schema_version": {
+            "const": 1
+        },
+        "status": {
+            "enum": [
+                "dry_run_verified",
+                "assembled_pending_repair",
+                "executed_verified",
+                "failed"
+            ]
+        },
+        "evidence_origin": {
+            "enum": [
+                "local_contract_validation",
+                "davinci_resolve_pro_readback",
+                "davinci_resolve_pro_live"
+            ]
+        },
+        "resolve_execution_request_sha256": {
+            "$ref": "#/$defs/sha"
+        },
+        "bound_resolve_edit_plan_sha256": {
+            "$ref": "#/$defs/sha"
+        },
+        "duplicate_handshake_sha256": {
+            "$ref": "#/$defs/sha"
+        },
+        "original_timeline_id": {
+            "type": "string",
+            "minLength": 1
+        },
+        "duplicate_timeline_id": {
+            "type": "string",
+            "minLength": 1
+        },
+        "mcp_response": {
+            "anyOf": [
+                {
+                    "type": "null"
+                },
+                {
+                    "$ref": "#/$defs/append_response"
+                }
+            ]
+        },
+        "mcp_response_sha256": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_items": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/item"
+            }
+        },
+        "track_creation_receipts": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/track_creation_receipt"
+            }
+        },
+        "picture_repair_receipts": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/repair"
+            }
+        },
+        "before_snapshot": {
+            "$ref": "#/$defs/snapshot"
+        },
+        "after_snapshot": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/snapshot"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "original_after_snapshot": {
+            "$ref": "#/$defs/snapshot"
+        },
+        "qc": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "source_ranges_valid",
+                "gap_overlap_valid",
+                "ending_valid",
+                "original_unchanged",
+                "repair_complete"
+            ],
+            "properties": {
+                "source_ranges_valid": {
+                    "type": "boolean"
+                },
+                "gap_overlap_valid": {
+                    "type": "boolean"
+                },
+                "ending_valid": {
+                    "type": "boolean"
+                },
+                "original_unchanged": {
+                    "type": "boolean"
+                },
+                "repair_complete": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "failure_reason": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "resolve_execution_receipt_sha256": {
+            "$ref": "#/$defs/sha"
+        }
+    }
+}

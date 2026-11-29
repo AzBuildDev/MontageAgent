@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "blueprint_id": "fixture-create-story-001",
+  "mode": "create",
+  "intent_sources": ["user_idea"],
+  "production_profile": "story_montage",
+  "delivery_promise": "source_led",
+  "deliverables": [{"id": "hero", "kind": "hero_cut", "platform": "vertical"}],
+  "support_layers": [],
+  "capability_policy": {"policy_mode": "local_only", "allowed_capabilities": [], "external_generation": {"enabled": false}, "approved_records": []},
+  "structure": {"beats": [{"id": "b1", "order": 0, "role": "hook", "duration_seconds": 2}], "ending": {"kind": "button"}},
+  "slots": [{"id": "s1", "beat_id": "b1", "required": true, "target_duration_seconds": 1.5, "visual_query": "wide establishing movement", "semantic_requirements": [{"id": "r1", "field": "environment.context", "accepted_values": ["outdoor"], "required": true, "match": "exact", "eligibility_layer": "stable_only"}, {"id": "r2", "field": "camera_motion.state", "accepted_values": ["moving"], "required": false, "match": "token", "eligibility_layer": "search_only"}], "editorial_role": "hook visual"}],
+  "coverage": {"status": "supported", "beats": [{"beat_id": "b1", "status": "supported", "evidence_refs": ["inventory-evidence-001"]}]},
+  "provenance": {"compiler": "fixture", "receipts": [{"id": "source-receipt", "kind": "source", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "index_binding": {"semantic_database_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "material_inventory_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}},
+  "confidence": {"overall": 0.9, "basis": "machine_only"},
+  "gaps": [],
+  "decision_references": []
+}

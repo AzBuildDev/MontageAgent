@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "native_verified",
+  "packaging_allowed": true,
+  "target_pipeline": "rec709_gamma24_sdr",
+  "native_apply_verified": true,
+  "verification_scope": "offline_single_CST_identity_only_delta_other_tool_bytes_preserved_anonymous_envelope",
+  "limitations": [
+    "Rec.709 Gamma 2.4 SDR only; no HDR/PQ acceptance.",
+    "Decoded native OOTF null values are preserved, not reconstructed.",
+    "Apple native Log2 color-space / Apple Log gamma labels do not establish independent Apple Log2 transfer-function support.",
+    "Native-export evidence retains exact native grade bodies; outer source, gallery and thumbnail metadata are omitted.",
+    "Source classification conflicts remain blocked; native template acceptance does not override source evidence."
+  ],
+  "assets": [
+    {
+      "profile": "apple_native_log2_space_log_gamma",
+      "file": "apple_native_log2_space_log_gamma.drx",
+      "sha256": "6b6caa60c5138352a84d2a9ee46002ca4d13650fef64598d3fc9c40799897d5e",
+      "tool_sha256": "fa5369692d6aa850e55097714c968165043f6b6f4eed95263d3433e791fdff17",
+      "identity_delta": {
+        "offset": 116,
+        "length": 36,
+        "replacement_clip_version": "00000000-0000-0000-0000-000000000002",
+        "non_identity_sha256": "faf3887e37801b226d9797fcf117cc5600e96105cd862e61e5d6839bc426061d",
+        "parameter_container_sha256": "087475cc45f168716587b5bca4fd5cd3baaffd24c9ce714335ee2d2e5adba600"
+      },
+      "native_apply_verified": true,
+      "verification_file": "apple_native_log2_space_log_gamma.native-verification.json",
+      "verification_sha256": "c31bddde3c040482352f6f0a5dc7a6a6a32bb06da4b786a40a1e66a87058f9ad"
+    },
+    {
+      "profile": "sony_sgamut3cine_slog3",
+      "file": "sony_sgamut3cine_slog3.drx",
+      "sha256": "891c44f8758792d40fce16954f94608e23793f532f479a143f2bb57ff3897d10",
+      "tool_sha256": "e4bf79cfbdf13dec84eedf1b7790c69889c80b26c7e48dbb15629cca518b9d68",
+      "identity_delta": {
+        "offset": 116,
+        "length": 36,
+        "replacement_clip_version": "00000000-0000-0000-0000-000000000002",
+        "non_identity_sha256": "f81a05206159dc01bdcc3c11c03e69ca8e133d34897cd9de0da9ca22d2103d11",
+        "parameter_container_sha256": "2f34820b2a6a7c5ce08faa747b01006f0dd66b80f30206968a36ae9104f5df98"
+      },
+      "native_apply_verified": true,
+      "verification_file": "sony_sgamut3cine_slog3.native-verification.json",
+      "verification_sha256": "76d204c5637c5640e6aeff1265e212453ca29aad31d11847066e88965134649c"
+    }
+  ]
+}

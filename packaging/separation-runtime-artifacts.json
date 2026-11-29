@@ -1,0 +1,37 @@
+{
+  "demucs_wheel": {
+    "file": "packaging/wheels/demucs-4.0.1-py3-none-any.whl",
+    "license": "MIT",
+    "license_file": "packaging/licenses/Demucs-MIT.txt",
+    "license_sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173",
+    "rebuilt_non_record_contents_match_prior_cache": true,
+    "sha256": "a87aca5fa83b9d6d6fc6c54c60827975164781e28153f3c2e2067d36bf93ee34",
+    "source_sdist_filename": "demucs-4.0.1.tar.gz",
+    "source_sdist_sha256": "e45a5a788bae79767c37bbf6e69aae03862ddcca05550fb79b926346a177d713",
+    "version": "4.0.1"
+  },
+  "direct_requirements": {
+    "count": 5,
+    "file": "requirements-macos-separation.txt",
+    "sha256": "e7becec8e1122312a05d4c4faccfe8f08313e78a365ec2e91b6a222ba8a107e5"
+  },
+  "format": "montage-separation-runtime-artifacts-1",
+  "license_review_complete": false,
+  "resolution_report_sha256": "8fe43109a587c32082673f1c39045fb345dd0a1f1e8fd715918b2dad368e42d2",
+  "resolver": {
+    "binary_only": true,
+    "name": "pip",
+    "require_hashes": true,
+    "version": "26.1.2"
+  },
+  "target": {
+    "arch": "arm64",
+    "platform": "darwin",
+    "python": "3.13"
+  },
+  "transitive_lock": {
+    "component_count": 28,
+    "file": "requirements-macos-separation.lock",
+    "sha256": "05d678bad00f30f7219e84201e9fb865134153a0a0ae6af69af8aa9a0af212bc"
+  }
+}

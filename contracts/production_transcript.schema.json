@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/phase19/production-transcript/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifact_version", "source_kind", "origin", "source_artifact_json", "source_artifact_sha256", "raw_text", "raw_cues", "raw_sha256", "transcript_sha256"],
+  "properties": {
+    "artifact_version": {"const": "phase19.transcript.v1"},
+    "source_kind": {"enum": ["validated_audio_evidence_manifest", "validated_transcript_review"]},
+    "origin": {"enum": ["local_transcript_review", "resolve_get_transcript_readback"]},
+    "source_artifact_json": {"type": "string", "minLength": 2},
+    "source_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "raw_text": {"type": "string"},
+    "raw_cues": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["text", "start", "end"], "properties": {"text": {"type": "string"}, "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 1}}}},
+    "raw_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "transcript_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

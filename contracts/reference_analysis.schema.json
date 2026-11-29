@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local://resolve/reference-analysis/v1",
+  "title": "Verified Reference Analysis Input",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "frame": {"type": "object", "additionalProperties": false, "required": ["frame_sha256", "frame_receipt_sha256"], "properties": {"frame_sha256": {"$ref": "#/$defs/sha"}, "frame_receipt_sha256": {"$ref": "#/$defs/sha"}, "frame_id": {"type": "string", "minLength": 1}, "time_seconds": {"type": "number", "minimum": 0}}},
+    "shot": {"type": "object", "additionalProperties": false, "required": ["id", "in_seconds", "out_seconds", "evidence_frames"], "properties": {"id": {"type": "string", "minLength": 1}, "in_seconds": {"type": "number", "minimum": 0}, "out_seconds": {"type": "number", "exclusiveMinimum": 0}, "evidence_frames": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/frame"}}}}
+  },
+  "required": ["status", "reference_file", "analysis_receipt", "shots"],
+  "properties": {
+    "status": {"const": "verified"},
+    "reference_file": {"type": "object", "additionalProperties": false, "required": ["sha256", "duration_seconds"], "properties": {"sha256": {"$ref": "#/$defs/sha"}, "duration_seconds": {"type": "number", "exclusiveMinimum": 0}}},
+    "analysis_receipt": {"type": "object", "additionalProperties": false, "required": ["receipt_sha256", "analysis_sha256", "status"], "properties": {"receipt_sha256": {"$ref": "#/$defs/sha"}, "analysis_sha256": {"$ref": "#/$defs/sha"}, "status": {"const": "verified"}, "receipt_id": {"type": "string", "minLength": 1}, "analyzer_version": {"type": "string", "minLength": 1}}},
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+  }
+}
