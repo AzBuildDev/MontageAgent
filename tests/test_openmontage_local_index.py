@@ -68,6 +68,42 @@ class LocalOpenMontageTests(unittest.IsolatedAsyncioTestCase):
             'database_sha256', 'contract_sha256', 'media_root'})
         self.assertEqual(before, {p:p.read_bytes() for p in self.pointer.parent.rglob('*') if p.is_file()})
 
+    def test_production_binding_rejects_empty_subdirectory_before_planning(self):
+        empty_scope = self.fixture.media / "empty"
+        empty_scope.mkdir()
+        before = self.pointer.read_bytes()
+        with self.assertRaisesRegex(ValueError, "所选目录没有已索引且可读取的视频"):
+            bridge._command({'command': 'bind_local_production_source', 'params': {
+                'workspace_root': str(self.workspace), 'media_root': str(empty_scope)}})
+        self.assertEqual(before, self.pointer.read_bytes())
+
+    def test_guided_folder_matches_only_readable_indexed_scope(self):
+        before = {p: p.read_bytes() for p in self.pointer.parent.rglob('*') if p.is_file()}
+        params = {'workspace_root': str(self.workspace), 'media_root': str(self.fixture.media)}
+        result = bridge._command({'command': 'match_production_media_scope', 'params': params})
+        self.assertEqual(result['media_root'], str(self.fixture.media.resolve()))
+        self.assertEqual(result['local_binding']['database_sha256'], self.binding['database_sha256'])
+        empty = self.fixture.media / 'empty'
+        empty.mkdir()
+        link = self.fixture.media / 'redirect'
+        link.symlink_to(self.fixture.media, target_is_directory=True)
+        for folder, error in ((empty, '没有匹配'), (link, '不可用')):
+            with self.assertRaisesRegex(bridge.BlueprintError, error):
+                bridge._command({'command': 'match_production_media_scope', 'params': {
+                    **params, 'media_root': str(folder)}})
+        self.assertEqual(before, {p: p.read_bytes() for p in self.pointer.parent.rglob('*') if p.is_file()})
+
+    def test_guided_music_intent_is_preserved_and_limits_external_queries(self):
+        intent = {'film_type': '旅行', 'evidence_cuts': [1], 'creative_direction': '自然光', 'delivery': 'sdr'}
+        def read(extra):
+            return bridge._openmontage_finishing_intent({'brief': {'metadata': {
+                'montage_finishing': {**intent, **extra}}}}, 1)
+        self.assertNotIn('music_mode', read({}))
+        self.assertEqual(read({'music_mode': 'local'})['music_mode'], 'local')
+        self.assertEqual(read({'music_mode': 'online', 'music_mood': 'gentle piano'})['music_mood'], 'gentle piano')
+        with self.assertRaisesRegex(bridge.BlueprintError, '通用曲风'):
+            read({'music_mode': 'online', 'music_mood': '/private/footage.mov'})
+
     def test_local_plan_replay_reads_utf8_under_ascii_host_locale(self):
         prepared = self.prepare()
         job = Path(prepared["plan_path"]).parent

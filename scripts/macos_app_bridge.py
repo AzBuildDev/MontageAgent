@@ -426,6 +426,55 @@ def _validate_v2_bridge_result(value: Any, label: str) -> dict[str, Any]:
     return value
 
 
+def _match_production_media_scope(workspace: Path, media: Any) -> dict[str, Any]:
+    from scripts.openmontage_local_index import active_local_binding, require_indexed_media_in_scope
+    if not isinstance(media, str) or not media.startswith("/") or "\0" in media:
+        raise BlueprintError("请选择素材文件夹。")
+    requested = Path(media)
+    if requested.is_symlink() or not requested.is_dir():
+        raise BlueprintError("素材文件夹当前不可用。")
+    root = requested.resolve(strict=True)
+    local, _, _ = _local_semantic_pointer(workspace)
+    if local.is_file():
+        try:
+            identity = active_local_binding(local, str(root))
+            require_indexed_media_in_scope(identity)
+        except (OSError, ValueError):
+            pass
+        else:
+            keys = ("database_path", "contract_path", "database_sha256", "contract_sha256", "media_root")
+            return {"media_root": str(root), "local_binding": {"workspace": str(workspace),
+                    **{key: identity[key] for key in keys}}}
+    pointer, data, _ = _retrieval_import_pointer(workspace)
+    config_path = workspace / "config/openmontage-engine.json"
+    if data is not None and config_path.is_file():
+        _, config = _safe_json_file(str(config_path), workspace, "OpenMontage settings")
+        configured = config.get("media_root")
+        if isinstance(configured, str) and Path(configured).is_absolute() and Path(configured).resolve() == root:
+            _, selected = _safe_json_file(str(pointer), workspace, "active Windows index")
+            digest = selected.get("database_sha256")
+            if (selected.get("format") != "native-video-retrieval-v2-active-database-1"
+                    or selected.get("recall_only") is not True or selected.get("editing_authorized") is not False
+                    or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)):
+                raise BlueprintError("当前 Windows 索引需要重新导入。")
+            database = _safe_v2_path(selected.get("database_path"), workspace, "Windows index",
+                                     suffixes=frozenset({".sqlite"}))
+            from scripts.material_inventory import build_material_inventory
+            from scripts.native_video_retrieval_v2 import sha256_file, validate_retrieval_v2_database_readonly
+            contract = _safe_v2_path(str(database.parent / "RETRIEVAL_V2_CONTRACT.json"), workspace,
+                                     "Windows index contract", suffixes=frozenset({".json"}))
+            validate_retrieval_v2_database_readonly(database, contract=contract, expected_database_sha256=digest)
+            inventory = build_material_inventory(database, expected_sha256=digest)
+            for clip in inventory["clips"]:
+                relative = Path(clip["relative_path"])
+                if relative.is_absolute() or ".." in relative.parts:
+                    continue
+                path = (root / relative).resolve()
+                if path.is_relative_to(root) and path.is_file() and sha256_file(path) == clip["source_sha256"]:
+                    return {"media_root": str(root), "windows_database": str(database), "windows_sha256": digest}
+    raise BlueprintError("这个文件夹还没有匹配的素材索引。可导入 Windows 索引，或选择已有本地索引覆盖的目录。")
+
+
 def _retrieval_import_pointer(workspace: Path) -> tuple[Path, bytes | None, str]:
     root = workspace / "semantic_databases"
     pointer = root / "native-video-retrieval-v2-active.json"
@@ -1887,7 +1936,7 @@ def _openmontage_finishing_intent(documents: dict | None, shot_count: int) -> di
         return None
     value = metadata["montage_finishing"]
     required = {"film_type", "evidence_cuts", "creative_direction", "delivery"}
-    if type(value) is not dict or not required <= set(value) <= required | {"style_card", "timeline_frame_rate", "export_format"}:
+    if type(value) is not dict or not required <= set(value) <= required | {"style_card", "timeline_frame_rate", "export_format", "music_mode", "music_mood"}:
         raise BlueprintError("制作简报的片型、依据、风格与交付格式字段不完整。")
     film_type, direction = value["film_type"], value["creative_direction"]
     if any(not isinstance(text, str) or not 0 < len(text.strip()) <= limit or "\0" in text
@@ -1903,6 +1952,16 @@ def _openmontage_finishing_intent(documents: dict | None, shot_count: int) -> di
         raise BlueprintError("制作简报的交付格式必须为 sdr 或 dolby_vision。")
     intent = {"film_type": film_type.strip(), "evidence_cuts": list(cuts),
               "creative_direction": direction.strip(), "delivery": delivery}
+    if "music_mode" in value:
+        if value["music_mode"] not in ("local", "online"):
+            raise BlueprintError("配乐方式必须是本地自动配乐或自动找音乐。")
+        intent["music_mode"] = value["music_mode"]
+        mood = value.get("music_mood", "cinematic ambient")
+        if mood not in ("cinematic ambient", "gentle piano", "warm acoustic", "upbeat indie", "energetic electronic", "documentary ambient"):
+            raise BlueprintError("配乐关键词必须从通用曲风选项中选择。")
+        intent["music_mood"] = mood
+    elif "music_mood" in value:
+        raise BlueprintError("配乐关键词需要已选择的配乐方式。")
     if "timeline_frame_rate" in value:
         from scripts.direct_v2_resolve import PRODUCTION_FRAME_RATES
         rate = value["timeline_frame_rate"]
@@ -3967,7 +4026,7 @@ def _command(request: dict[str, Any]) -> dict[str, Any]:
         result["commands"].extend(["review_openmontage_picture_ai", "adopt_openmontage_picture_ai"])
         result["commands"].extend(["inspect_retrieval_import_source", "import_retrieval_source",
                                    "inspect_local_semantic_import_source", "import_local_semantic_source"])
-        result["commands"].extend(["inspect_environment", "bind_local_production_source"])
+        result["commands"].extend(["inspect_environment", "bind_local_production_source", "match_production_media_scope"])
         result["commands"].extend(["read_openmontage_configuration", "save_openmontage_configuration"])
         return result
     if command in {"read_openmontage_configuration", "save_openmontage_configuration"} and not isinstance(params.get("workspace_root"), str):
@@ -4641,13 +4700,18 @@ def _command(request: dict[str, Any]) -> dict[str, Any]:
         return _inspect_retrieval_v2_delivery_command(params)
     if command == "search_retrieval_v2":
         return _search_retrieval_v2_command(params)
+    if command == "match_production_media_scope":
+        if set(params) != {"workspace_root", "media_root"}:
+            raise BlueprintError("自动匹配素材只接受当前工作区和素材文件夹。")
+        return _match_production_media_scope(_safe_explicit_workspace(params.get("workspace_root")), params["media_root"])
     if command == "bind_local_production_source":
         if set(params) != {"workspace_root", "media_root"}:
             raise BlueprintError("local source binding requires only workspace_root and media_root")
         workspace = _safe_explicit_workspace(params.get("workspace_root"))
         pointer, _, _ = _local_semantic_pointer(workspace)
-        from scripts.openmontage_local_index import active_local_binding
+        from scripts.openmontage_local_index import active_local_binding, require_indexed_media_in_scope
         identity = active_local_binding(pointer, params.get("media_root"))
+        require_indexed_media_in_scope(identity)
         return {"workspace": str(workspace), **{key: identity[key] for key in (
             "database_path", "contract_path", "database_sha256", "contract_sha256", "media_root")}}
     if command == "search_local_semantic_index":

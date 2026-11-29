@@ -43,6 +43,8 @@ final class AppModel: ObservableObject {
                 openMontageResolveNotice = nil
                 openMontagePictureAINotice = nil
                 openMontagePictureReviewNotice = nil
+                automaticMusicOffer = nil
+                guidedFootageMatch = nil
             }
         }
     }
@@ -79,6 +81,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var nativeWritePending: Bool?
     @Published private(set) var openMontagePictureAINotice: OpenMontageResolveNotice?
     @Published private(set) var openMontagePictureReviewNotice: OpenMontageResolveNotice?
+    @Published private(set) var automaticMusicOffer: OpenMontageAutomaticMusicOffer?
     private var openMontageReadbackGeneration = 0
     private var openMontageSelectionGeneration: UInt64 = 0
     private struct ColorConnectionHandoff {
@@ -101,6 +104,7 @@ final class AppModel: ObservableObject {
             refreshSelectedOpenMontageContext()
             if oldValue.pinnedJobID != openMontageWorkbenchSelection.pinnedJobID {
                 openMontageSelectionGeneration &+= 1
+                automaticMusicOffer = nil
                 if oneSentenceSession?.awaitingPreplanAnswer == true {
                     cancelOneSentenceProduction()
                     oneSentenceNotice = "制作范围或所选任务已变化，自动衔接已停止；没有发送下一步。"
@@ -143,6 +147,28 @@ final class AppModel: ObservableObject {
     @Published private(set) var isPreparingOneSentence = false
     @Published private(set) var isRunningOneSentence = false
     private var oneSentenceSession: OneSentenceProductionSession?
+    var oneSentenceAwaitingReply: Bool { oneSentenceSession?.waitingForInput == true }
+
+    var currentOneSentenceProject: OpenMontageJob? {
+        guard openMontageJobsReadback == .ready else { return nil }
+        return oneSentenceProgressProject
+    }
+
+    var oneSentenceProgressProject: OpenMontageJob? {
+        guard let session = oneSentenceSession,
+              let job = currentOpenMontageJob, session.configuration == configuration,
+              session.jobID == job.id, session.planPath == job.planPath,
+              session.planSHA == job.planSHA256 else { return nil }
+        return job
+    }
+
+    var oneSentenceWorkbenchHandoff: OneSentenceWorkbenchHandoff? {
+        guard !isBusy, !isRunningOneSentence, !isPreparingOneSentence, !oneSentenceAwaitingReply,
+              let job = currentOneSentenceProject else { return nil }
+        return OneSentenceWorkbenchHandoff(job: job, readback: openMontageJobsReadback,
+                                           nativePending: nativeWritePending, allowsUploads: allowsPictureUploads(for: job))
+    }
+
     private var oneSentenceTask: Task<Void, Never>?
     private weak var oneSentenceChat: ClaudeChatModel?
     private var oneSentenceRecoveryScheduled = false
@@ -408,21 +434,46 @@ final class AppModel: ObservableObject {
         return nil
     }
 
-    func bindLocalProductionSource(mediaRoot: String) async -> Bool {
+    @Published private(set) var guidedFootageMatch: GuidedFootageMatch?
+
+    func bindLocalProductionSource(mediaRoot: String? = nil, automaticallyMatchWindows: Bool = false) async -> Bool {
         guard !isBusy else { return false }
         let snapshot = configuration
         let generation = environmentCheckGeneration
         let draft = orchestrationStore.state
         var bound = false
         await perform {
-            let value = try await BridgeClient(configuration: snapshot, bridgePath: self.bridgePath)
-                .request("bind_local_production_source", params: [
-                    "workspace_root": .string(snapshot.workspaceRoot), "media_root": .string(mediaRoot)
-                ], as: MontageLocalSourceBinding.self)
+            let match: GuidedFootageMatch?
+            let source: MontageMaterialSource
+            if automaticallyMatchWindows {
+                let client = BridgeClient(configuration: snapshot, bridgePath: self.bridgePath)
+                let folder: String
+                if let mediaRoot { folder = mediaRoot }
+                else {
+                    let config = try await client.request("read_openmontage_configuration",
+                        params: ["workspace_root": .string(snapshot.workspaceRoot)], as: OpenMontageConfigurationSnapshot.self)
+                    guard config.workspaceRoot == snapshot.workspaceRoot, !config.revision.isEmpty else {
+                        throw OpenMontageConfigurationError.message("常用目录配置需要刷新。")
+                    }
+                    folder = config.paths.mediaRoot
+                }
+                let detected = try await client.request("match_production_media_scope",
+                    params: ["workspace_root": .string(snapshot.workspaceRoot), "media_root": .string(folder)],
+                    as: GuidedFootageMatch.self, timeout: 180)
+                guard detected.mediaRoot == MontageWorkspaceDiscovery.canonicalPath(folder),
+                      let matchedSource = detected.source(workspace: snapshot.workspaceRoot) else {
+                    throw OpenMontageConfigurationError.message("素材目录或匹配的索引已变化。请重新选择。")
+                }
+                match = detected
+                source = matchedSource
+            } else {
+                match = nil
+                source = try await self.discoverOneSentenceSource(mediaRoot: mediaRoot)
+            }
             guard self.configuration == snapshot, self.environmentCheckGeneration == generation,
-                  self.orchestrationStore.state == draft, value.isValid(workspaceRoot: snapshot.workspaceRoot),
-                  value.mediaRoot == MontageWorkspaceDiscovery.canonicalPath(mediaRoot) else { return }
-            self.orchestrationStore.updateMaterialSource(.localVerifiedFTS(value))
+                  self.orchestrationStore.state == draft, !Task.isCancelled else { return }
+            self.guidedFootageMatch = match
+            self.orchestrationStore.updateMaterialSource(source)
             bound = true
         }
         return bound
@@ -609,7 +660,7 @@ final class AppModel: ObservableObject {
         return .localVerifiedFTS(binding)
     }
 
-    func prepareOneSentenceProduction(_ request: String,
+    func prepareOneSentenceProduction(_ request: String, explicitlyUsesReference: Bool = false, musicMode: GuidedMusicMode? = nil,
         sourceReader: (() async throws -> MontageMaterialSource)? = nil) async {
         guard !isBusy, !isPreparingOneSentence, !isRunningOneSentence else { return }
         cancelOneSentenceProduction()
@@ -628,7 +679,7 @@ final class AppModel: ObservableObject {
         }
         var discovered: MontageMaterialSource?
         var notice: String?
-        if baseline.materialSource == nil {
+        if baseline.materialSource == nil, !explicitlyUsesReference, !OneSentenceProductionDraft.mentionsReference(request) {
             do {
                 if let sourceReader { discovered = try await sourceReader() }
                 else { discovered = try await discoverOneSentenceSource() }
@@ -637,13 +688,15 @@ final class AppModel: ObservableObject {
         }
         guard !Task.isCancelled, configuration == snapshot, oneSentenceIntakeGeneration == intakeGeneration,
               MontageProductionDraft(state: orchestrationStore.state) == baseline else { return }
-        oneSentenceDraft = OneSentenceProductionDraft(request: request, configuration: snapshot,
+        var draft = OneSentenceProductionDraft(request: request, configuration: snapshot,
             state: orchestrationStore.state, existingJobIDs: Set(openMontageJobs.map(\.id)),
-            discoveredSource: discovered, discoveryNotice: notice)
-        oneSentenceDraft?.initialSelectedJobID = currentOpenMontageJob?.id
-        oneSentenceDraft?.initialSelectedPlan = currentOpenMontageJob.map {
+            discoveredSource: discovered, discoveryNotice: notice, explicitlyUsesReference: explicitlyUsesReference)
+        draft.initialSelectedJobID = currentOpenMontageJob?.id
+        draft.initialSelectedPlan = currentOpenMontageJob.map {
             OneSentencePreparedPlan(path: $0.planPath, sha256: $0.planSHA256)
         }
+        draft.musicMode = musicMode
+        oneSentenceDraft = draft
     }
 
     @discardableResult
@@ -781,13 +834,19 @@ final class AppModel: ObservableObject {
         }
         switch step {
         case .requestFlash:
-            oneSentenceNotice = "此阶段需要所选 API 的图片发送许可。请在当前任务点「继续制作」。"
+            oneSentenceNotice = "画面已准备好，等待确认检查方式。"
         case .present(.playHDRMaster):
-            oneSentenceNotice = "HDR 母版和 Dolby Vision XML 已导出。请在工作台播放并确认配乐与画面。"
+            oneSentenceNotice = "HDR 母版和 Dolby Vision XML 已导出，等待播放确认。"
         case .present(.playFinal):
-            oneSentenceNotice = "成片已导出。请在工作台播放并确认配乐与画面。"
+            oneSentenceNotice = "成片已导出，等待播放确认。"
         case .present(.chooseMusic):
-            oneSentenceNotice = "请在当前任务选择配乐。软件会从已完成的阶段继续。"
+            if automaticMusicOffer?.matches(fresh) == true {
+                oneSentenceNotice = "已自动找到配乐，等你确认使用许可。"
+            } else if fresh.finishingIntent?.musicMode != nil {
+                oneSentenceNotice = message ?? "暂未找到可用配乐。"
+            } else {
+                oneSentenceNotice = "选好配乐后会继续制作。"
+            }
         default:
             let flow = OpenMontageProductionFlow(job: fresh)
             oneSentenceNotice = "\(flow.stage)。\(flow.explanation)"
@@ -889,7 +948,7 @@ final class AppModel: ObservableObject {
                     if let pending, let prepared, self.openMontageJobs.contains(where: {
                         $0.planPath == prepared.path && $0.planSHA256 == prepared.sha256 && !pending.matchesProductionPreferences($0)
                     }) {
-                        self.oneSentenceNotice = "新计划的帧率或导出设置与确认的制作设置不一致，已停止制作。"
+                        self.oneSentenceNotice = "新计划的制作设置与确认内容不一致。请核对帧率、导出格式和配乐方式。"
                     } else {
                         self.oneSentenceNotice = "自动衔接已停下：没有唯一的新计划，或任务、配置、回读已变化。请查看现有结果。"
                     }
@@ -4959,9 +5018,32 @@ final class AppModel: ObservableObject {
                 guard !musicChosen else { return (job,.stop) }
                 musicChosen = true
                 do {
+                    if job.finishingIntent?.musicMode == .online {
+                        if automaticMusicOffer?.matches(job) == true { return (job, .present(.chooseMusic)) }
+                        let moods = ["cinematic ambient", "gentle piano", "warm acoustic", "upbeat indie", "energetic electronic", "documentary ambient"]
+                        let mood = job.finishingIntent?.musicMood.flatMap { moods.contains($0) ? $0 : nil } ?? "cinematic ambient"
+                        let minimum = max(1, job.durationSeconds + 0.1)
+                        guard job.durationSeconds.isFinite, job.durationSeconds > 0, minimum <= 600 else {
+                            message = "在线配乐搜索支持不超过 600 秒的曲目。"
+                            return (job, .present(.chooseMusic))
+                        }
+                        message = nil
+                        if sentenceSessionID != nil { oneSentenceNotice = "正在在线查找配乐…" }
+                        let search = try await searchOpenMontageMusic(job, query: mood, minDuration: minimum, maxDuration: 600)
+                        guard let fresh = current(), fresh == job, nativeWritePending == false else { return nil }
+                        guard let search, let track = search.automaticChoice(for: job.durationSeconds) else {
+                            message = "这次没有找到时长合适的可用曲目。"
+                            return (job, .present(.chooseMusic))
+                        }
+                        automaticMusicOffer = OpenMontageAutomaticMusicOffer(jobID: job.id,
+                            plan: OneSentencePreparedPlan(path: job.planPath, sha256: job.planSHA256),
+                            searchID: search.searchID, track: track)
+                        return (job, .present(.chooseMusic))
+                    }
                     let library = try await listOpenMontageMusicLibrary()
                     guard let fresh = current(), fresh == job, !isBusy, nativeWritePending == false else { return nil }
                     guard let track = library?.defaultTrack(for: job.durationSeconds) else {
+                        if job.finishingIntent?.musicMode == .local { message = "本地音乐库暂时没有时长合适、许可已登记的曲目。" }
                         return (job,.present(.chooseMusic))
                     }
                     var draft = OpenMontageMusicDraft()
@@ -4969,6 +5051,7 @@ final class AppModel: ObservableObject {
                     failed = !(await prepareOpenMontageMusic(job, draft: draft))
                 } catch {
                     guard let job = current() else { return nil }
+                    if job.finishingIntent?.musicMode != nil { message = error.localizedDescription }
                     return (job,.present(.chooseMusic))
                 }
             case .requestFlash, .present, .stop:
@@ -5965,6 +6048,20 @@ final class AppModel: ObservableObject {
             downloaded = result
         }
         return succeeded ? downloaded : nil
+    }
+
+    func prepareAutomaticOnlineMusic(_ offer: OpenMontageAutomaticMusicOffer) async -> Bool {
+        guard automaticMusicOffer == offer, let job = currentOpenMontageJob, offer.matches(job),
+              !isRunningOneSentence, !isPreparingOneSentence, nativeWritePending == false,
+              job.finishingIntent?.musicMode == .online, job.canPrepareMusic else { return false }
+        guard let track = await downloadOpenMontageMusic(job, searchID: offer.searchID, trackID: offer.track.id,
+                                                        rightsConfirmed: true),
+              automaticMusicOffer == offer, musicJobIsCurrent(job), !Task.isCancelled else { return false }
+        var draft = OpenMontageMusicDraft()
+        draft.selectLibraryTrack(track)
+        let prepared = await prepareOpenMontageMusic(job, draft: draft)
+        if prepared, automaticMusicOffer == offer { automaticMusicOffer = nil }
+        return prepared
     }
 
     @discardableResult

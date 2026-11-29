@@ -257,7 +257,7 @@ struct ProductionModelSettings: View {
             ForEach(app.productionModels) { profile in
                 LabeledContent(profile.name, value: "\(profile.binding.model) · \(profile.supportsPictureReview ? "选片与图检" : "选片")")
             }
-            Button("添加 API…") { presented = true }
+            Button("添加模型 API…") { presented = true }
         }
         .sheet(isPresented: $presented) { AddProductionModelSheet().environmentObject(app) }
     }
@@ -288,11 +288,10 @@ private struct AddProductionModelSheet: View {
 
     var body: some View {
         Form {
-            Text("添加剪辑 API").font(.headline)
-            Text("支持 Anthropic Messages 兼容接口。选片测试使用文本，图检测试使用合成色块。")
-                .foregroundStyle(.secondary)
+            MontagePageTitle("添加模型 API")
             TextField("显示名称", text: $name)
-            TextField("HTTPS 基础地址", text: $address)
+            TextField("API 地址（HTTPS）", text: $address)
+                .help("使用 Anthropic Messages 兼容地址。")
             TextField("模型 ID", text: $identifier)
             if isDeepSeek {
                 Toggle("使用现有 DeepSeek 密钥", isOn: $useExistingKey)
@@ -301,17 +300,20 @@ private struct AddProductionModelSheet: View {
                 SecureField("API 密钥", text: $key)
             }
             if isDeepSeekPro {
-                Text("V4 Pro 用于选片。Flash 可用于图检。").foregroundStyle(.secondary)
+                LabeledContent("用途", value: "选片")
             } else {
-                Toggle("允许选择此模型进行图检", isOn: $reviewPictures)
+                Toggle("用于检查画面", isOn: $reviewPictures)
             }
             if pictureReview {
-                Toggle("选择此模型进行图检时，允许发送采样静帧", isOn: $allowsFrames)
+                Toggle("允许向这个 API 发送图检静帧", isOn: $allowsFrames)
+                Text("添加时只发送合成测试图。").font(.callout).foregroundStyle(.secondary)
             }
             if let error { Text(error).foregroundStyle(.red) }
             HStack {
                 Button("取消") { dismiss() }.disabled(testing)
+                Spacer()
                 Button(testing ? "正在测试…" : "测试并添加") { add() }
+                    .buttonStyle(.borderedProminent)
                     .disabled(testing || (pictureReview && !allowsFrames) || (!reuseKey && key.isEmpty))
                     .keyboardShortcut(.defaultAction)
             }

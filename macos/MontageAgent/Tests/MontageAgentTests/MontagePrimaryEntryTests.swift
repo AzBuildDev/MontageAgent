@@ -18,7 +18,7 @@ final class MontagePrimaryEntryTests: XCTestCase {
 
     func testShortcutsReuseExistingCreateAndRemakeRoutesOnly() {
         XCTAssertEqual(MontagePrimaryEntry.allCases.map(\.mode), [.create, .remake])
-        XCTAssertEqual(MontagePrimaryEntry.allCases.map(\.title), ["按想法剪辑", "复刻参考风格"])
+        XCTAssertEqual(MontagePrimaryEntry.allCases.map(\.title), ["按想法剪", "按参考片剪"])
         XCTAssertTrue(MontagePrimaryEntry.reference.guidance.contains("支持"))
     }
 

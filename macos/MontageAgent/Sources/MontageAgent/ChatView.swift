@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 /// Claude Code 对话入口（固定双栏右侧 detail）。
 ///
@@ -20,71 +21,89 @@ struct ChatView: View {
     /// 发布的可信状态）；Chat 不写入/不清除该状态，也不从 untrusted 投影伪造。
     @EnvironmentObject private var appModel: AppModel
     @EnvironmentObject private var runtime: ClaudeAppRuntime
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var contextExpanded = false
     @State private var technicalDetailsExpanded = false
     @State private var failureSettingsExpanded = false
     @State private var pendingEntry: MontagePrimaryEntry?
     @State private var composerPurpose: OneSentenceComposerPurpose = .make
     @State private var onboardingPresented = false
-    @State private var workbenchPresented = false
+    @State private var referencePickerPresented = false
+    @State private var pendingReferencePath: String?
+    @State private var guidedHandoff: OneSentenceWorkbenchHandoff?
+    @State private var musicMode = GuidedMusicMode.local
+    @State private var productionDetailsExpanded = false
+
+    private var projectEntry: MontagePrimaryEntry {
+        switch store.state.mode {
+        case .remake, .hybrid: return .reference
+        case .create, .discover: return .idea
+        }
+    }
 
     private var trimmedDraft: String {
         chatModel.composerDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var materialScopeIssue: String? {
+        guard composerPurpose == .make else { return nil }
+        guard let source = store.state.materialSource else { return "请先选择选片范围" }
+        if projectEntry == .reference, source.localBinding != nil {
+            return "请改选 Windows 素材索引或已有素材清单"
+        }
+        if projectEntry == .reference, store.state.referenceVideoPath.isEmpty { return "请先选择参考片" }
+        return nil
+    }
+
+    private var productionRunning: Bool { chatModel.isRunning || appModel.isRunningOneSentence }
+
+    private var showsGuidedProgress: Bool {
+        appModel.isPreparingOneSentence || appModel.isRunningOneSentence || appModel.oneSentenceProgressProject != nil
+    }
+
+    private var guidedStage: GuidedProductionStage {
+        .init(job: appModel.oneSentenceProgressProject, preparing: appModel.isPreparingOneSentence)
     }
 
     /// Conversation needs a valid workspace, not completed editing intake.
     /// Editing prerequisites remain visible and never become tool permission.
     private var canSend: Bool {
         !trimmedDraft.isEmpty && !chatModel.isRunning && !appModel.isRunningOneSentence
-            && !appModel.isPreparingOneSentence && !appModel.isBusy && appModel.canStartChat
+            && !appModel.isPreparingOneSentence && !appModel.isBusy && appModel.canStartChat && materialScopeIssue == nil
     }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            if chatModel.hasFailed {
-                DisclosureGroup("制作设置与所选任务（保留）", isExpanded: $failureSettingsExpanded) {
-                    contextCard
+            Divider()
+            if composerPurpose == .make || showsGuidedProgress {
+                HSplitView {
+                    materialPane
+                        .frame(minWidth: 248, idealWidth: 302, maxWidth: 352, maxHeight: .infinity)
+                    activityPane
+                        .frame(minWidth: 565, maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .font(.caption).padding(.horizontal, 16).padding(.vertical, 8)
             } else {
-                contextCard
+                activityPane
             }
-            failureRecovery
-            Divider()
-            messageList
-            if let pending = chatModel.pendingProposal {
-                proposalCard(pending)
-            }
-            if let notice = chatModel.proposalNotice {
-                Text(notice)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-            }
-            if !chatModel.toolActivities.isEmpty {
-                Divider()
-                toolActivitySection
-            }
-            if !runtime.pendingApprovals.isEmpty {
-                Divider()
-                permissionSection
-            }
-            if !chatModel.diagnostics.isEmpty {
-                Divider()
-                diagnosticSection
-            }
-            Divider()
-            composer
         }
+        .background(MontageAppearance.canvas)
         .sheet(item: $appModel.oneSentenceDraft) { draft in
             OneSentenceProductionSheet(draft: draft)
         }
         .sheet(isPresented: $onboardingPresented) { OneSentenceOnboardingView() }
-        .sheet(isPresented: $workbenchPresented) {
-            OpenMontageView(onReturnToChat: { workbenchPresented = false })
-                .frame(minWidth: 900, minHeight: 650)
+        .sheet(item: $guidedHandoff) { handoff in
+            OpenMontageView(onReturnToChat: { guidedHandoff = nil }, guidedHandoff: handoff)
+                .frame(minWidth: 940, minHeight: 640)
+        }
+        .fileImporter(isPresented: $referencePickerPresented, allowedContentTypes: [.movie]) { result in
+            guard case .success(let url) = result, !productionRunning, !appModel.isBusy else { return }
+            if MontagePrimaryEntry.reference.changeNotice(for: store.state) != nil {
+                pendingReferencePath = url.path
+                pendingEntry = .reference
+            } else {
+                selectEntry(.reference, referencePath: url.path)
+            }
         }
         .onAppear {
             chatModel.bindComposer(to: store.state.workspaceRoot)
@@ -97,8 +116,11 @@ struct ChatView: View {
             if !busy { appModel.resumeOneSentenceAfterReview(chat: chatModel) }
         }
         .onChange(of: appModel.isRunningOneSentence) { _, running in
-            if running { workbenchPresented = false }
-            else { appModel.resumeOneSentenceAfterReview(chat: chatModel) }
+            if !running { appModel.resumeOneSentenceAfterReview(chat: chatModel) }
+        }
+        .onChange(of: appModel.oneSentenceAwaitingReply, initial: true) { wasWaiting, waiting in
+            if waiting { composerPurpose = .continueTask }
+            else if wasWaiting && composerPurpose == .continueTask { composerPurpose = .make }
         }
         .onChange(of: chatModel.composerDraft) { _, draft in
             if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -115,17 +137,101 @@ struct ChatView: View {
         .onChange(of: chatModel.hasFailed) { _, failed in
             if failed { failureSettingsExpanded = false }
         }
-        .alert("切换剪辑入口？", isPresented: Binding(
-            get: { pendingEntry != nil }, set: { if !$0 { pendingEntry = nil } }
+        .alert("切换新片制作方式？", isPresented: Binding(
+            get: { pendingEntry != nil }, set: { if !$0 { pendingEntry = nil; pendingReferencePath = nil } }
         )) {
-            Button("切换并填写设置") {
-                if let entry = pendingEntry { selectEntry(entry) }
+            Button("切换制作方式") {
+                if let entry = pendingEntry { selectEntry(entry, referencePath: pendingReferencePath) }
                 pendingEntry = nil
+                pendingReferencePath = nil
             }
-            Button("取消", role: .cancel) { pendingEntry = nil }
+            Button("取消", role: .cancel) { pendingEntry = nil; pendingReferencePath = nil }
         } message: {
             Text(pendingEntry?.changeNotice(for: store.state) ?? "只切换制作设置，不自动开始剪辑。")
         }
+    }
+
+    private var activityPane: some View {
+        let isStartingFresh = chatModel.messages.isEmpty && !chatModel.isRunning
+        let showsDetails = !showsGuidedProgress || productionDetailsExpanded || appModel.oneSentenceAwaitingReply || chatModel.hasFailed
+        return VStack(spacing: 0) {
+            if chatModel.hasFailed {
+                DisclosureGroup("制作设置与所选任务（保留）", isExpanded: $failureSettingsExpanded) {
+                    contextCard
+                }
+                .font(.caption).padding(.horizontal, 16).padding(.vertical, 8)
+            } else if showsGuidedProgress || contextExpanded || appModel.oneSentenceNotice != nil {
+                contextCard
+            }
+            failureRecovery
+            if !isStartingFresh && showsDetails { messageList }
+            if let pending = chatModel.pendingProposal { proposalCard(pending) }
+            if let notice = chatModel.proposalNotice {
+                Text(notice).font(.callout).foregroundStyle(.secondary)
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+            }
+            if showsDetails && !chatModel.toolActivities.isEmpty {
+                Divider()
+                toolActivitySection
+            }
+            if !runtime.pendingApprovals.isEmpty {
+                Divider()
+                permissionSection
+            }
+            if showsDetails && !chatModel.diagnostics.isEmpty {
+                Divider()
+                diagnosticSection
+            }
+            if !productionRunning, !appModel.isPreparingOneSentence,
+               !showsGuidedProgress || composerPurpose != .make {
+                composer
+            } else if isStartingFresh || !showsDetails {
+                Spacer(minLength: 0)
+            }
+            if showsGuidedProgress && composerPurpose == .make {
+                Divider()
+                GuidedProductionStageTrack(stage: guidedStage)
+                    .padding(.horizontal, 20).padding(.vertical, 12)
+                    .background(MontageAppearance.surface)
+            }
+        }
+    }
+
+    private var materialPane: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Label("素材", systemImage: "folder")
+                    .font(.system(size: 20, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                MontageMaterialScopePicker(store: store, allowsDirectory: projectEntry == .idea,
+                                           isDisabled: showsGuidedProgress || productionRunning,
+                                           showsConfiguredFolderShortcut: true)
+                if projectEntry == .reference { referenceControls }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(MontageAppearance.surface)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("production-source-pane")
+    }
+
+    private var referenceControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !store.state.referenceVideoPath.isEmpty {
+                Label(URL(fileURLWithPath: store.state.referenceVideoPath).lastPathComponent, systemImage: "film")
+                    .lineLimit(1).truncationMode(.middle)
+            }
+            Button(store.state.referenceVideoPath.isEmpty ? "添加参考片…" : "更换参考片…") {
+                referencePickerPresented = true
+            }
+            .accessibilityIdentifier("chat-choose-reference-video")
+            Button("移除参考片") {
+                if MontagePrimaryEntry.idea.changeNotice(for: store.state) != nil { pendingEntry = .idea }
+                else { selectEntry(.idea) }
+            }
+        }
+        .disabled(showsGuidedProgress || productionRunning || appModel.isBusy)
     }
 
     // MARK: - 顶部标题/状态
@@ -199,16 +305,49 @@ struct ChatView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("一句话制作")
-                .font(.title.bold())
-                .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 12) {
             Spacer(minLength: 0)
-            status
+            if chatModel.isRunning || chatModel.hasFailed || chatModel.stopReason == .cancelled { status }
+            if let onOpenWorkbench {
+                Button(action: onOpenWorkbench) {
+                    Label("继续已有项目", systemImage: "clock.arrow.circlepath")
+                }
+                    .montageActionGlass()
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("chat-open-existing-project")
+            }
+            if productionRunning {
+                Button("停止制作", role: .destructive) {
+                    appModel.cancelOneSentenceProduction(readBack: true)
+                    chatModel.cancel()
+                }
+            }
+            Menu {
+                if composerPurpose == .make && projectEntry == .idea {
+                    Button("添加参考片…") { referencePickerPresented = true }
+                        .disabled(productionRunning || appModel.isPreparingOneSentence || appModel.isBusy)
+                        .accessibilityIdentifier("chat-choose-reference-video")
+                }
+                if showsGuidedProgress {
+                    Button(productionDetailsExpanded ? "收起制作详情" : "显示制作详情") { productionDetailsExpanded.toggle() }
+                }
+                Button("做另一条片", action: beginFresh)
+                    .disabled(productionRunning || (chatModel.messages.isEmpty && appModel.currentOneSentenceProject == nil && !chatModel.hasFailed))
+                Button("只聊想法") { composerPurpose = .discuss }.disabled(productionRunning)
+                Button("给当前任务发指令") { composerPurpose = .continueTask }.disabled(productionRunning)
+                if composerPurpose != .make {
+                    Button("写新片需求") { composerPurpose = .make }.disabled(productionRunning)
+                }
+                Button(contextExpanded ? "收起制作设置" : "制作设置") { contextExpanded.toggle() }
+                    .disabled(chatModel.hasFailed)
+                Button("首次设置…") { onboardingPresented = true }
+            } label: {
+                Label("更多", systemImage: "ellipsis.circle")
+            }
+            .fixedSize()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -219,19 +358,11 @@ struct ChatView: View {
                     .controlSize(.small)
                     .accessibilityLabel("运行中")
             }
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(statusTitle)
-                    .font(.callout.weight(.medium))
-                    .foregroundStyle(statusColor)
-                if !statusDetail.isEmpty {
-                    Text(statusDetail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
+            Text(statusTitle)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(statusColor)
         }
+        .help(statusDetail)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("状态：\(statusTitle)")
         .accessibilityValue(statusDetail)
@@ -241,7 +372,7 @@ struct ChatView: View {
         switch chatModel.phase {
         case .failed: return "失败"
         case .starting, .running, .retrying: return "运行中"
-        case .idle: return "空闲"
+        case .idle: return chatModel.stopReason == .cancelled ? "已停止" : "空闲"
         }
     }
 
@@ -268,31 +399,19 @@ struct ChatView: View {
     /// 不声称 Engine 已连接、素材已理解或剪辑已完成。
     private var contextCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("说出内容、情绪和大概时长，软件会整理制作设置。")
-                    .font(.callout)
-                Spacer()
-                Button("首次使用…") { onboardingPresented = true }.font(.caption)
-            }
-            if appModel.isPreparingOneSentence {
-                ProgressView("正在读取已有任务与素材设置…").controlSize(.small)
+            if showsGuidedProgress {
+                GuidedProductionProgress(stage: guidedStage,
+                                         running: appModel.isPreparingOneSentence || productionRunning || appModel.isBusy)
+                    .padding(.vertical, 12)
             }
             if let notice = appModel.oneSentenceNotice {
-                Text(notice).font(.callout).foregroundStyle(.secondary)
+                Text(notice).font(.system(size: 17)).foregroundStyle(.secondary)
                     .accessibilityIdentifier("one-sentence-progress")
             }
             workbenchHandoff
-            DisclosureGroup("高级制作设置与连接状态", isExpanded: $contextExpanded) {
-                HStack {
-                    ForEach(MontagePrimaryEntry.allCases) { entry in
-                        Button {
-                            if entry.changeNotice(for: store.state) != nil { pendingEntry = entry }
-                            else { selectEntry(entry) }
-                        } label: { Label(entry.title, systemImage: entry.symbol) }
-                    }
-                }.disabled(chatModel.isRunning || appModel.isBusy || appModel.isRunningOneSentence)
+            if contextExpanded || chatModel.hasFailed {
                 ScrollView {
-                    MontageContextEditorView(store: store)
+                    MontageContextEditorView(store: store, showsMaterialScope: composerPurpose != .make)
                         .padding(.top, 6)
                         .disabled(chatModel.isRunning || appModel.isBusy || appModel.isRunningOneSentence)
                 }.frame(maxHeight: 200)
@@ -300,10 +419,8 @@ struct ChatView: View {
                 if let onOpenSettings { Button("路径与服务设置…", action: onOpenSettings).font(.caption) }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .windowBackgroundColor))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("制作上下文")
     }
@@ -326,18 +443,27 @@ struct ChatView: View {
 
     @ViewBuilder
     private var workbenchHandoff: some View {
-        if let job = appModel.currentOpenMontageJob {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("当前任务：\(job.workbenchTitle)").font(.caption)
-                    Text(job.nextStepHint).font(.caption).foregroundStyle(.secondary)
+        if let job = appModel.currentOneSentenceProject, let onOpenWorkbench {
+            HStack(spacing: 12) {
+                Label(job.projectDisplayTitle, systemImage: "film.stack")
+                    .font(.callout.weight(.medium))
+                    .lineLimit(1)
+                    .help(job.workbenchTitle)
+                Spacer(minLength: 0)
+                if let handoff = appModel.oneSentenceWorkbenchHandoff {
+                    Button(handoff.action == .chooseMusic && job.finishingIntent?.musicMode != nil
+                           ? "查看自动配乐" : handoff.action.title) {
+                        guard appModel.oneSentenceWorkbenchHandoff == handoff else { return }
+                        guidedHandoff = handoff
+                    }
+                    .montageActionGlass(prominent: true)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("chat-guided-next-action")
+                } else {
+                    Button("查看制作进度", action: onOpenWorkbench)
+                        .accessibilityIdentifier("chat-open-production-workbench")
                 }
-                Spacer()
-                Button("查看画面与成片") { workbenchPresented = true }
-                    .accessibilityIdentifier("chat-open-production-workbench")
             }
-        } else if let onOpenWorkbench {
-            Button("查看已有制作任务", action: onOpenWorkbench).font(.caption)
         }
     }
 
@@ -434,30 +560,18 @@ struct ChatView: View {
             }
             .onChange(of: chatModel.messages) { _, messages in
                 guard let lastID = messages.last?.id else { return }
-                withAnimation(.easeOut(duration: 0.15)) {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
                     proxy.scrollTo(lastID, anchor: .bottom)
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(MontageAppearance.surface)
     }
 
     private var emptyState: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "bubble.left.and.bubble.right")
-                .font(.system(size: 36))
-                .foregroundStyle(.tertiary)
-            Text("你想剪一个怎样的片子？")
-                .font(.headline)
-            Text(chatModel.isRunning ? "正在启动会话…" : "例如：用我的旅行素材剪一条 45 秒的短片，开头安静，后半段轻快。")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-        }
-        .multilineTextAlignment(.center)
+        Text("正在打开对话…").foregroundStyle(.secondary)
         .frame(maxWidth: .infinity)
-        .padding(.top, 48)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - 工具活动（与消息独立显示）
@@ -540,109 +654,149 @@ struct ChatView: View {
         .accessibilityLabel("对话诊断")
     }
 
-    // MARK: - 底部输入区
+    // MARK: - 剪辑需求与操作栏
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Picker("对话用途", selection: $composerPurpose) {
-                ForEach(OneSentenceComposerPurpose.allCases) { purpose in
-                    Text(purpose.title).tag(purpose)
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(composerPurpose == .make ? "剪辑需求" : (appModel.oneSentenceAwaitingReply ? "补充本次制作要求" : composerPurpose.title))
+                    .font(.system(size: composerPurpose == .make ? 28 : 17, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                if !appModel.canStartChat {
+                    Label("请先检查工作区设置", systemImage: "exclamationmark.triangle")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
                 }
+                briefEditor
             }
-            .pickerStyle(.segmented)
-            .disabled(chatModel.isRunning || appModel.isRunningOneSentence || appModel.isPreparingOneSentence)
-            if composerPurpose == .make {
-                Text("输入一句话后确认制作范围；素材与必要缺项会集中显示。")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else if appModel.chatConversationContext != nil {
-                Label("可以先聊想法；补齐制作设置后才能执行剪辑", systemImage: "bubble.left")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else if !appModel.canStartChat {
-                Label("对话上下文无效，请检查工作区和制作设置", systemImage: "exclamationmark.triangle")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-            HStack(alignment: .bottom, spacing: 8) {
-                TextEditor(text: $chatModel.composerDraft)
-                    .font(.body)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: 64, maxHeight: 120)
-                    .padding(6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color(nsColor: .controlBackgroundColor))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
-                    )
-                    .overlay(alignment: .topLeading) {
-                        if trimmedDraft.isEmpty {
-                            Text(composerPurpose == .make ? "例如：剪一条 45 秒的旅行短片，从安静到轻快…" : "输入指令…")
-                                .font(.body)
-                                .foregroundStyle(.tertiary)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 12)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .accessibilityLabel("对话输入")
-                Button(action: send) {
-                    Label(composerPurpose == .make ? "制作" : "发送", systemImage: "paperplane.fill")
+            .padding(.horizontal, 24)
+            .padding(.vertical, 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if composerPurpose == .make { Spacer(minLength: 0) }
+            Divider()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    if composerPurpose == .make { guidedMusicControl }
+                    Spacer(minLength: 0)
+                    sendButton
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!canSend)
-                .keyboardShortcut(.return, modifiers: [.command])
-                .help("发送指令（⌘⏎）")
-                .accessibilityLabel("发送")
-                .accessibilityHint(sendDisabledReason ?? "发送当前输入")
-            }
-            HStack(spacing: 8) {
-                Button(action: {
-                    appModel.cancelOneSentenceProduction(readBack: true)
-                    chatModel.newConversation()
-                    composerPurpose = .make
-                }) {
-                    Label("新对话", systemImage: "plus.bubble")
+                VStack(alignment: .trailing, spacing: 12) {
+                    if composerPurpose == .make { guidedMusicControl }
+                    sendButton
                 }
-                .disabled(chatModel.messages.isEmpty && !chatModel.isRunning && !chatModel.hasFailed)
-                .help("清空当前会话")
-                .accessibilityLabel("新对话")
-                if chatModel.isRunning || appModel.isRunningOneSentence {
-                    Button(role: .destructive, action: {
-                        appModel.cancelOneSentenceProduction(readBack: true)
-                        chatModel.cancel()
-                    }) {
-                        Label("停止", systemImage: "stop.fill")
-                    }
-                    .help("停止当前运行")
-                    .accessibilityLabel("停止")
-                }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .controlSize(.small)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(MontageAppearance.surface)
         }
-        .padding(12)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("production-brief-pane")
+    }
+
+    private var briefEditor: some View {
+        TextEditor(text: $chatModel.composerDraft)
+            .font(.system(size: 22))
+            .scrollContentBackground(.hidden)
+            .frame(minHeight: 74, maxHeight: composerPurpose == .make ? 152 : 105)
+            .padding(14)
+            .background(MontageAppearance.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: .separatorColor))
+                    .allowsHitTesting(false)
+            }
+            .overlay(alignment: .topLeading) {
+                if trimmedDraft.isEmpty {
+                    Text(composerPlaceholder)
+                        .font(.system(size: 20))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 19)
+                        .padding(.vertical, 16)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityLabel("对话输入")
+    }
+
+    private var sendButton: some View {
+        Button(action: send) {
+            Label(composerPurpose == .make ? "开始剪辑" : "发送消息", systemImage: "play.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .padding(.horizontal, 8).padding(.vertical, 4)
+        }
+        .montageActionGlass(prominent: true)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .disabled(!canSend)
+        .keyboardShortcut(.return, modifiers: [.command])
+        .help("⌘⏎")
+        .accessibilityHint(sendDisabledReason ?? "进入制作确认")
+    }
+
+    private var guidedMusicControl: some View {
+        HStack(spacing: 13) {
+            Button("本地自动配乐") { musicMode = .local }
+                .font(.system(size: 17, weight: musicMode == .local ? .semibold : .regular))
+                .accessibilityAddTraits(musicMode == .local ? .isSelected : [])
+            Slider(value: Binding(
+                get: { musicMode == .local ? 0 : 1 },
+                set: { musicMode = $0 == 0 ? .local : .online }
+            ), in: 0...1, step: 1) {
+                Text("自动配乐来源")
+            }
+            .labelsHidden()
+            .frame(width: 100)
+            .accessibilityValue(musicMode.title)
+            .accessibilityIdentifier("guided-music-source")
+            Button("AI 自动找音乐") { musicMode = .online }
+                .font(.system(size: 17, weight: musicMode == .online ? .semibold : .regular))
+                .accessibilityAddTraits(musicMode == .online ? .isSelected : [])
+        }
+        .buttonStyle(.borderless)
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .montageGlassSurface(in: Capsule())
+        .disabled(appModel.isPreparingOneSentence || appModel.isBusy)
+    }
+
+    private var composerPlaceholder: String {
+        guard composerPurpose == .make else { return "输入消息…" }
+        return projectEntry == .reference
+            ? "想参考这条片子的哪些地方？例如沿用开头节奏，用我的素材重剪。"
+            : "用这些素材剪一条 45 秒的短片，开头安静，后半段轻快。"
     }
 
     // MARK: - 动作
 
-    private func selectEntry(_ entry: MontagePrimaryEntry) {
-        if entry.select(store: store, chat: chatModel, isBusy: appModel.isBusy) {
-            contextExpanded = true
-            composerPurpose = .continueTask
+    private func beginFresh() {
+        appModel.cancelOneSentenceProduction(readBack: true)
+        chatModel.newConversation()
+        productionDetailsExpanded = false
+        composerPurpose = .make
+    }
+
+    private func selectEntry(_ entry: MontagePrimaryEntry, referencePath: String? = nil) {
+        if entry.select(store: store, chat: chatModel, isBusy: appModel.isBusy || appModel.isPreparingOneSentence || appModel.isRunningOneSentence) {
+            if let referencePath, entry == .reference { store.updateReferenceVideo(referencePath) }
+            composerPurpose = .make
         }
     }
 
     private func send() {
         let text = trimmedDraft
         guard canSend else { return }
-        if composerPurpose != .discuss,
-           appModel.continueOneSentenceWithAnswer(text, chat: chatModel) { return }
+        if composerPurpose == .continueTask, appModel.oneSentenceAwaitingReply {
+            if !appModel.continueOneSentenceWithAnswer(text, chat: chatModel) {
+                appModel.message = "当前制作已变化。请打开制作项目核对，草稿已保留。"
+            }
+            return
+        }
         if composerPurpose == .make {
-            Task { await appModel.prepareOneSentenceProduction(text) }
+            let useReference = projectEntry == .reference
+            let selectedMusicMode = musicMode
+            Task { await appModel.prepareOneSentenceProduction(text, explicitlyUsesReference: useReference, musicMode: selectedMusicMode) }
             return
         }
         appModel.cancelOneSentenceProduction()
@@ -658,6 +812,7 @@ struct ChatView: View {
         if chatModel.isRunning || appModel.isRunningOneSentence || appModel.isPreparingOneSentence || appModel.isBusy {
             return "正在处理当前任务，完成后可发送"
         }
+        if let materialScopeIssue { return materialScopeIssue }
         if trimmedDraft.isEmpty { return "输入为空，无法发送" }
         if !appModel.canStartChat {
             return "对话上下文无效，请检查工作区和制作设置"

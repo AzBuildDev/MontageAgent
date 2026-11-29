@@ -57,6 +57,51 @@ enum OpenMontageProductionAction: Hashable {
         case .applyStyle: return "下一步：创建参考风格副本"
         }
     }
+
+    func workbenchButtonTitle(for job: OpenMontageJob, readback: OpenMontageJobsReadback,
+                             nativePending: Bool?, allowsUploads: Bool) -> String {
+        let label = workbenchActionLabel(for: job)
+        if self == .execute && nativePending == false { return "自动续做 · " + label }
+        switch OpenMontageContinuationStep.next(job: job, readback: readback, nativePending: nativePending,
+                                                approvedCapture: nil, alwaysAllowFlash: allowsUploads) {
+        case .chooseMusic: return "自动配乐并继续制作"
+        case .run, .requestFlash, .checkWithFlash, .restoreFlash, .adoptFlash: return "自动续做 · " + label
+        case .present, .stop: return label
+        }
+    }
+
+    private func workbenchActionLabel(for job: OpenMontageJob) -> String {
+        switch self {
+        case .execute: return "生成 Resolve 时间线"
+        case .recoverNative: return "恢复 Resolve 时间线"
+        case .capturePicture: return "提取检查画面"
+        case .reviewPicture: return "检查画面"
+        case .normalizeColor: return "还原素材颜色"
+        case .resumePartialColor: return "恢复调色"
+        case .prepareColorBalance: return "准备亮度和白平衡匹配"
+        case .applyColorBalance:
+            return job.canResumeBalanceSave ? "继续保存调色" : "统一镜头亮度和白平衡"
+        case .reviseBalanceExposure: return "匹配亮度"
+        case .reviewColorBalance: return "检查亮度匹配效果"
+        case .prepareCreativeFinishing: return "准备调色风格"
+        case .applyCreativeFinishing: return "应用调色风格"
+        case .reviewCreativeFinishing: return "检查调色效果"
+        case .chooseMusic: return "选择配乐"
+        case .importMusic: return "把配乐加到时间线"
+        case .reconcileMusic: return "核对已有配乐"
+        case .renderFinal:
+            return job.musicApplyStatus == nil ? "导出无声成片" : "导出带配乐成片"
+        case .reconcileCompletedDelivery: return "接回已渲染成片"
+        case .reconcileDeliveryStart: return "处理上次导出失败"
+        case .reconcileDeliverySettings: return "恢复导出设置"
+        case .recoverFinalPublication: return "恢复交付记录"
+        case .exportHDRMaster: return "导出杜比视界母版"
+        case .exportCompact: return job.requestsDolbyVision ? "导出 H.265 PQ 便携版" : "导出 H.265 便携版"
+        case .chooseStyle: return "选择参考风格"
+        case .applyStyle: return "创建参考风格版"
+        default: return title
+        }
+    }
 }
 
 enum OpenMontageContinuationStep: Equatable {

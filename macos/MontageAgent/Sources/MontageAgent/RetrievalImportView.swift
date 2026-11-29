@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct RetrievalImportView: View {
+    var onImported: (() -> Void)? = nil
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var chat: ClaudeChatModel
     @Environment(\.dismiss) private var dismiss
@@ -72,7 +73,10 @@ struct RetrievalImportView: View {
                 pending = nil
                 Task {
                     await setup.activate(request, using: app.activateRetrievalImport)
-                    if setup.receipt != nil { await app.checkEnvironment() }
+                    if setup.receipt != nil {
+                        await app.checkEnvironment()
+                        onImported?()
+                    }
                 }
             }
         } message: {

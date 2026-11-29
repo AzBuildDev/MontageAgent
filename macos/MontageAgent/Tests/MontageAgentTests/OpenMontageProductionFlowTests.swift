@@ -2,6 +2,65 @@ import XCTest
 @testable import MontageAgent
 
 final class OpenMontageProductionFlowTests: XCTestCase {
+    func testGuidedProgressUsesProductionRecords() throws {
+        XCTAssertEqual(GuidedProductionStage(job: nil, preparing: true), .footage)
+        XCTAssertEqual(GuidedProductionStage(job: nil, preparing: false), .planning)
+        XCTAssertEqual(GuidedProductionStage(job: try job(["status": "assembly_plan_ready"]), preparing: false), .resolve)
+        XCTAssertEqual(GuidedProductionStage(job: try job(), preparing: false), .picture)
+        XCTAssertEqual(GuidedProductionStage(job: try job(["picture_check_status": "verified_existing"]), preparing: false), .music)
+        XCTAssertEqual(GuidedProductionStage(job: try job(["final_status": "started"]), preparing: false), .delivery)
+        XCTAssertEqual(GuidedProductionStage(job: try job(["final_status": "completed", "final_output": "/delivery/Film.mp4"]), preparing: false), .delivery)
+    }
+
+    func testAutomaticOnlineMusicRequiresEnoughDurationAndOfficialProvider() throws {
+        let provider = try XCTUnwrap(URL(string: "https://pixabay.com/music/search/cinematic/"))
+        let license = try XCTUnwrap(URL(string: "https://pixabay.com/service/license-summary/"))
+        let unrelated = try XCTUnwrap(URL(string: "https://example.com/audio"))
+        let candidates = [
+            OpenMontageOnlineMusicTrack(id: "short", title: "Short", artist: "A", durationSeconds: 12, sourceURL: provider, licenseURL: license),
+            OpenMontageOnlineMusicTrack(id: "external", title: "External", artist: "B", durationSeconds: 45, sourceURL: unrelated, licenseURL: license),
+            OpenMontageOnlineMusicTrack(id: "fit", title: "Fit", artist: "C", durationSeconds: 42, sourceURL: provider, licenseURL: license)
+        ]
+        let search = OpenMontageMusicSearch(searchID: "search", query: "cinematic ambient", tracks: candidates)
+        XCTAssertEqual(search.automaticChoice(for: 30)?.id, "fit")
+        XCTAssertNil(search.automaticChoice(for: 42))
+    }
+
+    func testGuidedHandoffUsesCurrentReadbackAndExactPlan() throws {
+        let playable = try job(["final_status": "completed", "final_output": "/delivery/Film.mp4"])
+        let handoff = try XCTUnwrap(OneSentenceWorkbenchHandoff(job: playable, readback: .ready,
+                                                               nativePending: false, allowsUploads: false))
+        XCTAssertEqual(handoff.action, .playFinal)
+        XCTAssertTrue(handoff.matches(playable))
+        XCTAssertFalse(handoff.matches(try job(["plan_sha256": "changed", "final_status": "completed",
+                                                 "final_output": "/delivery/Film.mp4"])))
+        XCTAssertNil(OneSentenceWorkbenchHandoff(job: playable, readback: .loading,
+                                                nativePending: false, allowsUploads: false))
+        XCTAssertNil(OneSentenceWorkbenchHandoff(job: try job(), readback: .ready,
+                                                nativePending: false, allowsUploads: false))
+        let music = try job(["picture_check_status": "verified_existing"])
+        XCTAssertEqual(OneSentenceWorkbenchHandoff(job: music, readback: .ready,
+                                                   nativePending: false, allowsUploads: false)?.action, .chooseMusic)
+        XCTAssertNil(OneSentenceWorkbenchHandoff(job: music, readback: .ready,
+                                                nativePending: true, allowsUploads: false))
+    }
+
+    func testWorkbenchLabelsDistinguishAutomaticContinuationFromManualMusicChoice() throws {
+        let manual = try job(["picture_check_status": "verified_existing"])
+        let automatic = try job([
+            "picture_check_status": "verified_existing", "resolve_backend": "blackmagic-official-stdio-v1",
+            "official_color_delivery": true, "is_source_color_variant": true
+        ])
+        func button(for job: OpenMontageJob, readback: OpenMontageJobsReadback = .ready) -> String {
+            OpenMontageProductionFlow(job: job, readback: readback).action.workbenchButtonTitle(
+                for: job, readback: readback, nativePending: false, allowsUploads: false
+            )
+        }
+        XCTAssertEqual(button(for: manual), "选择配乐")
+        XCTAssertEqual(button(for: automatic), "自动配乐并继续制作")
+        XCTAssertEqual(button(for: automatic, readback: .loading), "刷新任务结果")
+    }
+
     func testSelectedHEVCAddsALocalDeliveryStepAfterNativeRender() throws {
         let data: [String: Any] = [
             "resolve_backend": "blackmagic-official-stdio-v1", "final_status": "completed",

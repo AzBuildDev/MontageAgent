@@ -439,6 +439,28 @@ final class OneSentenceProductionTests: XCTestCase {
     }
 
     @MainActor
+    func testExplicitReferenceRequiresReferenceAndOwnFootageWithoutAutomaticLocalDiscovery() async throws {
+        let (app, _, runner, root) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        app.orchestrationStore.updateMaterialSource(nil)
+        var discoveryStarted = false
+        await app.prepareOneSentenceProduction("剪一条 30 秒的短片", explicitlyUsesReference: true, sourceReader: {
+            discoveryStarted = true
+            return .database(path: root.path + "/library.sqlite", expectedSHA256: nil)
+        })
+        var intake = try XCTUnwrap(app.oneSentenceDraft)
+        XCTAssertFalse(discoveryStarted)
+        XCTAssertTrue(intake.needsReference)
+        XCTAssertEqual(intake.proposedState.mode, .hybrid)
+        XCTAssertTrue(intake.issues.contains { $0.contains("参考") })
+        XCTAssertTrue(intake.issues.contains { $0.contains("素材") })
+        intake.referenceVideoPath = root.path + "/reference.mp4"
+        intake.source = .database(path: root.path + "/library.sqlite", expectedSHA256: nil)
+        XCTAssertTrue(intake.issues.isEmpty)
+        XCTAssertTrue(runner.prompts.isEmpty)
+    }
+
+    @MainActor
     func testFreshReadbackIncludesPreviouslyUncachedForeignPlan() async throws {
         let (app, _, _, root) = try fixture()
         defer { try? FileManager.default.removeItem(at: root) }

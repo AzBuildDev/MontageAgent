@@ -20,53 +20,44 @@ struct OneSentenceProductionSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("确认这次制作").font(.title2.bold())
+            Text("确认后开始制作")
+                .font(.system(size: 32, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(draft.request).textSelection(.enabled)
-                    LabeledContent("成片", value: "故事蒙太奇 · \(draft.durationSeconds.formatted()) 秒 · 横屏 16:9")
-                    Picker("时间线帧率", selection: $draft.frameRate) {
-                        ForEach(ProductionFrameRate.allCases) { rate in Text(rate.title).tag(rate) }
-                    }
-                    Picker("导出格式", selection: $draft.exportFormat) {
-                        ForEach(ProductionExportFormat.options(for: .infer(from: draft.request))) { format in
-                            Text(format.title).tag(format)
+                    Text(draft.request).font(.title3.weight(.semibold)).textSelection(.enabled)
+                    LabeledContent("成片", value: deliverySummary)
+                    LabeledContent("选片范围") {
+                        let path = selectedMediaPath
+                        Text(path ?? "未选择")
+                            .lineLimit(1).truncationMode(.middle).help(path ?? "")
+                            .accessibilityIdentifier("one-sentence-confirmed-media-scope")
+                        if draft.source == nil || (draft.needsReference && draft.source?.localBinding != nil) {
+                            Menu("选择素材来源") {
+                                if !draft.needsReference {
+                                    Button("本地已验证素材库…") { sourceKind = "local"; sourcePicker = true }
+                                }
+                                Button("Windows 素材索引…") { sourceKind = "database"; sourcePicker = true }
+                                Button("已有素材清单…") { sourceKind = "inventory"; sourcePicker = true }
+                            }
+                            .disabled(bindingSource)
+                            .accessibilityIdentifier("one-sentence-source-menu")
                         }
                     }
-                    Picker("选片模型", selection: $draft.selectedModelID) {
-                        Text("DeepSeek Flash").tag("")
-                        ForEach(app.productionModels) { profile in
-                            Text("\(profile.name) · \(profile.binding.model)").tag(profile.id)
-                        }
-                    }
-                    .accessibilityIdentifier("one-sentence-planner-model")
-                    Picker("图检模型", selection: $draft.selectedPictureModelID) {
-                        Text("DeepSeek Flash").tag("")
-                        ForEach(app.productionModels.filter(\.supportsPictureReview)) { profile in
-                            Text("\(profile.name) · \(profile.binding.model)").tag(profile.id)
-                        }
-                    }
-                    .accessibilityIdentifier("one-sentence-picture-model")
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("素材：\(draft.source.map { URL(fileURLWithPath: $0.path).lastPathComponent } ?? "尚未找到已验证素材库")")
-                        }
-                        Spacer()
-                        Button(draft.source == nil ? "选择素材…" : "更换素材…") {
-                            sourceKind = "local"; sourcePicker = true
-                        }.disabled(bindingSource)
+                    if let mode = draft.musicMode {
+                        LabeledContent("配乐", value: mode.title)
                     }
                     if bindingSource { ProgressView("正在核对已验证素材库…").controlSize(.small) }
-                    if draft.source == nil {
+                    if draft.source == nil && !draft.needsReference {
                         if let notice = draft.discoveryNotice { Text(notice).font(.caption).foregroundStyle(.secondary) }
                         HStack {
-                            Button("准备素材 / 检查设置…") {
+                            Button("设置素材库…") {
                                 guard sourceHandoff.begin(draft: draft, context: sourceContext) != nil else {
                                     error = Self.reconfirmationNotice; return
                                 }
                                 setupPresented = true
                             }
-                            Button("重新核对已验证素材库") { discoverSource() }
+                            Button("重新检查素材库") { discoverSource() }
                         }.disabled(bindingSource)
                     }
                     if draft.durationNeedsAnswer {
@@ -77,47 +68,42 @@ struct OneSentenceProductionSheet: View {
                         Toggle("这次改用已支持的横屏 16:9", isOn: $draft.useSupportedLandscape)
                     }
                     if draft.needsReference {
-                        HStack {
-                            Text(draft.referenceVideoPath.isEmpty ? "需要参考视频" : URL(fileURLWithPath: draft.referenceVideoPath).lastPathComponent)
-                            Button("选择参考片…") { referencePicker = true }
+                        LabeledContent("参考片") {
+                            Text(draft.referenceVideoPath.isEmpty ? "未选择" : URL(fileURLWithPath: draft.referenceVideoPath).lastPathComponent)
+                                .lineLimit(1)
+                            Button(draft.referenceVideoPath.isEmpty ? "选择参考片…" : "更换参考片…") { referencePicker = true }
                         }
                     }
-                    DisclosureGroup("高级选项", isExpanded: $advanced) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            durationInput
-                            Menu("其他素材来源…") {
-                                Button("已有 Windows 素材索引…") { sourceKind = "database"; sourcePicker = true }
-                                Button("已有素材清单…") { sourceKind = "inventory"; sourcePicker = true }
-                            }.disabled(bindingSource)
-                            if let path = draft.source?.path { Text(path).font(.caption).textSelection(.enabled) }
-                            Toggle("自动准备并核验本次新任务的 Resolve 本地连接", isOn: $draft.automaticallyConnect)
-                            Text("未指定时长时沿用现有设置，首次为 30 秒。目前输出横屏 16:9 故事蒙太奇。")
-                            Text(OneSentenceProductionDraft.scope)
-                            Text(OneSentenceProductionDraft.approvalBoundary)
-                        }.font(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    DisclosureGroup("时长、模型和导出选项", isExpanded: $advanced) {
+                        advancedSettings.padding(.top, 8)
                     }
                     ForEach(draft.issues, id: \.self) { Text($0).font(.callout).foregroundStyle(.orange) }
                     if let error { Text(error).font(.callout).foregroundStyle(.red) }
-                }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.system(size: 15))
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(modelDisclosure +
-                 (draft.automaticallyConnect ? "本次会自动准备并核验 Resolve 本地连接。" : "本次不自动启动 Resolve 连接。") +
-                 "画面和声音仍由你验收。")
-                .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Label(modelDisclosure, systemImage: "network")
+                if draft.musicMode == .online {
+                    Label("找音乐时会使用曲风和所需时长。", systemImage: "music.note")
+                }
+            }
+            .font(.callout).foregroundStyle(.secondary)
             HStack {
-                Button("返回修改", role: .cancel) { dismiss() }
+                Button("返回修改", role: .cancel) { dismiss() }.montageActionGlass()
                 Spacer()
-                Button("开始制作") {
+                Button("确认并开始") {
                     if app.startOneSentenceProduction(draft, chat: chat) { dismiss() }
                     else { error = app.oneSentenceNotice }
                 }
-                .buttonStyle(.borderedProminent)
+                .montageActionGlass(prominent: true)
+                .controlSize(.large)
                 .disabled(!draft.issues.isEmpty || !sourceContext.matches(draft) || bindingSource || app.isBusy || chat.isRunning)
                 .accessibilityIdentifier("one-sentence-start")
             }
         }
-        .padding(24).frame(width: 680, height: 650)
+        .padding(24).frame(width: 640, height: 470)
         .interactiveDismissDisabled(bindingSource)
         .fileImporter(isPresented: $sourcePicker, allowedContentTypes: sourceKind == "local" ? [.folder] :
             (sourceKind == "database" ? MontageContextEditorView.databaseSourceContentTypes : [.json])) { result in
@@ -151,10 +137,57 @@ struct OneSentenceProductionSheet: View {
         .onDisappear { cancelSourceDiscovery() }
     }
 
+    private var selectedMediaPath: String? {
+        guard let source = draft.source else { return nil }
+        if let match = app.guidedFootageMatch, match.source(workspace: draft.configuration.workspaceRoot) == source {
+            return match.mediaRoot
+        }
+        return source.localBinding?.mediaRoot ?? source.path
+    }
+
+    private var deliverySummary: String {
+        let size = "\(draft.durationSeconds.formatted()) 秒 · 横屏"
+        if OneSentenceDelivery.infer(from: draft.request) == .dolbyVision {
+            return size + (draft.exportFormat == .hevc ? " · 杜比视界母版和便携版" : " · 杜比视界母版")
+        }
+        return size + " · " + draft.exportFormat.title
+    }
+
+    private var advancedSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !draft.durationNeedsAnswer { durationInput }
+            Picker("时间线帧率", selection: $draft.frameRate) {
+                ForEach(ProductionFrameRate.allCases) { rate in Text(rate.title).tag(rate) }
+            }
+            Picker("导出格式", selection: $draft.exportFormat) {
+                ForEach(ProductionExportFormat.options(for: .infer(from: draft.request))) { format in
+                    Text(format.title).tag(format)
+                }
+            }
+            Picker("选片模型", selection: $draft.selectedModelID) {
+                Text("DeepSeek Flash").tag("")
+                ForEach(app.productionModels) { profile in
+                    Text("\(profile.name) · \(profile.binding.model)").tag(profile.id)
+                }
+            }
+            .accessibilityIdentifier("one-sentence-planner-model")
+            Picker("画面检查模型", selection: $draft.selectedPictureModelID) {
+                Text("DeepSeek Flash").tag("")
+                ForEach(app.productionModels.filter(\.supportsPictureReview)) { profile in
+                    Text("\(profile.name) · \(profile.binding.model)").tag(profile.id)
+                }
+            }
+            .accessibilityIdentifier("one-sentence-picture-model")
+            Toggle("开始制作时自动连接 Resolve", isOn: $draft.automaticallyConnect)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var modelDisclosure: String {
         let planner = app.productionModels.first(where: { $0.id == draft.selectedModelID })?.binding ?? .builtIn
         let picture = app.productionModels.first(where: { $0.id == draft.selectedPictureModelID })?.binding ?? .builtIn
-        return "制作需求和选片文本会发送到 \(planner.host)，使用 \(planner.model)。图检采样静帧使用 \(picture.host) 的 \(picture.model)。"
+        if planner.host == picture.host { return "选片文本和图检静帧会发送到 \(planner.host)。" }
+        return "选片文本发往 \(planner.host)，图检静帧发往 \(picture.host)。"
     }
 
     private static let reconfirmationNotice = "制作设置或已有任务已变化，请返回修改后重新确认；需求已保留，尚未发送制作请求。"
@@ -282,7 +315,7 @@ struct OneSentenceOnboardingView: View {
                     }
                 }
             }
-            HStack { Spacer(); Button("返回一句话制作") { dismiss() }.buttonStyle(.borderedProminent) }
+            HStack { Spacer(); Button("完成设置") { dismiss() }.buttonStyle(.borderedProminent) }
         }
         .padding(24).frame(width: 640, height: 530)
         .task { if app.environmentReport == nil { await app.checkEnvironment() } }

@@ -601,7 +601,7 @@ struct RetrievalSearchContext: Equatable {
 @MainActor
 final class RetrievalSearchController: ObservableObject {
     @Published var hits: [RetrievalHit] = []
-    @Published var status = "输入自然语言，搜索当前只读索引。结果仅用于召回，不能直接剪辑。"
+    @Published var status = ""
     @Published private(set) var isSearching = false
     @Published private(set) var isStopping = false
     private var task: Task<Void, Never>?
@@ -683,12 +683,15 @@ struct RetrievalView: View {
     }
 
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("montage.retrieval.indexKind") private var indexKindRaw = RetrievalIndexKind.windowsV2.rawValue
     @AppStorage("montage.retrieval.database") private var database = ""
     @AppStorage("montage.retrieval.localDatabase") private var localDatabase = ""
     @AppStorage("montage.retrieval.modelLock") private var modelLock = ""
     @AppStorage("montage.retrieval.mediaRoot") private var mediaRoot = ""
     @State private var query = ""
+    @State private var indexSettingsExpanded = false
+    @State private var shortlistCopied = false
     @StateObject private var searchState = RetrievalSearchController()
     @State private var isLoadingActiveIndex = false
     @State private var activeIndexTask: Task<Void, Never>?
@@ -738,10 +741,23 @@ struct RetrievalView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("素材检索 · 只读").font(.title.bold())
-            Text("此页只负责检索。Windows Retrieval v2 保留冻结模型协议；本地已验证 FTS 只读取主代理逐帧验收过的派生索引。两者都不能直接剪辑，源文件 SHA、画面检查和写入 Resolve 工作副本的确认仍独立进行。")
-                .font(.caption).foregroundStyle(.secondary)
-            GroupBox("本地连接") {
+            MontagePageTitle("找素材")
+            HStack {
+                TextField("描述要找的画面，例如雪山航拍", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit(search)
+                Button("搜索素材", action: search)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(isSearching || isLoadingActiveIndex || query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if isSearching {
+                    ProgressView().controlSize(.small)
+                    Button(searchState.isStopping ? "正在停止…" : "停止搜索") { searchState.cancel() }
+                        .disabled(searchState.isStopping)
+                }
+                Stepper("结果数量 \(topK)", value: $topK, in: 1...50)
+                    .fixedSize()
+            }
+            DisclosureGroup("设置素材库", isExpanded: $indexSettingsExpanded) {
                 VStack(alignment: .leading, spacing: 6) {
                     Picker("索引类型", selection: $indexKindRaw) {
                         ForEach(RetrievalIndexKind.allCases) { kind in
@@ -753,7 +769,7 @@ struct RetrievalView: View {
                     } else {
                         pathRow("本地验证库", value: $localDatabase, directory: false)
                     }
-                    Button("使用当前已导入索引", action: loadActiveIndex)
+                    Button("加载已导入的索引", action: loadActiveIndex)
                         .disabled(isSearching || isLoadingActiveIndex)
                     if indexKind == .windowsV2 {
                         Button("导入 Windows 索引…") { importPresented = true }
@@ -767,23 +783,10 @@ struct RetrievalView: View {
                 }
                 .padding(4)
             }
-            HStack {
-                TextField("描述你要找的画面…", text: $query)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit(search)
-                Button("搜索", action: search)
-                    .disabled(isSearching || isLoadingActiveIndex || query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if isSearching {
-                    ProgressView().controlSize(.small)
-                    Button(searchState.isStopping ? "正在停止…" : "停止检索") { searchState.cancel() }
-                        .disabled(searchState.isStopping)
-                }
-                Stepper("返回 \(topK) 条", value: $topK, in: 1...50)
-                    .fixedSize()
+            if !status.isEmpty {
+                Text(status).font(.callout).foregroundStyle(.secondary)
             }
-            Text(status).font(.caption).foregroundStyle(.secondary)
-            shortlistControls
-            Divider()
+            if !hits.isEmpty { shortlistControls }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(filteredHits) { hit in
@@ -925,7 +928,7 @@ struct RetrievalView: View {
     }
 
     private var shortlistControls: some View {
-        GroupBox("召回清单（不可直接导入 Phase 17）") {
+        GroupBox("搜索结果") {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Picker("显示", selection: $resultFilter) {
@@ -952,10 +955,25 @@ struct RetrievalView: View {
                         .disabled(isBatchVerifying || selectedHits.isEmpty || mediaRoot.isEmpty)
                     if isBatchVerifying { ProgressView().controlSize(.small) }
                 }
-                Text("已选择 \(selectedHits.count) 条，其中 \(selectedVerifiedCount) 条已绑定原视频。这里只保存召回意向，不生成剪辑计划或执行批准。请在对话中继续制作；旧版 Phase 17 审核仅适用于其独立运行。")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button("复制召回清单摘要", action: copyShortlistSummary)
+                HStack {
+                    Text("已选 \(selectedHits.count) 条 · 已验证 \(selectedVerifiedCount) 条")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Spacer()
+                    Button(action: copyShortlistSummary) {
+                        Label(shortlistCopied ? "已复制清单" : "复制素材清单",
+                              systemImage: shortlistCopied ? "checkmark" : "doc.on.doc")
+                            .contentTransition(reduceMotion ? .identity : .opacity)
+                    }
                     .disabled(selectedHits.isEmpty)
+                    .help("复制搜索清单，可在对话中引用。")
+                    .task(id: shortlistCopied) {
+                        guard shortlistCopied else { return }
+                        try? await Task.sleep(for: .seconds(1.5))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { shortlistCopied = false }
+                    }
+                    .onChange(of: shortlist.selectedIDs) { _, _ in shortlistCopied = false }
+                }
                 if indexKind == .localVerified {
                     Divider()
                     HStack {
@@ -1169,8 +1187,12 @@ struct RetrievalView: View {
             ? "Retrieval v2 recall shortlist — NOT Phase 17 evidence"
             : "Local verified FTS recall shortlist — NOT editing authorization"
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(([header] + lines).joined(separator: "\n"), forType: .string)
-        status = "已复制 \(selectedHits.count) 条召回摘要；它不是 candidate set 或 Phase 17 审核证据。"
+        guard NSPasteboard.general.setString(([header] + lines).joined(separator: "\n"), forType: .string) else {
+            status = "复制失败，请重试。"
+            return
+        }
+        // Inline confirmation inspired by UI Moments’ Copy Button. This is a native SwiftUI implementation.
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { shortlistCopied = true }
     }
 
     private func prepareLocalCandidateReviewHandoff() {

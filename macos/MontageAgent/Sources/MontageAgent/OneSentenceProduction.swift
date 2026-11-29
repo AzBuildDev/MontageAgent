@@ -1,14 +1,67 @@
 import Foundation
 
+enum GuidedMusicMode: String, CaseIterable, Identifiable, Codable {
+    case local, online
+
+    var id: Self { self }
+    var title: String { self == .local ? "本地自动配乐" : "AI 自动找音乐" }
+}
+
 enum OneSentenceComposerPurpose: String, CaseIterable, Identifiable {
     case make, continueTask, discuss
     var id: Self { self }
     var title: String {
         switch self {
-        case .make: "一句话制作"
-        case .continueTask: "继续当前任务"
+        case .make: "新片需求"
+        case .continueTask: "当前任务指令"
         case .discuss: "只讨论"
         }
+    }
+}
+
+/// A shortcut to a human step on the exact plan already read back by the app.
+struct OneSentenceWorkbenchHandoff: Identifiable, Equatable {
+    enum Action: Equatable {
+        case authorizePictures, reviewPictures, chooseMusic, playFinal
+
+        var title: String {
+            switch self {
+            case .authorizePictures: return "确认怎么检查画面"
+            case .reviewPictures: return "检查画面"
+            case .chooseMusic: return "选择配乐"
+            case .playFinal: return "播放成片"
+            }
+        }
+    }
+
+    let jobID: String
+    let plan: OneSentencePreparedPlan
+    let action: Action
+
+    var id: String { jobID + ":" + plan.sha256 + ":" + action.title }
+
+    init?(job: OpenMontageJob, readback: OpenMontageJobsReadback, nativePending: Bool?, allowsUploads: Bool) {
+        guard readback == .ready, !job.isHistoryMetadataOnly else { return nil }
+        let flow = OpenMontageProductionFlow(job: job, readback: readback)
+        let next = OpenMontageContinuationStep.next(job: job, readback: readback, nativePending: nativePending,
+                                                    approvedCapture: nil, alwaysAllowFlash: allowsUploads)
+        if next == .requestFlash {
+            action = .authorizePictures
+        } else {
+            switch flow.action {
+            case .reviewPicture where job.canConfirmPictureReview: action = .reviewPictures
+            case .chooseMusic where nativePending == false: action = .chooseMusic
+            case .playFinal where job.finalOutput != nil: action = .playFinal
+            case .playHDRMaster where job.hdrMasterOutputPath != nil: action = .playFinal
+            default: return nil
+            }
+        }
+        jobID = job.id
+        plan = OneSentencePreparedPlan(path: job.planPath, sha256: job.planSHA256)
+    }
+
+    func matches(_ job: OpenMontageJob) -> Bool {
+        jobID == job.id && plan == OneSentencePreparedPlan(path: job.planPath, sha256: job.planSHA256)
     }
 }
 
@@ -83,6 +136,7 @@ struct OneSentenceProductionDraft: Identifiable, Equatable {
     var initialSelectedJobID: String?
     var initialSelectedPlan: OneSentencePreparedPlan?
     let request: String
+    let explicitlyUsesReference: Bool
     var source: MontageMaterialSource?
     var durationSeconds: Double
     var durationNeedsAnswer: Bool
@@ -93,16 +147,18 @@ struct OneSentenceProductionDraft: Identifiable, Equatable {
     var selectedPictureModelID = ""
     var frameRate: ProductionFrameRate = .source
     var exportFormat: ProductionExportFormat = .hevc
+    var musicMode: GuidedMusicMode?
     var discoveryNotice: String?
 
     init(request: String, configuration: AppConfiguration, state: MontageOrchestrationState,
          existingJobIDs: Set<String>, discoveredSource: MontageMaterialSource? = nil,
-         discoveryNotice: String? = nil) {
+         discoveryNotice: String? = nil, explicitlyUsesReference: Bool = false) {
         id = UUID()
         self.configuration = configuration
         baseline = MontageProductionDraft(state: state)
         self.existingJobIDs = existingJobIDs
         self.request = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.explicitlyUsesReference = explicitlyUsesReference
         source = state.materialSource ?? discoveredSource
         referenceVideoPath = state.referenceVideoPath
         let duration = Self.duration(in: request)
@@ -112,6 +168,10 @@ struct OneSentenceProductionDraft: Identifiable, Equatable {
     }
 
     var needsReference: Bool {
+        explicitlyUsesReference || Self.mentionsReference(request)
+    }
+
+    static func mentionsReference(_ request: String) -> Bool {
         ["复刻", "参考片", "参考视频", "照着视频"].contains { request.contains($0) }
     }
 
@@ -166,6 +226,7 @@ struct OneSentenceProductionDraft: Identifiable, Equatable {
         成片总时长：\(durationSeconds) 秒。画幅：16:9。使用当前上下文中的素材来源；新建故事蒙太奇，不能复用旧任务执行计划。
         软件从用户原始需求确定的交付格式为 \(OneSentenceDelivery.infer(from: request).title)，制作简报中的 delivery 必须与之相符。
         用户在制作入口已确定时间线帧率 \(frameRate.title) 和导出格式 \(exportFormat.title)。在同一个 montage_finishing 对象中逐字保存字符串 timeline_frame_rate="\(frameRate.rawValue)"、export_format="\(exportFormat.rawValue)"，两者都不能省略或改写。
+        \(musicMode.map { "同一个 montage_finishing 必须写入 music_mode=\"\($0.rawValue)\"。按影片气质用 music_mood 从 cinematic ambient、gentle piano、warm acoustic、upbeat indie、energetic electronic、documentary ambient 任选其一。软件自动完成配乐步骤，请勿调用音乐搜索、下载或准备工具替代该步骤。" } ?? "")
         \(Self.scope)
         \(Self.approvalBoundary)
         用选定素材已有的语义、镜头和质检记录判断它能支撑什么类型的片子，比如旅行纪实、活动、人物口述或产品短片。结合用户目标选择立意、叙事、节奏和风格。在现有制作简报中写下判断依据与缺口。文件名、目录和编码标签只用于定位，不能证明内容。用户明确指定的类型或风格优先。证据只够支持通用剪辑时，保留自然方向。
@@ -234,6 +295,7 @@ struct OneSentenceProductionSession {
     let delivery: OneSentenceDelivery
     let frameRate: ProductionFrameRate
     let exportFormat: ProductionExportFormat
+    let musicMode: GuidedMusicMode?
     let initialSelectedJobID: String?
     let initialSelectedPlan: OneSentencePreparedPlan?
     var preparedPlan: OneSentencePreparedPlan?
@@ -265,12 +327,14 @@ struct OneSentenceProductionSession {
         delivery = .infer(from: draft.request)
         frameRate = draft.frameRate
         exportFormat = draft.exportFormat
+        musicMode = draft.musicMode
     }
 
     func matchesProductionPreferences(_ job: OpenMontageJob) -> Bool {
         delivery.matches(job)
             && (job.finishingIntent?.timelineFrameRate ?? "source") == frameRate.rawValue
             && (job.finishingIntent?.exportFormat ?? "hevc") == exportFormat.rawValue
+            && job.finishingIntent?.musicMode == musicMode
             && job.productionModel == productionModel && job.pictureModel == pictureModel
     }
 
@@ -324,7 +388,8 @@ struct OneSentenceProductionSession {
     mutating func claimProductionWorkbench(for job: OpenMontageJob) -> Bool {
         let readyForHDR = delivery == .dolbyVision && job.requestsDolbyVision
             && job.canRenderPreview && !job.requiresSourceColorInspection
-        let readyForSelectedModel = (productionModel != nil || pictureModel != nil) && (job.canInspectPictureAI || job.canRenderPreview)
+        let readyForSelectedModel = (productionModel != nil || pictureModel != nil || musicMode != nil)
+            && (job.canInspectPictureAI || job.canRenderPreview)
         guard !claimedProductionWorkbench, !waitingForInput, !awaitingPreplanAnswer, job.isOfficialResolve,
               matchesProductionPreferences(job), readyForHDR || readyForSelectedModel,
               !existingJobIDs.contains(job.id), job.id == jobID,
@@ -412,6 +477,11 @@ struct OneSentenceProductionSession {
         }
         let step: String
         let instruction: String
+        if musicMode != nil, OpenMontageProductionFlow(job: job).action == .chooseMusic {
+            waitingForInput = false
+            pausedForReview = false
+            return nil
+        }
         if ["required","published"].contains(job.captureContinuationState ?? "") {
             step = "capture_continuation"
             instruction = "原采帧已封存。使用 montage_create_openmontage_capture_continuation 创建或打开绑定当前计划的独立续接任务；此步只发布本地记录，不重放原采帧、不继承旧审片批准。在新任务重新核验调色和时间范围后再提取画面。"

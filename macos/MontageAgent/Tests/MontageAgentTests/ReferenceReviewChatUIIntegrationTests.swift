@@ -332,7 +332,7 @@ final class ReferenceReviewChatUIIntegrationTests: XCTestCase {
                 .environmentObject(chatModel)
                 .environmentObject(runtime)
         )
-        let frame = NSRect(x: 0, y: 0, width: 1000, height: 700)
+        let frame = NSRect(x: 0, y: 0, width: 980, height: 650)
         let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
         let container = NSView(frame: frame)
@@ -354,6 +354,20 @@ final class ReferenceReviewChatUIIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(hostingView.bounds.width, 500)
         XCTAssertGreaterThan(hostingView.bounds.height, 400)
         XCTAssertFalse(hostingView.isHidden)
+
+        func findProductionSplit(in view: NSView) -> NSSplitView? {
+            if let split = view as? NSSplitView, split.isVertical, split.arrangedSubviews.count == 2 {
+                return split
+            }
+            return view.subviews.lazy.compactMap { findProductionSplit(in: $0) }.first
+        }
+        let split = try XCTUnwrap(findProductionSplit(in: hostingView))
+        let materialFrame = split.arrangedSubviews[0].frame
+        let briefFrame = split.arrangedSubviews[1].frame
+        XCTAssertLessThanOrEqual(materialFrame.maxX, briefFrame.minX)
+        XCTAssertGreaterThanOrEqual(materialFrame.width, 247)
+        XCTAssertGreaterThanOrEqual(briefFrame.width, 564)
+        XCTAssertLessThanOrEqual(briefFrame.maxX, split.bounds.maxX + 1)
 
         guard let rep = hostingView.bitmapImageRepForCachingDisplay(in: hostingView.bounds) else {
             return XCTFail("无法为 hosting view 创建缓存 bitmap")

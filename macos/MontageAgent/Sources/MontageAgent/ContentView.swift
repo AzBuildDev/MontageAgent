@@ -2,22 +2,25 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-/// 根侧边栏 section 的确定性子集与显示元数据。
+/// 主窗口页面与工具栏显示元数据。
 /// `allCases`（声明顺序）、`title`、`systemImage` 是唯一事实来源，
-/// 侧栏 UI 与回归测试都从这里派生，避免文案分叉。
+/// 工具栏 UI 与回归测试都从这里派生，避免文案分叉。
 enum AppSection: Hashable, CaseIterable, Identifiable {
     case chat, retrieval, openMontage, dashboard, runs, newRun, settings
+
+    static let creation: [Self] = [.chat, .openMontage, .retrieval]
+    static let tools: [Self] = [.runs, .newRun, .dashboard]
 
     var id: Self { self }
 
     var title: String {
         switch self {
-        case .chat: return "对话"
-        case .retrieval: return "素材检索"
-        case .openMontage: return "制作工作台"
-        case .dashboard: return "仪表盘"
-        case .runs: return "运行"
-        case .newRun: return "新建运行"
+        case .chat: return "新片制作"
+        case .retrieval: return "找素材"
+        case .openMontage: return "制作项目"
+        case .dashboard: return "运行状态"
+        case .runs: return "任务记录"
+        case .newRun: return "手动建任务"
         case .settings: return "设置"
         }
     }
@@ -55,83 +58,44 @@ struct AppNavigationState: Equatable {
     }
 }
 
-/// 显式侧栏行：点击只提交 `AppNavigationState.select(_:)`（纯状态切换，
-/// 不触发 Bridge、文件 I/O、Resolve 或业务状态清理）。行由显式 `Button`
-/// 渲染，不使用 `List(selection:)`——macOS 上非可空 selection Binding 的
-/// `List` 重载（`@_disfavoredOverload`）在真实窗口里会把根侧栏/详情渲染成空白。
-struct SidebarRowView: View {
-    let section: AppSection
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: section.systemImage)
-                    .frame(width: 20)
-                Text(section.title)
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 5)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(isSelected ? Color.accentColor.opacity(0.22) : Color.clear)
-            )
-            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(section.title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var navigation = AppNavigationState()
+    @EnvironmentObject private var runtime: ClaudeAppRuntime
+    @State private var navigation: AppNavigationState
 
-    /// 固定侧栏宽度（与旧 NavigationSplitView 默认宽度接近）。
-    private let sidebarWidth: CGFloat = 240
+    init(initialSection: AppSection = .chat) {
+        _navigation = State(initialValue: AppNavigationState(section: initialSection))
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-            Divider()
-            detail
-        }
-        // WindowGroup 的根 SwiftUI 容器默认是透明的。在部分 macOS
-        // 外观/窗口组合下，透明根层会与 label 颜色解析脱节，最终表现为
-        // 窗口背景和选中块存在，但文字与 detail 看起来全空。显式绘制
-        // 动态 window background，使 light/dark appearance 下背景与标签保持同步。
-        .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    /// 固定双栏左侧：标题 + 显式 Button 列表。不使用 `NavigationSplitView`/
-    /// `NavigationStack`/`List(selection:)`——macOS 真实窗口里这些根容器会把
-    /// 侧栏/详情渲染成空白，且自带左上角 sidebar toggle。
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Montage Agent")
-                .font(.headline)
-                .padding(.horizontal, 12)
-                .padding(.top, 14)
-                .padding(.bottom, 10)
-            ForEach(AppSection.allCases) { section in
-                SidebarRowView(section: section, isSelected: navigation.section == section) {
-                    _ = navigation.select(section)
+        detail
+            .background(MontageAppearance.canvas)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    Picker("工作区页面", selection: Binding(
+                        get: { AppSection.creation.contains(navigation.section) ? navigation.section : nil },
+                        set: { if let section = $0 { _ = navigation.select(section) } }
+                    )) {
+                        ForEach(AppSection.creation) { section in
+                            Text(section.title).tag(Optional(section))
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                    .accessibilityIdentifier("montage-main-navigation")
+                }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Menu("工具") {
+                        ForEach(AppSection.tools) { section in
+                            Button(section.title, systemImage: section.systemImage) { _ = navigation.select(section) }
+                        }
+                    }
+                    Button("设置") { _ = navigation.select(.settings) }
                 }
             }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-        .frame(width: sidebarWidth, alignment: .leading)
     }
 
-    /// 固定双栏右侧：根据非空 `navigation.section` 直接渲染对应视图，
-    /// 撑满剩余空间；message overlay 保留在详情之上。
     private var detail: some View {
         Group {
             switch navigation.section {
@@ -139,7 +103,7 @@ struct ContentView: View {
                 onOpenSettings: { _ = navigation.select(.settings) },
                 onOpenWorkbench: { _ = navigation.select(.openMontage) })
             case .retrieval: RetrievalView(onOpenNewRun: { _ = navigation.select(.newRun) })
-            case .openMontage: OpenMontageView(onReturnToChat: { _ = navigation.select(.chat) })
+            case .openMontage: OpenMontageView()
             case .dashboard: DashboardView()
             case .runs: RunsView()
             case .newRun: ContentViewDetail.newRun(store: model.orchestrationStore)
@@ -147,15 +111,27 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .bottom) {
-            if let message = model.message {
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if navigation.section != .chat, !runtime.pendingApprovals.isEmpty {
+                HStack {
+                    Label("有制作操作等待你确认", systemImage: "checkmark.shield")
+                    Spacer()
+                    Button("查看待确认操作") { _ = navigation.select(.chat) }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(MontageAppearance.surface)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if navigation.section != .openMontage, let message = model.message {
                 Text(message)
                     .font(.callout)
                     .foregroundStyle(.red)
-                    .padding(10)
-                    .background(.thinMaterial)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .padding()
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(9)
+                    .background(MontageAppearance.surface)
             }
         }
     }
@@ -290,11 +266,8 @@ enum MontageContextReadiness: Equatable {
 /// - idea 只在 create/hybrid 展示，reference 只在 remake/hybrid 展示（movie
 ///   picker）；mode 切换的字段归一化与 stale run/gate 作废由 Store 状态机保证。
 struct MontageContextEditorView: View {
-    @EnvironmentObject private var model: AppModel
     @ObservedObject var store: MontageOrchestrationStore
-    @State private var sourcePickerKind = "database"
-    @State private var sourcePickerPresented = false
-    @State private var sourcePickerError: String?
+    var showsMaterialScope = true
 
     /// 编辑器事实源：与 `MontageEntryMode.allCases` / `MontageProductionProfile.allCases`
     /// 恒等，测试据此断言 picker 不使用游离字符串数组。
@@ -320,7 +293,9 @@ struct MontageContextEditorView: View {
                 }
             }
             durationRow
-            sourceRow
+            if showsMaterialScope {
+                MontageMaterialScopePicker(store: store, allowsDirectory: store.state.mode == .create || store.state.mode == .discover)
+            }
             if store.state.mode == .create || store.state.mode == .hybrid {
                 TextField("成片方向（也可以在下方对话中描述）", text: ideaBinding, axis: .vertical)
                     .lineLimit(2...4)
@@ -329,31 +304,6 @@ struct MontageContextEditorView: View {
                 referenceRow
             }
         }
-        .fileImporter(isPresented: $sourcePickerPresented,
-                      allowedContentTypes: sourcePickerKind == "local_verified_fts" ? [.folder] : (sourcePickerKind == "database" ? Self.databaseSourceContentTypes : [.json])) { result in
-            switch result {
-            case .success(let url):
-                if sourcePickerKind == "local_verified_fts" {
-                    Task {
-                        if !(await model.bindLocalProductionSource(mediaRoot: url.path)) {
-                            sourcePickerError = model.message ?? "本地素材库未绑定，请检查当前索引和素材目录。"
-                        }
-                    }
-                } else {
-                    store.updateMaterialSource(Self.selectedSource(url: url, kind: sourcePickerKind))
-                }
-            case .failure(let error):
-                let cocoa = error as NSError
-                if cocoa.domain != NSCocoaErrorDomain || cocoa.code != NSUserCancelledError {
-                    sourcePickerError = error.localizedDescription
-                }
-            }
-        }
-        .alert("选择素材失败", isPresented: Binding(
-            get: { sourcePickerError != nil }, set: { if !$0 { sourcePickerError = nil } }
-        )) {
-            Button("好") { sourcePickerError = nil }
-        } message: { Text(sourcePickerError ?? "") }
     }
 
     // MARK: 时长
@@ -364,50 +314,6 @@ struct MontageContextEditorView: View {
         Text("先设定大概时长，可在执行剪辑前调整；大于 0 秒，不超过 3600 秒。")
             .font(.caption)
             .foregroundStyle(.secondary)
-    }
-
-    // MARK: 素材来源
-
-    private var sourceRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                if let source = store.state.materialSource {
-                    Text("\(source.kind) · \(source.path)")
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(source.path)
-                } else {
-                    Text("尚未选择素材来源")
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 8)
-                Menu {
-                    Button("选择 Windows 素材索引…") { pickSource(kind: "database") }
-                    Button("选择已有素材清单…") { pickSource(kind: "inventory") }
-                    Button("使用本地已验证素材库，选择素材目录…") { pickSource(kind: "local_verified_fts") }
-                        .disabled(model.isBusy)
-                } label: {
-                    Label("选择素材来源…", systemImage: "folder")
-                }
-            }
-            Text(sourceCaption).font(.caption).foregroundStyle(.secondary)
-        }
-    }
-
-    private var sourceCaption: String {
-        if let local = store.state.materialSource?.localBinding {
-            return "本地已验证素材 · 目录：\(local.mediaRoot)。请在对话中按想法制作；参考复刻和旧版运行暂不支持此素材库。"
-        }
-        switch store.state.mode {
-        case .create:
-            return "描述方向、情绪和时长。Agent 使用已有素材语义准备镜头方案；生成计划不等于已经剪辑。"
-        case .discover:
-            return "discover 使用素材索引的稳定证据组合推荐方向；必须保留现有证据链。"
-        case .remake:
-            return "选择参考片后复用已有完整分析，或先分析新参考。用自己的素材替换内容，并明确不支持的效果。"
-        case .hybrid:
-            return "hybrid 想法+参考：必填想法 + 参考视频机械分析；创建后仍需 Agent 视觉复核与审批。"
-        }
     }
 
     // MARK: 参考视频
@@ -445,11 +351,6 @@ struct MontageContextEditorView: View {
 
     private var durationBinding: Binding<Double> {
         Binding(get: { store.state.targetDurationSeconds }, set: { store.updateTargetDuration($0) })
-    }
-
-    private func pickSource(kind: String) {
-        sourcePickerKind = kind
-        sourcePickerPresented = true
     }
 
     static func selectedSource(url: URL, kind: String) -> MontageMaterialSource {
@@ -628,17 +529,14 @@ struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("本地制作工作台").font(.largeTitle.bold())
-            Text("薄客户端 · Python engine · evidence-bound").foregroundStyle(.secondary)
+            MontagePageTitle("运行状态")
             HStack(spacing: 14) {
-                MetricCard(title: "运行数", value: "\(model.runs.count)", subtitle: "local manifests")
-                MetricCard(title: "Bridge", value: model.capabilities == nil ? "—" : "Ready", subtitle: "canonical JSON")
+                MetricCard(title: "任务记录", value: "\(model.runs.count)")
+                MetricCard(title: "本地剪辑服务", value: model.capabilities == nil ? "待检查" : "就绪")
                 MetricCard(
                     title: "本地视觉",
-                    value: model.capabilities?.localVision?.available == true ? "Ready" : "—",
-                    subtitle: "Qwen + Gemma"
+                    value: model.capabilities?.localVision?.available == true ? "就绪" : "待检查"
                 )
-                MetricCard(title: "Resolve", value: "未连接", subtitle: "live execution deferred")
             }
             if model.referenceVisionJob.phase != .idle {
                 ReferenceVisionJobCard(
@@ -650,15 +548,24 @@ struct DashboardView: View {
                     }
                 )
             }
-            Text("所有状态由 Phase 19 manifest 和已验证 artifact 推导；待审批、待视觉复核、待 Resolve readback 不会被显示为完成。").font(.body).fixedSize(horizontal: false, vertical: true)
             Spacer()
         }.padding(28)
     }
 }
 
 struct MetricCard: View {
-    let title: String; let value: String; let subtitle: String
-    var body: some View { VStack(alignment: .leading, spacing: 5) { Text(title).font(.headline); Text(value).font(.title.bold()); Text(subtitle).font(.caption).foregroundStyle(.secondary) }.padding(16).frame(minWidth: 160, alignment: .leading).background(.quaternary.opacity(0.35)).clipShape(RoundedRectangle(cornerRadius: 10)) }
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.callout).foregroundStyle(.secondary)
+            Text(value).font(.title2.weight(.semibold))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MontageAppearance.surface, in: RoundedRectangle(cornerRadius: 10))
+    }
 }
 
 struct RunsView: View {
@@ -709,7 +616,7 @@ struct RunsView: View {
             if let selected = model.selectedRun {
                 RunInspectorView(summary: selected)
             } else {
-                ContentUnavailableView("选择一个运行", systemImage: "film.stack", description: Text("查看阶段证据、缺口与当前合法动作。"))
+                ContentUnavailableView("选择任务查看记录", systemImage: "film.stack")
             }
         }
         .navigationTitle("运行")
@@ -2608,7 +2515,7 @@ struct NewRunView: View {
 
     var body: some View {
         Form {
-            Section("制作上下文（Chat/NewRun 共享）") {
+            Section("剪辑设置") {
                 MontageContextEditorView(store: store)
             }
             if store.state.mode == .discover {
@@ -2626,7 +2533,7 @@ struct NewRunView: View {
         }
         .formStyle(.grouped)
         .padding(24)
-        .navigationTitle("新建运行")
+        .navigationTitle("手动建任务")
         .onChange(of: store.state) { oldState, newState in
             // 只在实际上下文变更时失效 canonical 审片/机械分析 ephemeral；
             // 同值渲染与 idea/duration/run 投影等无关变化绝不误清。
@@ -3410,7 +3317,15 @@ private struct DiscoverDirectionRow: View {
 }
 
 struct SettingsView: View {
+    private enum Page: String, CaseIterable, Identifiable {
+        case models = "模型与 API"
+        case local = "本机环境"
+
+        var id: Self { self }
+    }
+
     @EnvironmentObject private var model: AppModel
+    @State private var page = Page.models
     @State private var workspace = ""
     @State private var python = ""
     @State private var runRoot = ""
@@ -3425,69 +3340,109 @@ struct SettingsView: View {
     @State private var advancedPathsExpanded = false
 
     var body: some View {
-        Form {
-            Section {
-              DisclosureGroup("高级：本地路径", isExpanded: $advancedPathsExpanded) {
-                pathRow("工作区", value: $workspace, field: .workspace)
-                pathRow("Python executable", value: $python, field: .python)
-                pathRow("Claude CLI", value: $claude, field: .claude)
-                pathRow("运行根目录", value: $runRoot, field: .runRoot)
-                Button("保存设置") {
-                    guard workspace.hasPrefix("/"), python.hasPrefix("/"), runRoot.hasPrefix("/"), claude.hasPrefix("/") else { model.message = "所有路径必须是绝对路径"; return }
-                    model.updateConfiguration(workspaceRoot: workspace, pythonExecutable: python, runRoot: runRoot, claudeExecutable: claude)
-                    Task { await model.load() }
-                }
-                Text("运行根目录应位于工作区内。保存后再检查依赖；Bridge 通过参数调用 Python，不经过 shell。")
-                    .font(.caption).foregroundStyle(.secondary)
-              }
+        VStack(alignment: .leading, spacing: 12) {
+            MontagePageTitle("设置").padding(.horizontal, 24)
+            Picker("设置页面", selection: $page) {
+                ForEach(Page.allCases) { item in Text(item.rawValue).tag(item) }
             }
-            Section("首次配置与依赖检查") {
-                Text("按顺序完成工作区与运行环境、引擎和素材路径、Windows 索引，然后检查依赖并实际搜索。检查文件存在不等于剪辑已经可用。")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button("安装到新工作区…") { installationPresented = true }
-                Button("迁移到新工作区…") { migrationPresented = true }
-                Button("准备 Python / Node 环境…") { runtimeSetupPresented = true }
-                Button("配置引擎与素材…") { engineConfigurationPresented = true }
-                Button("导入 Windows 索引…") { retrievalImportPresented = true }
-                Button(model.isCheckingEnvironment ? "正在检查…" : "检查已保存配置") {
-                    Task { await model.checkEnvironment() }
-                }.disabled(model.isCheckingEnvironment)
-                Text(EnvironmentCheckReport.limits).font(.caption).foregroundStyle(.secondary)
-                if let report = model.environmentReport {
-                    ForEach(report.setupSteps) { step in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("\(step.id + 1). \(step.title)").font(.headline)
-                            Text(step.detail).font(.caption)
-                                .foregroundStyle(step.filesFound ? Color.secondary : Color.orange)
-                        }
-                    }
-                    if let version = report.pythonVersion {
-                        Text("Bridge 已运行 · Python \(version)").font(.caption)
-                    }
-                    ForEach(report.items) { item in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Label("\(item.title)：\(item.isPresent ? "已找到" : "需处理")",
-                                  systemImage: item.isPresent ? "checkmark.circle" : "exclamationmark.circle")
-                                .foregroundStyle(item.isPresent ? Color.primary : Color.orange)
-                            Text(item.detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                            if !item.action.isEmpty { Text(item.action).font(.caption).foregroundStyle(.orange) }
-                        }
-                    }
-                } else {
-                    Text("尚未检查。编辑路径后先保存，再重新检查；本页不会测试 API Key。")
-                        .font(.caption).foregroundStyle(.secondary)
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(width: 220)
+            .padding(.horizontal, 24)
+            Form {
+                switch page {
+                case .models: modelSettings
+                case .local: localSettings
                 }
-                Text("API 认证、Resolve 脚本连接和实际检索仍需在对应操作中验证；缺少可选本地视觉模型不应阻止已有 Windows 语义结果的使用。")
-                    .font(.caption).foregroundStyle(.secondary)
             }
+            .formStyle(.grouped)
+        }
+        .padding(.top, 18)
+        .sheet(isPresented: $installationPresented) { MontageInstallationView() }
+        .sheet(isPresented: $migrationPresented) { MontageInstallationView(migrating: true) }
+        .sheet(isPresented: $engineConfigurationPresented) { OpenMontageConfigurationView() }
+        .sheet(isPresented: $runtimeSetupPresented) { MontageRuntimeSetupView() }
+        .sheet(isPresented: $retrievalImportPresented) { RetrievalImportView() }
+        .onChange(of: model.configuration, initial: true) { _, configuration in
+            workspace = configuration.workspaceRoot
+            python = configuration.pythonExecutable
+            runRoot = configuration.runRoot
+            claude = configuration.claudeExecutable
+        }
+        .fileImporter(isPresented: $pathPickerPresented,
+                      allowedContentTypes: pendingPath.isDirectory ? [.folder] : [.item],
+                      allowsMultipleSelection: false) { result in
+            switch pendingPath {
+            case .workspace: workspace = pendingPath.applying(result, to: workspace)
+            case .python: python = pendingPath.applying(result, to: python)
+            case .runRoot: runRoot = pendingPath.applying(result, to: runRoot)
+            case .claude: claude = pendingPath.applying(result, to: claude)
+            }
+        }
+    }
+
+    private var modelSettings: some View {
+        Group {
             ProductionModelSettings()
-            Section("云端图检") {
-                Toggle("自动发送本工作区的图检静帧给 DeepSeek Flash", isOn: Binding(
+            Section("图检权限") {
+                Toggle("允许 DeepSeek Flash 接收图检静帧", isOn: Binding(
                     get: { model.allowsFlashPictureUploads },
                     set: { model.setFlashPictureUploadsAllowed($0) }
                 ))
             }
-            Section("可选本地视觉（旧版审核路径）") {
+        }
+    }
+
+    private var localSettings: some View {
+        Group {
+            Section("工作区和素材") {
+                Button("安装到新工作区…") { installationPresented = true }
+                Button("迁移到新工作区…") { migrationPresented = true }
+                Button("导入 Windows 索引…") { retrievalImportPresented = true }
+            }
+            Section {
+              DisclosureGroup("编辑本地路径", isExpanded: $advancedPathsExpanded) {
+                pathRow("工作区", value: $workspace, field: .workspace)
+                pathRow("Python 程序", value: $python, field: .python)
+                pathRow("Claude CLI", value: $claude, field: .claude)
+                pathRow("任务目录", value: $runRoot, field: .runRoot)
+                Button("保存路径") {
+                    guard workspace.hasPrefix("/"), python.hasPrefix("/"), runRoot.hasPrefix("/"), claude.hasPrefix("/") else { model.message = "所有路径必须是绝对路径"; return }
+                    model.updateConfiguration(workspaceRoot: workspace, pythonExecutable: python, runRoot: runRoot, claudeExecutable: claude)
+                    Task { await model.load() }
+                }
+              }
+            }
+            Section("软件依赖") {
+                Button("安装 Python 与 Node 依赖…") { runtimeSetupPresented = true }
+                Button("设置剪辑引擎和素材目录…") { engineConfigurationPresented = true }
+                Button(model.isCheckingEnvironment ? "正在检查…" : "检查本机依赖") {
+                    Task { await model.checkEnvironment() }
+                }.disabled(model.isCheckingEnvironment)
+                if let report = model.environmentReport {
+                    DisclosureGroup("查看依赖检查结果") {
+                        ForEach(report.setupSteps) { step in
+                            Label(step.title, systemImage: step.filesFound ? "checkmark.circle" : "exclamationmark.circle")
+                                .foregroundStyle(step.filesFound ? Color.primary : Color.orange)
+                                .help(step.detail)
+                        }
+                        if let version = report.pythonVersion {
+                            LabeledContent("Python", value: version)
+                        }
+                        ForEach(report.items) { item in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Label("\(item.title)：\(item.isPresent ? "已找到" : "需处理")",
+                                      systemImage: item.isPresent ? "checkmark.circle" : "exclamationmark.circle")
+                                    .foregroundStyle(item.isPresent ? Color.primary : Color.orange)
+                                Text(item.detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                                if !item.action.isEmpty { Text(item.action).font(.caption).foregroundStyle(.orange) }
+                            }
+                        }
+                        Text(EnvironmentCheckReport.limits).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Section("本地视觉模型") {
                 if let vision = model.capabilities?.localVision {
                     LabeledContent("生成模型", value: vision.modelID)
                     LabeledContent("Qwen 缓存", value: vision.cacheReady ? "就绪" : "缺失")
@@ -3501,8 +3456,6 @@ struct SettingsView: View {
                     Text("刷新后显示本地模型与缓存状态。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Text("模型与 revision 由产品固定；这里仅显示状态，不提供未验收模型选择器。")
-                    .font(.caption).foregroundStyle(.secondary)
                 if model.referenceVisionJob.isRunning {
                     Button("取消当前本地视觉任务", role: .cancel) {
                         model.cancelReferenceVisionJob()
@@ -3514,43 +3467,12 @@ struct SettingsView: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding(24)
-        .navigationTitle("设置")
-        .sheet(isPresented: $installationPresented) { MontageInstallationView() }
-        .sheet(isPresented: $migrationPresented) { MontageInstallationView(migrating: true) }
-        .sheet(isPresented: $engineConfigurationPresented) { OpenMontageConfigurationView() }
-        .sheet(isPresented: $runtimeSetupPresented) { MontageRuntimeSetupView() }
-        .sheet(isPresented: $retrievalImportPresented) { RetrievalImportView() }
-        .onChange(of: model.configuration) { _, configuration in
-            workspace = configuration.workspaceRoot
-            python = configuration.pythonExecutable
-            runRoot = configuration.runRoot
-            claude = configuration.claudeExecutable
-        }
-        .fileImporter(isPresented: $pathPickerPresented,
-                      allowedContentTypes: pendingPath.isDirectory ? [.folder] : [.item],
-                      allowsMultipleSelection: false) { result in
-            switch pendingPath {
-            case .workspace: workspace = pendingPath.applying(result, to: workspace)
-            case .python: python = pendingPath.applying(result, to: python)
-            case .claude: claude = pendingPath.applying(result, to: claude)
-            case .runRoot: runRoot = pendingPath.applying(result, to: runRoot)
-            }
-        }
-        .onAppear {
-            workspace = model.configuration.workspaceRoot
-            python = model.configuration.pythonExecutable
-            runRoot = model.configuration.runRoot
-            claude = model.configuration.claudeExecutable
-        }
     }
 
     @ViewBuilder private func pathRow(_ label: String, value: Binding<String>, field: SettingsPathField) -> some View {
         HStack {
             TextField(label, text: value).textFieldStyle(.roundedBorder)
-            Button("选择") { pendingPath = field; pathPickerPresented = true }
-                .accessibilityLabel("选择\(label)")
+            Button("选择\(label)…") { pendingPath = field; pathPickerPresented = true }
         }
     }
 }

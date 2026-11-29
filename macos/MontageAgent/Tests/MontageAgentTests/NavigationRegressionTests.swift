@@ -90,7 +90,7 @@ final class NavigationRegressionTests: XCTestCase {
 
     // MARK: - AppSection 元数据（UI 与测试的唯一事实来源）
 
-    /// 六项 section 元数据必须完整、确定、互不相同；
+    /// 每个页面有明确的标题和图标，侧栏分组覆盖所有路由。
     /// 侧栏 UI 文案从这里派生，测试断言不得与之分叉。
     func testAppSectionMetadataIsCompleteAndUnique() {
         let sections = AppSection.allCases
@@ -100,7 +100,7 @@ final class NavigationRegressionTests: XCTestCase {
 
         XCTAssertEqual(
             sections.map(\.title),
-            ["对话", "素材检索", "制作工作台", "仪表盘", "运行", "新建运行", "设置"],
+            ["新片制作", "找素材", "制作项目", "运行状态", "任务记录", "手动建任务", "设置"],
             "title 元数据必须与 UI 文案一致"
         )
         XCTAssertEqual(Set(sections.map(\.title)).count, 7, "title 必须唯一")
@@ -114,7 +114,11 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(sections.allSatisfy { !$0.systemImage.isEmpty }, "systemImage 不得为空")
 
         XCTAssertEqual(Set(sections.map(\.id)).count, 7, "Identifiable id 必须唯一")
-        XCTAssertEqual(sections.first, .chat, "首项必须是对话（初始 detail 显示 ChatView）")
+        XCTAssertEqual(sections.first, .chat, "路由元数据的声明顺序必须稳定")
+        let visibleSections = AppSection.creation + AppSection.tools + [.settings]
+        XCTAssertEqual(visibleSections.count, sections.count)
+        XCTAssertEqual(Set(visibleSections), Set(sections))
+        XCTAssertEqual(AppSection.creation, [.chat, .openMontage, .retrieval])
     }
 
     // MARK: - 真实挂载与绘制（回归：根容器空白 bug）
@@ -124,8 +128,7 @@ final class NavigationRegressionTests: XCTestCase {
     /// 都各自包含非透明、非纯背景的内容（文本/图标/卡片），而不是只有
     /// 一侧贡献、另一侧空白/纯色。这是对“窗口/标题渲染但侧栏或
     /// 详情全空”的回归防护——纯状态测试无法覆盖真实渲染路径。
-    /// 默认 detail 是 ChatView，因此额外断言右侧顶部（聊天标题/状态）
-    /// 与右侧底部（输入区）两个条带都绘制出非背景内容。
+    /// 单独挂载制作项目页，验证顶部工具区和底部镜头区都绘制了内容。
     /// 使用 `ClaudeChatModel()` 与 `ClaudeAppRuntime()` 默认实例注入；不发送
     /// 消息，因此不会启动任何真实 Claude 进程。
     @MainActor
@@ -133,7 +136,7 @@ final class NavigationRegressionTests: XCTestCase {
         let model = AppModel()
         let chatModel = ClaudeChatModel()
         let runtime = ClaudeAppRuntime()
-        let hostingView = NSHostingView(rootView: ContentView()
+        let hostingView = NSHostingView(rootView: ContentView(initialSection: .openMontage)
             .environmentObject(model)
             .environmentObject(chatModel)
             .environmentObject(runtime))
@@ -186,9 +189,8 @@ final class NavigationRegressionTests: XCTestCase {
             try png.write(to: URL(fileURLWithPath: capturePath), options: .atomic)
         }
 
-        // 左侧栏固定宽度 240，采样其全部宽度；右侧 detail 采样其大部分区域，
-        // 避免把 Divider 边界计入。
-        let left = Self.analyzeRegion(in: rep, xRange: 0..<240, stride: 4)
+        // 左侧项目区至少 188pt，采样避开分割线。
+        let left = Self.analyzeRegion(in: rep, xRange: 0..<(rep.pixelsWide / 7), stride: 4)
         let right = Self.analyzeRegion(in: rep, xRange: (rep.pixelsWide * 2 / 5)..<rep.pixelsWide, stride: 4)
 
         XCTAssertGreaterThan(left.sampled, 0, "左侧栏采样网格必须覆盖到像素")
@@ -209,7 +211,7 @@ final class NavigationRegressionTests: XCTestCase {
             "右侧 detail 颜色必须具有多样性（标题 + 输入区/按钮），而不是整块纯色"
         )
 
-        // 默认 detail 是 ChatView：顶部标题条带与底部输入区条带都必须有内容。
+        // 剪辑台的工具区和镜头顺序区必须有内容。
         let rightX = (rep.pixelsWide * 2 / 5)..<rep.pixelsWide
         let titleBand = Self.analyzeRegion(in: rep, xRange: rightX, yRange: 0..<(rep.pixelsHigh / 6), stride: 4)
         let inputBand = Self.analyzeRegion(in: rep, xRange: rightX, yRange: (rep.pixelsHigh * 3 / 4)..<rep.pixelsHigh, stride: 4)
@@ -218,13 +220,13 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertGreaterThan(
             titleBand.nonBackground,
             0,
-            "默认聊天标题/状态必须绘制出非背景内容，而不是空白"
+            "剪辑台顶部工具区必须有内容"
         )
         XCTAssertGreaterThan(inputBand.sampled, 0, "输入区条带采样网格必须覆盖到像素")
         XCTAssertGreaterThan(
             inputBand.nonBackground,
             0,
-            "默认聊天输入区（输入框边框/占位文本/按钮）必须绘制出非背景内容，而不是空白"
+            "剪辑台底部镜头区必须有内容"
         )
     }
 

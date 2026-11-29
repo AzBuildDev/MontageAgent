@@ -7,7 +7,7 @@ enum MontagePrimaryEntry: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var mode: MontageEntryMode { self == .idea ? .create : .remake }
-    var title: String { self == .idea ? "按想法剪辑" : "复刻参考风格" }
+    var title: String { self == .idea ? "按想法剪" : "按参考片剪" }
     var symbol: String { self == .idea ? "lightbulb" : "film.stack" }
     var guidance: String {
         self == .idea

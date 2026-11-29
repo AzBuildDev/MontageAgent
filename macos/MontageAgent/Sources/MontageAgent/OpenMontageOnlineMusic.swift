@@ -8,9 +8,18 @@ struct OpenMontageMusicSearch: Codable {
         case query, tracks
         case searchID = "search_id"
     }
+
+    func automaticChoice(for duration: Double) -> OpenMontageOnlineMusicTrack? {
+        guard duration.isFinite, duration > 0 else { return nil }
+        return tracks.first {
+            $0.durationSeconds.isFinite && $0.durationSeconds >= duration + 0.1
+                && $0.sourceURL.scheme == "https" && $0.sourceURL.host == "pixabay.com"
+                && $0.licenseURL.scheme == "https" && $0.licenseURL.host == "pixabay.com"
+        }
+    }
 }
 
-struct OpenMontageOnlineMusicTrack: Codable, Identifiable {
+struct OpenMontageOnlineMusicTrack: Codable, Identifiable, Equatable {
     let id: String
     let title: String
     let artist: String
@@ -20,6 +29,19 @@ struct OpenMontageOnlineMusicTrack: Codable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, title, artist
         case durationSeconds = "duration_seconds", sourceURL = "source_url", licenseURL = "license_url"
+    }
+}
+
+struct OpenMontageAutomaticMusicOffer: Identifiable, Equatable {
+    let jobID: String
+    let plan: OneSentencePreparedPlan
+    let searchID: String
+    let track: OpenMontageOnlineMusicTrack
+
+    var id: String { searchID + ":" + track.id }
+
+    func matches(_ job: OpenMontageJob) -> Bool {
+        jobID == job.id && plan == OneSentencePreparedPlan(path: job.planPath, sha256: job.planSHA256)
     }
 }
 

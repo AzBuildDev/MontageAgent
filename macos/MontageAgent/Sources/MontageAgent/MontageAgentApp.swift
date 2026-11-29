@@ -32,8 +32,10 @@ struct MontageAgentApp: App {
                     await model.load()
                 }
         }
+        .defaultSize(width: 1280, height: 800)
+        .windowToolbarStyle(.unified)
         .commands {
-            CommandGroup(after: .newItem) { Button("刷新运行") { Task { await model.load() } }.keyboardShortcut("r", modifiers: [.command]) }
+            CommandGroup(after: .newItem) { Button("刷新任务记录") { Task { await model.load() } }.keyboardShortcut("r", modifiers: [.command]) }
         }
     }
 }

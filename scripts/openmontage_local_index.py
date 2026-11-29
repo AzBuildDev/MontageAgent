@@ -97,6 +97,31 @@ def active_local_binding(pointer_path: Path, media: str) -> dict:
             "media_root": str(media_root), "recall_only": True, "editing_authorized": False}
 
 
+def require_indexed_media_in_scope(identity: dict) -> None:
+    """Confirm the requested scope has at least one available indexed video."""
+    root = Path(identity["media_root"])
+    prefix = str(root).rstrip("/") + "/"
+    connection = _open_immutable(Path(identity["database_path"]))
+    try:
+        rows = connection.execute("""
+            SELECT DISTINCT m.file_path
+            FROM media_files m JOIN shots s USING(clip_id)
+            WHERE m.media_type='video' AND m.source_status='active'
+              AND m.verification_status='verified' AND s.verification_status='verified'
+              AND substr(m.file_path,1,?) = ? COLLATE BINARY
+        """, (len(prefix), prefix))
+        for row in rows:
+            try:
+                source = Path(row["file_path"]).resolve(strict=True)
+            except (OSError, RuntimeError):
+                continue
+            if source.is_relative_to(root) and source.is_file():
+                return
+    finally:
+        connection.close()
+    raise ValueError("所选目录没有已索引且可读取的视频。请选择已有索引覆盖的素材目录。")
+
+
 def local_candidates(pointer_path: Path, binding: dict, wanted: set[str]) -> dict:
     if (not isinstance(binding, dict) or set(binding) != {
             "database_sha256", "contract_sha256", "media_root"}):

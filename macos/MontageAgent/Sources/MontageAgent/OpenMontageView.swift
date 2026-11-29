@@ -99,11 +99,14 @@ struct OpenMontageFinishingIntent: Codable, Equatable {
     let styleCard: OpenMontageStyleCard?
     var timelineFrameRate: String? = nil
     var exportFormat: String? = nil
+    var musicMode: GuidedMusicMode? = nil
+    var musicMood: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case filmType = "film_type", evidenceCuts = "evidence_cuts"
         case creativeDirection = "creative_direction", delivery, styleCard = "style_card"
         case timelineFrameRate = "timeline_frame_rate", exportFormat = "export_format"
+        case musicMode = "music_mode", musicMood = "music_mood"
     }
 }
 
@@ -371,6 +374,14 @@ struct OpenMontageJob: Codable, Equatable, Identifiable {
         guard texture != .none else { return texture.label }
         let check = pictureCheckStatus == "verified_existing" ? "当前画面检查已完成；成片确认以导出回执为准。" : "新版仍需画面检查。"
         return "轻微胶片颗粒 · \(styleTextureCount ?? 0) 个镜头；" + check
+    }
+
+    var projectDisplayTitle: String {
+        if let filmType = finishingIntent?.filmType.trimmingCharacters(in: .whitespacesAndNewlines), !filmType.isEmpty {
+            return filmType + " · " + jobID.suffix(8)
+        }
+        let route = referenceStyleAvailable == true ? "参考复刻" : "素材剪辑"
+        return route + " · " + jobID.suffix(8)
     }
 
     var workbenchTitle: String {
@@ -1376,10 +1387,21 @@ struct OpenMontagePictureReviewSheet: View {
 struct OpenMontageView: View {
     @EnvironmentObject private var model: AppModel
     var onReturnToChat: (() -> Void)? = nil
+    var guidedHandoff: OneSentenceWorkbenchHandoff? = nil
+    @State private var openedGuidedHandoff = false
     @State private var pendingExecution: OpenMontageJob?
     @State private var projectPickerPresented = false
     @State private var historyPresented = false
-    @State private var taskPickerPresented = false
+    private enum ProjectPage: String, CaseIterable, Identifiable {
+        case progress = "制作进度"
+        case files = "交付文件"
+        case tools = "风格与配乐"
+
+        var id: Self { self }
+    }
+
+    @State private var projectPage = ProjectPage.progress
+    @State private var selectedShot: Int?
     @State private var taskFilter = ""
     @State private var connectionScope: ResolveConnectionScope?
     @State private var pendingPreview: OpenMontageJob?
@@ -1401,57 +1423,75 @@ struct OpenMontageView: View {
     @State private var finalPlaybackJobID: String?
     @State private var finalReview = OpenMontageFinalReviewDraft()
     @State private var pictureReview = OpenMontagePictureReviewDraft()
-    @State private var advancedControlsExpanded = false
     @State private var continuationInProgress = false
     @State private var continuationPicture: OpenMontageJob?
     @State private var continuationReview: OpenMontageJob?
     @State private var continuationNotice: String?
     @State private var continuationExecution: OpenMontageJob?
     @State private var continuationMusic: OpenMontageJob?
+    @State private var musicOfferPresented: OpenMontageAutomaticMusicOffer?
+    @State private var acceptingMusicOffer = false
     private var selectedJob: OpenMontageJob? { model.currentOpenMontageJob }
 
-    private var taskHistoryPicker: some View {
-        let displayed = model.displayedOpenMontageJob
+    private var projectBrowser: some View {
         let search = taskFilter.trimmingCharacters(in: .whitespacesAndNewlines)
-        let jobs = model.openMontageJobs.reversed().filter {
-            search.isEmpty || $0.workbenchTitle.localizedStandardContains(search)
+        let jobs = model.openMontageJobs.reversed().filter { job in
+            search.isEmpty || [job.projectDisplayTitle, job.jobID, job.projectName, job.timelineName]
+                .compactMap { $0 }.contains { $0.localizedStandardContains(search) }
         }
-        return Button {
-            taskFilter = ""
-            taskPickerPresented = true
-        } label: {
-            Label(displayed?.workbenchTitle ?? "选择任务", systemImage: "chevron.up.chevron.down")
-                .lineLimit(1)
-        }
-        .accessibilityLabel("当前任务")
-        .accessibilityValue(displayed?.workbenchTitle ?? "")
-        .accessibilityIdentifier("openmontage-current-job")
-        .popover(isPresented: $taskPickerPresented, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 10) {
-                TextField("搜索任务名称或编号", text: $taskFilter)
-                    .accessibilityIdentifier("openmontage-history-filter")
-                if jobs.isEmpty {
-                    Text("没有匹配的任务").foregroundStyle(.secondary)
-                } else {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 6) {
-                            ForEach(jobs) { job in
-                                Button {
-                                    taskPickerPresented = false
-                                    model.selectOpenMontageHistory(job.id)
-                                } label: {
-                                    HStack {
-                                        Text(job.workbenchTitle)
-                                        Spacer()
-                                        if job.id == displayed?.id { Image(systemName: "checkmark") }
-                                    }.padding(6).contentShape(Rectangle())
-                                }.buttonStyle(.plain)
-                            }
-                        }
-                    }.frame(maxHeight: 360)
+        return VStack(spacing: 0) {
+            HStack {
+                Text("项目").font(.headline).accessibilityAddTraits(.isHeader)
+                Spacer()
+                if model.openMontageWorkbenchSelection.pinnedJobID != nil {
+                    Button("最新") { model.selectOpenMontageHistory(nil) }
+                        .help("跟随最新项目")
                 }
-            }.padding(12).frame(width: 480)
+            }
+            .padding(.horizontal, 11)
+            .frame(height: 36)
+            Divider()
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("搜索项目", text: $taskFilter)
+                    .textFieldStyle(.plain)
+                    .accessibilityIdentifier("openmontage-history-filter")
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            Divider()
+            if jobs.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(search.isEmpty ? "没有可显示的项目" : "没有匹配的项目")
+                        .foregroundStyle(.secondary)
+                    if search.isEmpty {
+                        Button("刷新项目") { Task { await model.refreshSelectedOpenMontageJob() } }
+                    }
+                }
+                .padding(11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer()
+            } else {
+                List(selection: Binding(
+                    get: { model.displayedOpenMontageJob?.id },
+                    set: { if let id = $0 { model.selectOpenMontageHistory(id) } }
+                )) {
+                    ForEach(jobs) { job in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(job.projectDisplayTitle).font(.body.weight(.medium)).lineLimit(1)
+                            Text("\(job.shotCount) 镜 · \(job.durationSeconds, specifier: "%.1f") 秒")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        .padding(.vertical, 3)
+                        .tag(job.id)
+                    }
+                }
+                .listStyle(.sidebar)
+                .scrollContentBackground(.hidden)
+                .accessibilityIdentifier("openmontage-current-job")
+            }
         }
+        .background(MontageAppearance.surface)
     }
 
     private func continueProduction(_ job: OpenMontageJob, allowFlash: Bool = false,
@@ -1511,11 +1551,11 @@ struct OpenMontageView: View {
             Task { await model.createOpenMontageCaptureContinuation(job) }
         case .reviewPicture:
             pictureReview = OpenMontagePictureReviewDraft(); reviewJobID = job.id
-        case .chooseMusic: model.openMontageWorkbenchSelection.toggleMusic(for: job.id)
+        case .chooseMusic: openMusicStep(job)
         case .importMusic: pendingMusicImport = job
         case .reconcileMusic: pendingMusicReconciliation = job
         case .renderFinal, .recoverFinalPublication, .reconcileDeliverySettings, .reconcileDeliveryStart, .reconcileCompletedDelivery: pendingFinal = job
-        case .chooseStyle: advancedControlsExpanded = true
+        case .chooseStyle: projectPage = .tools
         case .applyStyle: pendingStyle = job
         case .playFinal, .playHDRMaster:
             finalReview = OpenMontageFinalReviewDraft(); finalPlaybackJobID = job.id
@@ -1534,535 +1574,659 @@ struct OpenMontageView: View {
         }
     }
 
+    private func openGuidedHandoff() {
+        guard !openedGuidedHandoff, let handoff = guidedHandoff,
+              model.oneSentenceWorkbenchHandoff == handoff,
+              let job = selectedJob, handoff.matches(job) else { return }
+        openedGuidedHandoff = true
+        switch handoff.action {
+        case .authorizePictures:
+            continuationPicture = job
+        case .reviewPictures:
+            continuationReview = job
+            pictureReview = OpenMontagePictureReviewDraft()
+            reviewJobID = job.id
+        case .chooseMusic:
+            continuationMusic = job
+            openMusicStep(job)
+        case .playFinal:
+            finalReview = OpenMontageFinalReviewDraft()
+            finalPlaybackJobID = job.id
+        }
+    }
+
     private func productionFlow(_ job: OpenMontageJob) -> some View {
         let flow = OpenMontageProductionFlow(job: job, readback: model.openMontageJobsReadback)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("当前步骤：" + flow.stage).font(.headline)
-            if let finishing = job.finishingIntent {
-                LabeledContent("片型判断", value: finishing.filmType)
-                if let evidence = job.finishingEvidence {
-                    if evidence.clips.isEmpty {
-                        Text("当前计划缺少可引用的镜头语义。")
-                            .font(.caption).foregroundStyle(.secondary)
-                    } else {
-                        DisclosureGroup("镜头依据 \(evidence.clips.count)/\(evidence.requestedCutCount)") {
-                            ForEach(evidence.clips) { clip in
-                                LabeledContent("镜头 \(clip.cutIndex)", value: clip.summary)
-                            }
-                        }
-                    }
-                }
-                LabeledContent("风格方向", value: finishing.creativeDirection)
-                if let card = finishing.styleCard {
-                    DisclosureGroup("风格目标") {
-                        LabeledContent("色板", value: card.palette)
-                        LabeledContent("白平衡", value: card.whiteBalance)
-                        LabeledContent("反差和密度", value: card.contrastDensity)
-                        LabeledContent("黑位", value: card.blackPoint)
-                        LabeledContent("高光", value: card.highlightBehavior)
-                        LabeledContent("饱和度", value: card.saturation)
-                        LabeledContent("肤色", value: card.skinHandling)
-                        LabeledContent("纹理", value: card.texture)
-                        Text(card.hdrConstraints).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                LabeledContent("交付格式", value: job.requestsDolbyVision ? "Dolby Vision" : "SDR")
-            }
-            if job.productionModel != nil || job.pictureModel != nil {
-                let planner = job.productionModel ?? .builtIn
-                LabeledContent("选片模型", value: "\(planner.model) · \(planner.host)")
-                LabeledContent("图检模型", value: "\(job.pictureModelID) · \(job.pictureService)")
-            }
-            Text("计划 → 画面检查 → 配乐 / 参考风格 → 导出 → 播放确认")
-                .font(.caption).foregroundStyle(.secondary)
-            Text(flow.explanation).foregroundStyle(Color.accentColor)
-            if job.creativeTexturePolicy == OpenMontageTexture.subtleGrain.rawValue {
-                LabeledContent("所选纹理", value: OpenMontageTexture.subtleGrain.label)
-            }
             HStack {
-                Button(primaryProductionTitle(flow.action)) { continueProduction(job) }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(continuationInProgress || model.isRunningOneSentence || model.isPreparingOneSentence ||
-                        (model.nativeWritePending == true && flow.action != .inspectRecord && flow.action != .refresh &&
-                         flow.action != .inspectColorRecovery && flow.action != .reconcileMusic && flow.action != .exportCompact &&
-                         flow.action != .resumePartialColor &&
-                         !(flow.action == .reviseBalanceExposure && job.canResumeBalanceGain) &&
-                         !(flow.action == .applyColorBalance && job.canResumeBalanceSave) &&
-                         !(flow.action == .applyCreativeFinishing && job.canResumeCreativeApply) &&
-                         flow.action != .reconcileDeliverySettings && flow.action != .reconcileDeliveryStart &&
-                         flow.action != .reconcileCompletedDelivery))
-                    .accessibilityIdentifier("openmontage-production-next")
-                if flow.action == .prepareCreativeFinishing && !job.requestsDolbyVision {
-                    Button("继续制作并添加轻微颗粒") {
-                        continueProduction(job, creativeTexture: .subtleGrain)
-                    }
-                    .disabled(continuationInProgress || model.isBusy || model.nativeWritePending != false ||
-                              model.isRunningOneSentence || model.isPreparingOneSentence)
-                    .accessibilityIdentifier("openmontage-production-add-grain")
-                }
+                Text(flow.stage).font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
                 if continuationInProgress { ProgressView().controlSize(.small) }
-                if flow.action == .importMusic {
-                    Button("先试听配乐") { musicPlaybackJobID = job.id }
-                }
-                if flow.action == .chooseMusic, job.canRenderFinal {
-                    Button("不用配乐，导出无声成片") { pendingFinal = job }
-                }
-                if flow.action == .chooseMusic, job.canPrepareStyle {
-                    Button("先匹配参考风格") { advancedControlsExpanded = true }
-                }
-                if flow.action == .chooseStyle || flow.action == .applyStyle {
-                    Button("直接选择配乐") { model.openMontageWorkbenchSelection.toggleMusic(for: job.id) }
-                    if job.canRenderFinal {
-                        Button("不用配乐，导出无声成片") { pendingFinal = job }
-                    }
-                }
             }
-            if let continuationNotice { Text(continuationNotice).font(.caption) }
-            if job.canOpenWorkingCopy {
-                Button("打开 Resolve 工作副本") { pendingOpenWorkingCopy = job }
-                    .disabled(!model.canNavigateOpenMontageResolve || model.nativeWritePending == true)
-                    .accessibilityIdentifier("openmontage-open-working-copy")
-                if let notice = model.openMontageResolveNotice, notice.matches(job) {
-                    Text(notice.text).foregroundStyle(notice.isError ? Color.red : Color.secondary)
-                        .textSelection(.enabled)
-                        .accessibilityIdentifier("openmontage-resolve-open-result")
-                }
+            if job.creativeTexturePolicy == OpenMontageTexture.subtleGrain.rawValue {
+                LabeledContent("纹理", value: OpenMontageTexture.subtleGrain.label)
             }
-            if !job.requiresSourceColorInspection, model.openMontageWorkbenchSelection.musicJobID == job.id {
-                OpenMontageMusicPane(job: job, onPrepared: {
-                    guard continuationMusic == job else { return }
-                    continuationMusic = nil
-                    if let fresh = selectedJob, fresh.id == job.id, fresh.planSHA256 == job.planSHA256,
-                       fresh.planPath == job.planPath, fresh.canApplyMusic || fresh.requestsDolbyVision {
-                        continueProduction(fresh)
-                    }
-                }) {
-                    model.openMontageWorkbenchSelection.dismissMusic()
-                }
-            }
-            Text("继续制作会采纳未发现异常的图检观察、接入配乐并导出。")
-                .font(.caption).foregroundStyle(.secondary)
+            productionActions(job, flow: flow)
+            if let continuationNotice { Text(continuationNotice).font(.callout) }
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.accentColor.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("制作流程")
     }
 
-    private func primaryProductionTitle(_ action: OpenMontageProductionAction) -> String {
-        switch action {
-        case .execute, .capturePicture, .reviewPicture, .inspectHDRInputs, .prepareHDRCandidates, .applyHDRCandidates, .renderHDRPQReview, .reconcileHDRPQReview, .reviseHDRPQPeak, .analyzeDolbyVision, .exportHDRMaster, .exportCompact, .normalizeColor, .resumePartialColor, .openColorCopy, .prepareColorBalance, .applyColorBalance,
-             .reviseBalanceExposure, .reviewColorBalance, .prepareCreativeFinishing, .applyCreativeFinishing, .reviewCreativeFinishing, .openCreativeDelivery, .chooseMusic, .importMusic, .renderFinal,
-             .reconcileMusic, .reconcileDeliverySettings, .reconcileDeliveryStart, .reconcileCompletedDelivery,
-             .recoverFinalPublication, .reinspectFinal:
-            return "继续制作"
-        default:
-            return action.title
+    private func projectDetails(_ job: OpenMontageJob) -> some View {
+        DisclosureGroup("项目与模型详情") {
+            VStack(alignment: .leading, spacing: 8) {
+                if let name = job.projectName { LabeledContent("Resolve 项目", value: name).textSelection(.enabled) }
+                if let name = job.timelineName { LabeledContent("时间线", value: name) }
+                if let summary = job.deferredComponentsSummary {
+                    Text(summary).foregroundStyle(.secondary)
+                }
+                if job.isStyleVariant == true {
+                    Text(job.styleVariantSummary)
+                    Text(job.styleFramingSummary)
+                    Text(job.styleTextureSummary)
+                }
+                if let source = job.rhythmSourceJobID {
+                    Text(job.rhythmSummary + " " + source)
+                    if let summary = job.rhythmAlignmentSummary { Text(summary).textSelection(.enabled) }
+                    ForEach(job.rhythmChanges ?? [], id: \.boundaryIndex) { change in
+                        Text("切点 \(change.boundaryIndex)：\(change.oldSeconds, specifier: "%.2f") → \(change.newSeconds, specifier: "%.2f") 秒")
+                    }
+                }
+                if let finishing = job.finishingIntent {
+                    LabeledContent("片型判断", value: finishing.filmType)
+                    if let evidence = job.finishingEvidence {
+                        if evidence.clips.isEmpty {
+                            Text("当前计划缺少可引用的镜头语义。")
+                                .font(.caption).foregroundStyle(.secondary)
+                        } else {
+                            DisclosureGroup("镜头依据 \(evidence.clips.count)/\(evidence.requestedCutCount)") {
+                                ForEach(evidence.clips) { clip in
+                                    LabeledContent("镜头 \(clip.cutIndex)", value: clip.summary)
+                                }
+                            }
+                        }
+                    }
+                    LabeledContent("风格方向", value: finishing.creativeDirection)
+                    if let card = finishing.styleCard {
+                        DisclosureGroup("风格目标") {
+                            LabeledContent("色板", value: card.palette)
+                            LabeledContent("白平衡", value: card.whiteBalance)
+                            LabeledContent("反差和密度", value: card.contrastDensity)
+                            LabeledContent("黑位", value: card.blackPoint)
+                            LabeledContent("高光", value: card.highlightBehavior)
+                            LabeledContent("饱和度", value: card.saturation)
+                            LabeledContent("肤色", value: card.skinHandling)
+                            LabeledContent("纹理", value: card.texture)
+                            Text(card.hdrConstraints).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    LabeledContent("交付格式", value: job.requestsDolbyVision ? "Dolby Vision" : "SDR")
+                }
+                if job.productionModel != nil || job.pictureModel != nil {
+                    let planner = job.productionModel ?? .builtIn
+                    LabeledContent("选片模型", value: "\(planner.model) · \(planner.host)")
+                    LabeledContent("图检模型", value: "\(job.pictureModelID) · \(job.pictureService)")
+                }
+                Button("在 Finder 中查看计划") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: job.planPath)])
+                }
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func showMusic(for job: OpenMontageJob) {
+        if model.openMontageWorkbenchSelection.musicJobID != job.id {
+            model.openMontageWorkbenchSelection.toggleMusic(for: job.id)
+        }
+        projectPage = .tools
+    }
+
+    private func openMusicStep(_ job: OpenMontageJob) {
+        guard job.finishingIntent?.musicMode != nil else {
+            showMusic(for: job)
+            return
+        }
+        if let offer = model.automaticMusicOffer, offer.matches(job) {
+            musicOfferPresented = offer
+        }
+    }
+
+    private func productionActions(_ job: OpenMontageJob, flow: OpenMontageProductionFlow) -> some View {
+        let offer = model.automaticMusicOffer.flatMap { $0.matches(job) ? $0 : nil }
+        let stepTitle = flow.action == .chooseMusic && offer != nil ? "确认使用配乐" :
+            flow.action.workbenchButtonTitle(for: job, readback: model.openMontageJobsReadback,
+                                             nativePending: model.nativeWritePending,
+                                             allowsUploads: model.allowsPictureUploads(for: job))
+        return VStack(alignment: .leading, spacing: 7) {
+            Button(stepTitle) {
+                if flow.action == .chooseMusic, let offer { musicOfferPresented = offer }
+                else { continueProduction(job) }
+            }
+                .montageActionGlass(prominent: true)
+                .controlSize(.large)
+                .disabled(continuationInProgress || model.isBusy || model.isRunningOneSentence || model.isPreparingOneSentence ||
+                    (model.nativeWritePending == true && flow.action != .inspectRecord && flow.action != .refresh &&
+                     flow.action != .inspectColorRecovery && flow.action != .reconcileMusic && flow.action != .exportCompact &&
+                     flow.action != .resumePartialColor &&
+                     !(flow.action == .reviseBalanceExposure && job.canResumeBalanceGain) &&
+                     !(flow.action == .applyColorBalance && job.canResumeBalanceSave) &&
+                     !(flow.action == .applyCreativeFinishing && job.canResumeCreativeApply) &&
+                     flow.action != .reconcileDeliverySettings && flow.action != .reconcileDeliveryStart &&
+                     flow.action != .reconcileCompletedDelivery))
+                .help(flow.explanation)
+                .accessibilityIdentifier("openmontage-production-next")
+            if flow.action == .prepareCreativeFinishing && !job.requestsDolbyVision {
+                Button("自动续做 · 添加颗粒") {
+                    continueProduction(job, creativeTexture: .subtleGrain)
+                }
+                .disabled(continuationInProgress || model.isBusy || model.nativeWritePending != false ||
+                          model.isRunningOneSentence || model.isPreparingOneSentence)
+                .accessibilityIdentifier("openmontage-production-add-grain")
+            }
+            if flow.action == .importMusic {
+                Button("先试听配乐") { musicPlaybackJobID = job.id }
+            }
+            if flow.action == .chooseMusic, job.canRenderFinal, job.finishingIntent?.musicMode == nil {
+                Button("不用配乐，导出无声成片") { pendingFinal = job }
+            }
+            if flow.action == .chooseMusic, job.canPrepareStyle {
+                Button("先匹配参考风格") { projectPage = .tools }
+            }
+            if (flow.action == .chooseStyle || flow.action == .applyStyle), job.finishingIntent?.musicMode == nil {
+                Button("选择配乐") { showMusic(for: job) }
+                if job.canRenderFinal {
+                    Button("不用配乐，导出无声成片") { pendingFinal = job }
+                }
+            }
+        }
+    }
+
+    private var projectHeader: some View {
+        HStack(spacing: 9) {
+            if let job = model.displayedOpenMontageJob {
+                Text(job.projectDisplayTitle).font(.headline).lineLimit(1).accessibilityAddTraits(.isHeader)
+                Text(job.statusLabel).foregroundStyle(.secondary).lineLimit(1)
+            } else {
+                Text("制作项目").font(.headline).accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: 0)
+            if let onReturnToChat { Button("返回剪片", action: onReturnToChat).montageActionGlass() }
+            if let job = selectedJob, job.canOpenWorkingCopy {
+                Button("打开 Resolve 时间线", systemImage: "rectangle.portrait.and.arrow.right") {
+                    pendingOpenWorkingCopy = job
+                }
+                .montageActionGlass()
+                .disabled(!model.canNavigateOpenMontageResolve || model.nativeWritePending == true)
+                .accessibilityIdentifier("openmontage-open-working-copy")
+            }
+            Button("连接 Resolve") { connectionScope = .globalOfficial }
+                .montageActionGlass()
+                .accessibilityIdentifier("resolve-global-connection")
+            Menu("项目管理") {
+                Button("导入项目包…") { projectPickerPresented = true }
+                Button("迁移历史项目…") { historyPresented = true }.disabled(model.isBusy)
+                Button("刷新项目") { Task { await model.refreshSelectedOpenMontageJob() } }
+                if let job = selectedJob {
+                    Button("检查连接与恢复") { connectionScope = .existingTask(job) }
+                        .accessibilityIdentifier("resolve-existing-task-connection")
+                }
+            }
+            .fixedSize()
+        }
+        .controlSize(.regular)
+    }
+
+    private func deliveryFile(_ title: String, icon: String, path: String, action: String, reveal: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label(title, systemImage: icon).font(.headline)
+            Text(URL(fileURLWithPath: path).lastPathComponent).font(.callout)
+                .foregroundStyle(.secondary).lineLimit(1).help(path)
+            Button(action, action: reveal)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var deliveryFiles: some View {
+        if let job = model.displayedOpenMontageJob {
+            let portable = job.requestsDolbyVision ? "H.265 PQ 便携版" : "H.265 便携版"
+            if let master = job.hdrMasterOutputPath {
+                deliveryFile("ProRes PQ 母版 + Dolby Vision XML", icon: "film.stack", path: master, action: "查看母版与 XML") {
+                    let movie = URL(fileURLWithPath: master)
+                    let metadata = movie.deletingLastPathComponent().appendingPathComponent("Master-DolbyVision.xml")
+                    NSWorkspace.shared.activateFileViewerSelecting([movie, metadata])
+                }
+            } else if let output = job.finalOutput {
+                deliveryFile("已导出成片", icon: "film", path: output, action: "查看成片") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: output)])
+                }
+            }
+            if let path = job.compactDeliveryPath {
+                deliveryFile(portable, icon: "film", path: path, action: "查看便携版") {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                }
+            } else if let selectedJob, selectedJob.canMakeCompactDelivery {
+                Button("导出 \(portable)") { Task { await model.exportOpenMontageCompact(selectedJob) } }
+                    .disabled(model.isBusy || model.openMontageJobsReadback != .ready)
+            }
+            if let selectedJob, selectedJob.hdrMasterOutputPath != nil ||
+                (selectedJob.finalOutput != nil && !selectedJob.requiresSourceColorInspection) {
+                Button(selectedJob.hdrMasterOutputPath == nil ? "播放成片" : "播放 HDR 母版") {
+                    finalReview = OpenMontageFinalReviewDraft()
+                    finalPlaybackJobID = selectedJob.id
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            }
+            if job.hdrMasterOutputPath == nil && job.finalOutput == nil && job.compactDeliveryPath == nil {
+                if model.openMontageJobsReadback == .ready && !job.isHistoryMetadataOnly {
+                    Label("还没有导出文件", systemImage: "film").foregroundStyle(.secondary)
+                } else if case .failed = model.openMontageJobsReadback {
+                    ContentUnavailableView("未能读取交付记录", systemImage: "exclamationmark.circle")
+                } else if model.openMontageJobsReadback == .loading {
+                    ProgressView("正在读取交付记录…")
+                } else {
+                    ContentUnavailableView("请先读取项目详情", systemImage: "film")
+                }
+            }
+        } else if model.openMontageJobsReadback == .ready {
+            Text("请选择制作项目").foregroundStyle(.secondary)
         }
     }
 
     private var workbenchContent: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("OpenMontage 工作台").font(.title)
-                Spacer()
-                if let onReturnToChat {
-                    Button("返回对话调整方案", action: onReturnToChat)
-                        .help("保留当前任务和输入草稿；不执行、不批准。")
-                }
-                Button("刷新") { Task { await model.refreshSelectedOpenMontageJob() } }
-                Button("Resolve 本地连接") { connectionScope = .globalOfficial }
-                    .accessibilityIdentifier("resolve-global-connection")
-                Button("导入项目包") { projectPickerPresented = true }
-                Button("迁移历史项目") { historyPresented = true }.disabled(model.isBusy)
-            }
-            Text("在对话中提出想法，Agent 使用 OpenMontage 分阶段规划和已有素材语义；此处显示本地计划与 Resolve 回执。执行只创建新项目和副本时间线，不改原素材。")
-                .foregroundStyle(.secondary)
-            if let message = model.message {
-                Text(message).foregroundStyle(.red).textSelection(.enabled)
-                    .accessibilityIdentifier("openmontage-operation-message")
-            }
-            if model.nativeWritePending == true {
-                Text(selectedJob?.canResumePartialColor == true
-                     ? "可从最后一个镜头恢复。点击「继续制作」先核对 Resolve 中的版本和已有调色。"
-                     : selectedJob?.canResumeBalanceGain == true
-                     ? "可继续曝光匹配。点击「继续制作」先核对 Resolve 中已写入的增益。"
-                     : selectedJob?.canResumeBalanceSave == true
-                     ? "可继续保存匹配。点击「继续制作」先核对副本上的调色。"
-                     : selectedJob?.canResumeCreativeApply == true
-                     ? "可继续创意调色。点击「继续制作」先核对已应用的镜头。"
-                     : "已有原生操作的结果待核对。请通过「Resolve 本地连接」查看状态，避免重复执行。")
-                    .foregroundStyle(.orange)
-                    .accessibilityIdentifier("openmontage-native-operation-pending")
-            }
-            if !model.openMontageJobs.isEmpty {
-                HStack {
-                    taskHistoryPicker
-                    Button("回到最新任务") { model.selectOpenMontageHistory(nil) }
-                        .disabled(model.openMontageWorkbenchSelection.pinnedJobID == nil)
-                    if let job = selectedJob {
-                        Button("当前任务连接与恢复") { connectionScope = .existingTask(job) }
-                            .accessibilityIdentifier("resolve-existing-task-connection")
+        let frames = shotFrames
+        return VStack(spacing: 0) {
+            projectHeader
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+            Divider()
+            if projectPage == .tools, let job = selectedJob {
+                projectTools(job)
+            } else {
+                VSplitView {
+                    HSplitView {
+                        projectBrowser.frame(minWidth: 176, idealWidth: 196, maxWidth: 224)
+                        MontageProjectViewer(job: selectedJob, frames: frames, selectedShot: $selectedShot)
+                            .frame(minWidth: 300, idealWidth: 550, maxWidth: .infinity)
+                        inspector.frame(minWidth: 260, idealWidth: 280, maxWidth: 300)
                     }
-                }
-                if let job = selectedJob {
-                    if let master = job.hdrMasterOutputPath {
-                        Button("在 Finder 中查看 ProRes PQ 母版与 Dolby Vision XML") {
-                            let movie = URL(fileURLWithPath: master)
-                            let metadata = movie.deletingLastPathComponent().appendingPathComponent("Master-DolbyVision.xml")
-                            NSWorkspace.shared.activateFileViewerSelecting([movie, metadata])
-                        }
-                    }
-                    let portable = job.requestsDolbyVision ? "H.265 PQ 便携版" : "H.265 便携版"
-                    if let path = job.compactDeliveryPath {
-                        Button("在 Finder 中查看 \(portable)") {
-                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
-                        }
-                    } else if job.canMakeCompactDelivery {
-                        Button("导出 \(portable)") { Task { await model.exportOpenMontageCompact(job) } }
-                            .disabled(model.isBusy || model.openMontageJobsReadback != .ready)
-                    }
-                }
-                Text("默认跟随最新任务；可切换全部 \(model.openMontageJobs.count) 个历史任务与版本。选择只切换显示，不执行、不批准，也不删除旧回执。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            if let activity = model.openMontageJobsReadback.activityMessage(isBusy: model.isBusy) {
-                ProgressView(activity).controlSize(.small)
-                    .accessibilityIdentifier("montage-production-activity")
-            }
-            if let notice = model.openMontageJobsReadback.notice(hasCachedJobs: !model.openMontageJobs.isEmpty) {
-                Text(notice).font(.callout).foregroundStyle(.orange)
-            }
-            if case .failed(let detail) = model.openMontageJobsReadback {
-                Text(detail).font(.caption).textSelection(.enabled)
-                    .accessibilityLabel("任务读取失败：\(detail)")
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if model.openMontageJobs.isEmpty { Text(model.openMontageJobsReadback.emptyMessage) }
-                    if let job = selectedJob {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(job.statusLabel).font(.headline)
-                            productionFlow(job)
-                            if let advice = job.recoveryAdvice {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Label(advice.title, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                                    Text(advice.detail).font(.callout).textSelection(.enabled)
-                                    Text("尝试记录、旧项目与输出保留。先核对已有结果；恢复不等于重新授权执行。")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                    HStack {
-                                        Button("刷新任务结果") { Task { await model.refreshOpenMontageJobs() } }
-                                            .disabled(model.isBusy)
-                                        if let path = advice.recordPath {
-                                            Button("查看相关回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                        }
-                                        if let onReturnToChat { Button("回到对话准备新版本", action: onReturnToChat) }
-                                    }.controlSize(.small)
-                                }
-                                .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.orange.opacity(0.07))
-                                .accessibilityElement(children: .contain)
-                                .accessibilityLabel("任务恢复说明")
-                            }
-                            if job.isStyleVariant == true {
-                                Text(job.styleVariantSummary)
-                                    .foregroundStyle(.secondary)
-                                Text(job.styleFramingSummary).font(.caption).foregroundStyle(.secondary)
-                                Text(job.styleTextureSummary).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Text("\(job.shotCount) 个镜头 · \(job.durationSeconds, specifier: "%.2f") 秒")
-                            if !job.semanticConfirmationRequired { Text("沿用已有语义，不阻塞于模型分歧").foregroundStyle(.secondary) }
-                            if job.canInspectPicture {
-                                Text(job.canRenderPreview ? "已有画面几何检查，预览前将核对实际时间线" : "画面待检查；提取帧不等于审核通过")
-                                    .foregroundStyle(.secondary)
-                            }
-                            DisclosureGroup("项目详情") {
-                                if let name = job.projectName { Text("Resolve 项目：\(name)").textSelection(.enabled) }
-                                if let name = job.timelineName { Text("时间线：\(name)") }
-                                Text("计划：\(job.planPath)").font(.caption).textSelection(.enabled)
-                            }
-                            if let source = job.rhythmSourceJobID {
-                                Text(job.rhythmSummary + " " + source).font(.caption)
-                                Text("本版执行、画面、配乐与播放确认独立，不继承原任务的批准。")
-                                    .font(.caption).foregroundStyle(.secondary)
-                                if let summary = job.rhythmAlignmentSummary {
-                                    Text(summary).font(.caption).textSelection(.enabled)
-                                }
-                                ForEach(job.rhythmChanges ?? [], id: \.boundaryIndex) { change in
-                                    Text("切点 \(change.boundaryIndex)：\(change.oldSeconds, specifier: "%.2f") → \(change.newSeconds, specifier: "%.2f") 秒")
-                                        .font(.caption)
-                                }
-                            }
-                            if let summary = job.deferredComponentsSummary {
-                                Text(summary).foregroundStyle(.secondary)
-                            }
-                            DisclosureGroup("参考风格、预览与其他操作", isExpanded: $advancedControlsExpanded) {
-                            if job.canPrepareRetimes || job.retimeReceiptPath != nil {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("变速版本（保留切点与时长）").font(.headline)
-                                    HStack {
-                                        if job.canPrepareRetimes { Button("检查并准备变速版") { retimePreparationJob = job } }
-                                        if job.canExecuteRetimes { Button("执行一次，创建变速副本") { pendingRetimes = job } }
-                                        if let id = job.retimeJobID, model.openMontageJobs.contains(where: { $0.id == id }) {
-                                            Button("查看变速任务") { model.openMontageWorkbenchSelection.select(id, in: model.openMontageJobs) }
-                                        }
-                                    }
-                                    if let status = job.retimePreparationStatus {
-                                        Text("准备状态：\(status) · \(job.retimePreparedCount ?? 0) 个镜头").font(.caption)
-                                    }
-                                    if let status = job.retimeExecutionStatus {
-                                        Text("执行状态：\(status)。回执不明时不重试导入，先查看已保留结果。")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    if let path = job.retimeExecutionReceiptPath ?? job.retimeReceiptPath {
-                                        Button("查看变速回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                    }
-                                }
-                            }
-                            if job.isRetimeVariant == true { Text(job.styleVariantSummary).font(.caption).foregroundStyle(.secondary) }
-                            if job.canPrepareEffects || job.effectsReceiptPath != nil {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("转场版本（交叉溶解）").font(.headline)
-                                    HStack {
-                                        if job.canPrepareEffects {
-                                            Button(job.effectsExecutionStatus == nil ? "准备转场版" : "检查后准备新的转场版") { effectsPreparationJob = job }
-                                        }
-                                        if job.canExecuteEffects { Button("执行一次，创建转场副本") { pendingEffects = job } }
-                                        if let id = job.effectsJobID, model.openMontageJobs.contains(where: { $0.id == id }) {
-                                            Button("查看转场任务") { model.openMontageWorkbenchSelection.select(id, in: model.openMontageJobs) }
-                                        }
-                                    }
-                                    if let status = job.effectsPreparationStatus {
-                                        Text("准备状态：\(status) · \(job.effectsPreparedCount ?? 0) 处转场").font(.caption)
-                                    }
-                                    if let status = job.effectsExecutionStatus {
-                                        Text("执行状态：\(status)。保留此次结果；不重放导入。失败时先查看回执，另建版本不会续写旧尝试。")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    if let path = job.effectsExecutionReceiptPath ?? job.effectsReceiptPath {
-                                        Button("查看转场回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                    }
-                                }
-                            }
-                            HStack {
-                                Button("在 Finder 中查看") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: job.planPath)]) }
-                                if let path = job.projectExport {
-                                    Button("查看 DRP") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                                if job.canCreateMusicVersion {
-                                    Button("新建配乐版（保留画面）") { pendingMusicVersion = job }
-                                }
-                                if job.canInspectPicture {
-                                    if job.finalStatus == nil {
-                                        Button(model.openMontageWorkbenchSelection.musicJobID == job.id ? "收起配乐设置" : "选择配乐与节奏") {
-                                            model.openMontageWorkbenchSelection.toggleMusic(for: job.id)
-                                        }.disabled(!job.canPrepareMusic)
-                                    }
-                                    if job.musicStatus == "soundtrack_ready_for_listening", job.soundtrackPath != nil {
-                                        Button("试听配乐") { musicPlaybackJobID = job.id }
-                                        if job.canPrepareEnergyRhythm {
-                                            Button("按音乐能量准备节奏版") { rhythmMode = .energy; pendingRhythm = job }
-                                            Button("按检测节拍准备节奏版") { rhythmMode = .beat; pendingRhythm = job }
-                                        }
-                                        if job.musicApplyStatus == nil && job.finalStatus == nil {
-                                            Button("将配乐导入工作副本") { pendingMusicImport = job }
-                                                .disabled(!job.canApplyMusic)
-                                        }
-                                    }
-                                }
-                                if job.canExecute {
-                                    Button("在 Resolve 中生成画面时间线") { pendingExecution = job }
-                                }
-                                if job.canRecoverNative {
-                                    Button("确认导入原生快照并恢复工作副本…") { pendingExecution = job }
-                                }
-                            }
-                            if job.revisionParentJobID != nil, job.isStyleVariant != true {
-                                Text(job.musicVersionSummary)
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            if job.canInspectPicture {
-                                HStack {
-                                    Button(job.canReconcileCompletedDelivery ? "恢复已有成片" : job.canReconcileDeliveryStart ? "封存启动前失败" : job.canReconcileDeliverySettings ? "恢复导出设置" : job.finalStatus == "publication_recovery_pending" ? "恢复交付记录" : job.finalStatus == nil
-                                        ? (job.musicApplyStatus == nil ? "导出无声成片" : "导出带配乐成片")
-                                        : (job.musicApplyStatus == nil ? "另存新的无声成片" : "另存新的带配乐成片")) {
-                                        pendingFinal = job
-                                    }.disabled(!job.canRenderFinal && !job.canReconcileDeliverySettings && !job.canReconcileDeliveryStart && !job.canReconcileCompletedDelivery)
-                                    if job.finalOutput != nil && !job.requiresSourceColorInspection {
-                                        Button("播放与确认成片") {
-                                            finalReview = OpenMontageFinalReviewDraft()
-                                            finalPlaybackJobID = job.id
-                                        }
-                                    }
-                                    if let path = job.finalReceiptPath {
-                                        Button("查看成片回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                    }
-                                    if job.canReinspectFinal {
-                                        Button("重新检查已有成片") {
-                                            Task { await model.reinspectOpenMontageFinal(job) }
-                                        }
-                                    }
-                                }
-                                if job.finalStatus == "failed_requires_inspection" {
-                                    Text(job.canReinspectFinal
-                                        ? "渲染文件已保留，可重新执行文件检查；不会再渲染或修改时间线，检查通过后仍需播放确认。"
-                                        : "导出未确认成功，请先查看回执；旧输出保留。此旧回执没有可用的重检绑定，不能自动补为成功。")
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            if let status = job.musicApplyStatus {
-                                Text(status == "soundtrack_applied_pending_listening_render"
-                                    ? (job.finalStatus == "completed" ? "配乐随成片导出并已确认" : "配乐已接入工作副本，请通过成片导出与播放完成验收")
-                                    : "配乐接入未确认完成，请检查回执，不要重复导入").foregroundStyle(.secondary)
-                                if let path = job.musicApplyReceiptPath {
-                                    Button("查看配乐接入回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                            } else if job.musicStatus == "soundtrack_ready_for_listening" {
-                                Text("配乐已准备，待试听与导入时间线").foregroundStyle(.secondary)
-                                if job.referenceStyleAvailable == true {
-                                    Text("复刻保留参考片切点与节奏；本地音乐适配已有画面，不自动改参考时长。")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            if job.sourceColorStatus == "metadata_inspected_pending_normalization" {
-                                Text("已识别源色彩标签 \(job.sourceColorKnownCount ?? 0)/\(job.sourceColorTotalCount ?? 0)。这是检查时的快照，尚未应用调色；未知标签、颜色转换和 HDR 需要继续核验。")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("source-color-inspection-status")
-                                if let path = job.sourceColorReceiptPath {
-                                    Button("查看源色彩检查") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                            }
-                            if let status = job.sourceColorExecutionStatus {
-                                Text(status == "source_color_applied_pending_picture_review"
-                                     ? "调色已应用到新副本，等待画面复核；尚未最终验收。"
-                                     : status == "started"
-                                     ? "调色执行已开始，尚未收到终态；先刷新核对，不重复执行。"
-                                     : status == "failed_requires_inspection"
-                                     ? "调色执行失败或部分完成，需要检查；不会自动重试。"
-                                     : "调色执行状态需要核验；尚未画面验收。")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("source-color-execution-status")
-                                if let path = job.sourceColorExecutionPath {
-                                    Button("查看调色执行记录") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                                if let path = job.sourceColorChildPlanPath {
-                                    Button("查看调色副本计划") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                            }
-                            if let status = job.sourceColorPreparationStatus {
-                                Text(status == "source_color_preparation_blocked"
-                                     ? "调色尚未就绪，请先完成下列核验。"
-                                     : status == "source_color_prepared_pending_execution"
-                                       ? "调色方案已准备，尚未执行；应用仍需单独确认。"
-                                       : "调色准备状态需要核验。")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("source-color-preparation-status")
-                                ForEach(job.sourceColorPreparationBlockers ?? [], id: \.self) { reason in
-                                    Text(sourceColorPreparationReason(reason)).font(.caption).foregroundStyle(.secondary)
-                                }
-                                if let path = job.sourceColorPreparationPath {
-                                    Button("查看调色准备") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                }
-                            }
-                            if job.referenceStyleAvailable == true && job.canInspectPicture {
-                                if job.canPrepareStyle {
-                                    OpenMontageStylePreparationPane(job: job).id(job.id)
-                                }
-                                HStack {
-                                    if job.isStyleVariant != true {
-                                        Button("应用到新风格副本") { pendingStyle = job }.disabled(!job.canExecuteStyle)
-                                        if job.canCreateStyleAfterFailure {
-                                            Button("检查后另建风格副本") { pendingStyle = job }
-                                        }
-                                        if job.canCreateStyleAfterCompletion {
-                                            Button("另建风格版本") { pendingStyle = job }
-                                        }
-                                    }
-                                    if let path = job.styleReceiptPath {
-                                        Button("查看参考风格方案") {
-                                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
-                                        }
-                                    }
-                                }
-                                if let execution = job.styleExecutionStatus {
-                                    Text(execution == "style_completed" ? "此前风格版本已完成并保留。可在原工作时间线上准备新方案，再另建版本；新版需要重新检查和播放确认。" : execution == "style_rejected" ? "新副本的参考风格已拒绝；先重新准备风格方案，再另建副本。旧副本不重放、不删除。" : execution == "styled_variant_pending_review"
-                                        ? "已创建新风格副本，画面和成片仍需单独确认。"
-                                        : (execution == "started" ? "风格执行已开始，请勿重复执行。" : "风格执行未确认完成，请检查回执；不自动重试。"))
-                                        .foregroundStyle(.secondary)
-                                    if let path = job.styleExecutionReceiptPath {
-                                        Button("查看风格执行回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
-                                    }
-                                }
-                                if let status = job.styleStatus {
-                                    Text("已准备方案的画幅：" + job.styleFramingSummary)
-                                        .font(.caption).foregroundStyle(.secondary)
-                                    Text("已准备方案的纹理：" + job.styleTextureSummary)
-                                        .font(.caption).foregroundStyle(.secondary)
-                                    Text(status == "style_prepared_pending_execution"
-                                        ? "已准备 \(job.styleReadyCount ?? 0)/\(job.styleTotalCount ?? job.shotCount) 个颜色匹配候选、\(job.styleLayoutCount ?? 0) 个参考画框布局；尚未应用，不代表风格复刻完成。"
-                                        : (status == "preparing" ? "正在准备参考颜色与布局，不修改时间线"
-                                           : (status == "style_unavailable" ? "当前配对不适合颜色匹配，请查看方案中的跳过原因。" : "参考颜色准备失败，请查看回执。")))
-                                        .foregroundStyle(.secondary)
-                                    if job.styleLayoutStatus == "prepared_pending_bridge_validation" {
-                                        Text("嵌入布局已测量并生成离线 Fusion 方案，仍待实际桥接验证，暂不能应用。")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    } else if job.styleLayoutStatus == "prepared_pending_native_execution" {
-                                        Text("应用时按素材原始分辨率创建独立 Fusion 合成；居中裁切可能移除边缘内容，新画面必须重新确认。")
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
-                                } else {
-                                    Text("支持有限 SDR 配色、可选轻微胶片颗粒、静态画框及明确选择的采样缩放或平移；不改变 HDR/色彩管理。转场与变速使用独立流程。")
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            if job.canInspectPicture {
-                                HStack {
-                                    Button("提取画面检查帧") {
-                                        Task {
-                                            let succeeded = await model.previewOpenMontageJob(job, render: false)
-                                            if succeeded && model.openMontageJobs.first(where: { $0.id == job.id })?.pictureFrames?.isEmpty == false {
-                                                pictureReview = OpenMontagePictureReviewDraft()
-                                                reviewJobID = job.id
-                                            }
-                                        }
-                                    }
-                                    if job.pictureFrames?.isEmpty == false {
-                                        Button("查看并确认画面") {
-                                            pictureReview = OpenMontagePictureReviewDraft()
-                                            reviewJobID = job.id
-                                        }
-                                    }
-                                    Button("生成画面预览") { pendingPreview = job }
-                                        .disabled(!job.canRenderPreview || job.isOfficialResolve)
-                                    if job.picturePreview != nil {
-                                        Button("播放预览") { playbackJobID = job.id }
-                                    }
-                                }
-                            }
-                            }
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                        .id(job.id)
-                    }
+                    .frame(minHeight: 310, maxHeight: .infinity)
+                    MontageShotStrip(job: selectedJob, frames: frames, selectedShot: $selectedShot)
+                        .frame(minHeight: 119, idealHeight: 139, maxHeight: 158)
                 }
             }
         }
     }
 
+    private var shotFrames: [OpenMontageReviewFrame] {
+        let frames = selectedJob?.pictureFrames?.filter { !$0.isEffectComposite && !$0.isRetimeExtra } ?? []
+        return Dictionary(grouping: frames, by: \.cutIndex).values.compactMap { group in
+            let ordered = group.sorted { $0.recordFrame < $1.recordFrame }
+            return ordered.isEmpty ? nil : ordered[ordered.count / 2]
+        }.sorted { $0.cutIndex < $1.cutIndex }
+    }
+
+    private func projectTools(_ job: OpenMontageJob) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("风格与配乐").font(.headline)
+                Spacer()
+                Button("返回预览") { projectPage = .progress }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 9)
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let message = model.message {
+                        Text(message).foregroundStyle(.red).textSelection(.enabled)
+                    }
+                    if !job.requiresSourceColorInspection, model.openMontageWorkbenchSelection.musicJobID == job.id {
+                        OpenMontageMusicPane(job: job, onPrepared: {
+                            guard continuationMusic == job else { return }
+                            continuationMusic = nil
+                            if let fresh = selectedJob, fresh.id == job.id, fresh.planSHA256 == job.planSHA256,
+                               fresh.planPath == job.planPath, fresh.canApplyMusic || fresh.requestsDolbyVision {
+                                continueProduction(fresh)
+                            }
+                        }) {
+                            model.openMontageWorkbenchSelection.dismissMusic()
+                        }
+                        Divider()
+                    }
+                    if job.canPrepareRetimes || job.retimeReceiptPath != nil {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("变速版本（保留切点与时长）").font(.headline)
+                            HStack {
+                                if job.canPrepareRetimes { Button("检查并准备变速版") { retimePreparationJob = job } }
+                                if job.canExecuteRetimes { Button("执行一次，创建变速副本") { pendingRetimes = job } }
+                                if let id = job.retimeJobID, model.openMontageJobs.contains(where: { $0.id == id }) {
+                                    Button("查看变速任务") { model.openMontageWorkbenchSelection.select(id, in: model.openMontageJobs) }
+                                }
+                            }
+                            if let status = job.retimePreparationStatus {
+                                Text("准备状态：\(status) · \(job.retimePreparedCount ?? 0) 个镜头").font(.caption)
+                            }
+                            if let status = job.retimeExecutionStatus {
+                                Text("执行状态：\(status)。回执不明时不重试导入，先查看已保留结果。")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            if let path = job.retimeExecutionReceiptPath ?? job.retimeReceiptPath {
+                                Button("查看变速回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                            }
+                        }
+                    }
+                    if job.isRetimeVariant == true { Text(job.styleVariantSummary).font(.caption).foregroundStyle(.secondary) }
+                    if job.canPrepareEffects || job.effectsReceiptPath != nil {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("转场版本（交叉溶解）").font(.headline)
+                            HStack {
+                                if job.canPrepareEffects {
+                                    Button(job.effectsExecutionStatus == nil ? "准备转场版" : "检查后准备新的转场版") { effectsPreparationJob = job }
+                                }
+                                if job.canExecuteEffects { Button("执行一次，创建转场副本") { pendingEffects = job } }
+                                if let id = job.effectsJobID, model.openMontageJobs.contains(where: { $0.id == id }) {
+                                    Button("查看转场任务") { model.openMontageWorkbenchSelection.select(id, in: model.openMontageJobs) }
+                                }
+                            }
+                            if let status = job.effectsPreparationStatus {
+                                Text("准备状态：\(status) · \(job.effectsPreparedCount ?? 0) 处转场").font(.caption)
+                            }
+                            if let status = job.effectsExecutionStatus {
+                                Text("执行状态：\(status)。保留此次结果；不重放导入。失败时先查看回执，另建版本不会续写旧尝试。")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            if let path = job.effectsExecutionReceiptPath ?? job.effectsReceiptPath {
+                                Button("查看转场回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                            }
+                        }
+                    }
+                    HStack {
+                        Button("在 Finder 中查看") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: job.planPath)]) }
+                        if let path = job.projectExport {
+                            Button("查看 DRP") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                        if job.canCreateMusicVersion {
+                            Button("新建配乐版（保留画面）") { pendingMusicVersion = job }
+                        }
+                        if job.canInspectPicture {
+                            if job.finalStatus == nil {
+                                Button(model.openMontageWorkbenchSelection.musicJobID == job.id ? "收起配乐设置" : "选择配乐与节奏") {
+                                    model.openMontageWorkbenchSelection.toggleMusic(for: job.id)
+                                }.disabled(!job.canPrepareMusic)
+                            }
+                            if job.musicStatus == "soundtrack_ready_for_listening", job.soundtrackPath != nil {
+                                Button("试听配乐") { musicPlaybackJobID = job.id }
+                                if job.canPrepareEnergyRhythm {
+                                    Button("按音乐能量准备节奏版") { rhythmMode = .energy; pendingRhythm = job }
+                                    Button("按检测节拍准备节奏版") { rhythmMode = .beat; pendingRhythm = job }
+                                }
+                                if job.musicApplyStatus == nil && job.finalStatus == nil {
+                                    Button("将配乐导入工作副本") { pendingMusicImport = job }
+                                        .disabled(!job.canApplyMusic)
+                                }
+                            }
+                        }
+                        if job.canExecute {
+                            Button("在 Resolve 中生成画面时间线") { pendingExecution = job }
+                        }
+                        if job.canRecoverNative {
+                            Button("确认导入原生快照并恢复工作副本…") { pendingExecution = job }
+                        }
+                    }
+                    if job.revisionParentJobID != nil, job.isStyleVariant != true {
+                        Text(job.musicVersionSummary)
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    if job.canInspectPicture {
+                        HStack {
+                            Button(job.canReconcileCompletedDelivery ? "恢复已有成片" : job.canReconcileDeliveryStart ? "封存启动前失败" : job.canReconcileDeliverySettings ? "恢复导出设置" : job.finalStatus == "publication_recovery_pending" ? "恢复交付记录" : job.finalStatus == nil
+                                ? (job.musicApplyStatus == nil ? "导出无声成片" : "导出带配乐成片")
+                                : (job.musicApplyStatus == nil ? "另存新的无声成片" : "另存新的带配乐成片")) {
+                                pendingFinal = job
+                            }.disabled(!job.canRenderFinal && !job.canReconcileDeliverySettings && !job.canReconcileDeliveryStart && !job.canReconcileCompletedDelivery)
+                            if job.finalOutput != nil && !job.requiresSourceColorInspection {
+                                Button("播放与确认成片") {
+                                    finalReview = OpenMontageFinalReviewDraft()
+                                    finalPlaybackJobID = job.id
+                                }
+                            }
+                            if let path = job.finalReceiptPath {
+                                Button("查看成片回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                            }
+                            if job.canReinspectFinal {
+                                Button("重新检查已有成片") {
+                                    Task { await model.reinspectOpenMontageFinal(job) }
+                                }
+                            }
+                        }
+                        if job.finalStatus == "failed_requires_inspection" {
+                            Text(job.canReinspectFinal
+                                ? "渲染文件已保留，可重新执行文件检查；不会再渲染或修改时间线，检查通过后仍需播放确认。"
+                                : "导出未确认成功，请先查看回执；旧输出保留。此旧回执没有可用的重检绑定，不能自动补为成功。")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if let status = job.musicApplyStatus {
+                        Text(status == "soundtrack_applied_pending_listening_render"
+                            ? (job.finalStatus == "completed" ? "配乐随成片导出并已确认" : "配乐已接入工作副本，请通过成片导出与播放完成验收")
+                            : "配乐接入未确认完成，请检查回执，不要重复导入").foregroundStyle(.secondary)
+                        if let path = job.musicApplyReceiptPath {
+                            Button("查看配乐接入回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                    } else if job.musicStatus == "soundtrack_ready_for_listening" {
+                        Text("配乐已准备，待试听与导入时间线").foregroundStyle(.secondary)
+                        if job.referenceStyleAvailable == true {
+                            Text("复刻保留参考片切点与节奏；本地音乐适配已有画面，不自动改参考时长。")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    if job.sourceColorStatus == "metadata_inspected_pending_normalization" {
+                        Text("已识别源色彩标签 \(job.sourceColorKnownCount ?? 0)/\(job.sourceColorTotalCount ?? 0)。这是检查时的快照，尚未应用调色；未知标签、颜色转换和 HDR 需要继续核验。")
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("source-color-inspection-status")
+                        if let path = job.sourceColorReceiptPath {
+                            Button("查看源色彩检查") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                    }
+                    if let status = job.sourceColorExecutionStatus {
+                        Text(status == "source_color_applied_pending_picture_review"
+                             ? "调色已应用到新副本，等待画面复核；尚未最终验收。"
+                             : status == "started"
+                             ? "调色执行已开始，尚未收到终态；先刷新核对，不重复执行。"
+                             : status == "failed_requires_inspection"
+                             ? "调色执行失败或部分完成，需要检查；不会自动重试。"
+                             : "调色执行状态需要核验；尚未画面验收。")
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("source-color-execution-status")
+                        if let path = job.sourceColorExecutionPath {
+                            Button("查看调色执行记录") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                        if let path = job.sourceColorChildPlanPath {
+                            Button("查看调色副本计划") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                    }
+                    if let status = job.sourceColorPreparationStatus {
+                        Text(status == "source_color_preparation_blocked"
+                             ? "调色尚未就绪，请先完成下列核验。"
+                             : status == "source_color_prepared_pending_execution"
+                               ? "调色方案已准备，尚未执行；应用仍需单独确认。"
+                               : "调色准备状态需要核验。")
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("source-color-preparation-status")
+                        ForEach(job.sourceColorPreparationBlockers ?? [], id: \.self) { reason in
+                            Text(sourceColorPreparationReason(reason)).font(.caption).foregroundStyle(.secondary)
+                        }
+                        if let path = job.sourceColorPreparationPath {
+                            Button("查看调色准备") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                        }
+                    }
+                    if job.referenceStyleAvailable == true && job.canInspectPicture {
+                        if job.canPrepareStyle {
+                            OpenMontageStylePreparationPane(job: job).id(job.id)
+                        }
+                        HStack {
+                            if job.isStyleVariant != true {
+                                Button("应用到新风格副本") { pendingStyle = job }.disabled(!job.canExecuteStyle)
+                                if job.canCreateStyleAfterFailure {
+                                    Button("检查后另建风格副本") { pendingStyle = job }
+                                }
+                                if job.canCreateStyleAfterCompletion {
+                                    Button("另建风格版本") { pendingStyle = job }
+                                }
+                            }
+                            if let path = job.styleReceiptPath {
+                                Button("查看参考风格方案") {
+                                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                                }
+                            }
+                        }
+                        if let execution = job.styleExecutionStatus {
+                            Text(execution == "style_completed" ? "此前风格版本已完成并保留。可在原工作时间线上准备新方案，再另建版本；新版需要重新检查和播放确认。" : execution == "style_rejected" ? "新副本的参考风格已拒绝；先重新准备风格方案，再另建副本。旧副本不重放、不删除。" : execution == "styled_variant_pending_review"
+                                ? "已创建新风格副本，画面和成片仍需单独确认。"
+                                : (execution == "started" ? "风格执行已开始，请勿重复执行。" : "风格执行未确认完成，请检查回执；不自动重试。"))
+                                .foregroundStyle(.secondary)
+                            if let path = job.styleExecutionReceiptPath {
+                                Button("查看风格执行回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                            }
+                        }
+                        if let status = job.styleStatus {
+                            Text("已准备方案的画幅：" + job.styleFramingSummary)
+                                .font(.caption).foregroundStyle(.secondary)
+                            Text("已准备方案的纹理：" + job.styleTextureSummary)
+                                .font(.caption).foregroundStyle(.secondary)
+                            Text(status == "style_prepared_pending_execution"
+                                ? "已准备 \(job.styleReadyCount ?? 0)/\(job.styleTotalCount ?? job.shotCount) 个颜色匹配候选、\(job.styleLayoutCount ?? 0) 个参考画框布局；尚未应用，不代表风格复刻完成。"
+                                : (status == "preparing" ? "正在准备参考颜色与布局，不修改时间线"
+                                   : (status == "style_unavailable" ? "当前配对不适合颜色匹配，请查看方案中的跳过原因。" : "参考颜色准备失败，请查看回执。")))
+                                .foregroundStyle(.secondary)
+                            if job.styleLayoutStatus == "prepared_pending_bridge_validation" {
+                                Text("嵌入布局已测量并生成离线 Fusion 方案，仍待实际桥接验证，暂不能应用。")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            } else if job.styleLayoutStatus == "prepared_pending_native_execution" {
+                                Text("应用时按素材原始分辨率创建独立 Fusion 合成；居中裁切可能移除边缘内容，新画面必须重新确认。")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        } else {
+                            Text("支持有限 SDR 配色、可选轻微胶片颗粒、静态画框及明确选择的采样缩放或平移；不改变 HDR/色彩管理。转场与变速使用独立流程。")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if job.canInspectPicture {
+                        HStack {
+                            Button("提取画面检查帧") {
+                                Task {
+                                    let succeeded = await model.previewOpenMontageJob(job, render: false)
+                                    if succeeded && model.openMontageJobs.first(where: { $0.id == job.id })?.pictureFrames?.isEmpty == false {
+                                        pictureReview = OpenMontagePictureReviewDraft()
+                                        reviewJobID = job.id
+                                    }
+                                }
+                            }
+                            if job.pictureFrames?.isEmpty == false {
+                                Button("查看并确认画面") {
+                                    pictureReview = OpenMontagePictureReviewDraft()
+                                    reviewJobID = job.id
+                                }
+                            }
+                            Button("生成画面预览") { pendingPreview = job }
+                                .disabled(!job.canRenderPreview || job.isOfficialResolve)
+                            if job.picturePreview != nil {
+                                Button("播放预览") { playbackJobID = job.id }
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+                .frame(maxWidth: 1020, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .id(job.id)
+    }
+
+    private var inspector: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Picker("项目页面", selection: $projectPage) {
+                Text(ProjectPage.progress.rawValue).tag(ProjectPage.progress)
+                Text(ProjectPage.files.rawValue).tag(ProjectPage.files)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("openmontage-project-page")
+            .frame(maxWidth: .infinity)
+            .frame(height: 36)
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 13) {
+                    if case .failed(let detail) = model.openMontageJobsReadback {
+                        Label("无法读取项目", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        DisclosureGroup("查看错误详情") {
+                            Text(detail).font(.callout).textSelection(.enabled)
+                        }
+                        Button("重试读取") { Task { await model.refreshSelectedOpenMontageJob() } }
+                    } else if let message = model.message {
+                        Text(message).foregroundStyle(.red).textSelection(.enabled)
+                            .accessibilityIdentifier("openmontage-operation-message")
+                    }
+                    if let activity = model.openMontageJobsReadback.activityMessage(isBusy: model.isBusy) {
+                        ProgressView(activity).controlSize(.small)
+                            .accessibilityIdentifier("montage-production-activity")
+                    }
+                    if projectPage == .files {
+                        deliveryFiles
+                    } else if let job = selectedJob {
+                        productionFlow(job)
+                        if model.nativeWritePending == true {
+                            Text("上次 Resolve 操作待核对。").foregroundStyle(.orange)
+                                .accessibilityIdentifier("openmontage-native-operation-pending")
+                        }
+                        if let notice = model.openMontageResolveNotice, notice.matches(job) {
+                            Text(notice.text).foregroundStyle(notice.isError ? Color.red : Color.secondary)
+                                .textSelection(.enabled)
+                                .accessibilityIdentifier("openmontage-resolve-open-result")
+                        }
+                        if let advice = job.recoveryAdvice {
+                            DisclosureGroup(advice.title) {
+                                Text(advice.detail).font(.callout).textSelection(.enabled)
+                                Button("刷新任务结果") { Task { await model.refreshOpenMontageJobs() } }
+                                if let path = advice.recordPath {
+                                    Button("查看相关回执") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                                }
+                            }
+                        }
+                        Divider()
+                        Button("风格与配乐…") { projectPage = .tools }
+                        projectDetails(job)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .background(MontageAppearance.canvas)
+    }
+
     private var pictureReviewContent: some View {
         workbenchContent
-        .padding(22)
         .disabled(model.isBusy)
         // A readback belongs to the model, not a transient SwiftUI view instance.
         // Navigation can replace this view while its initial read is in flight.
-        .onAppear { model.refreshOpenMontageJobsInBackground() }
+        .onAppear {
+            model.refreshOpenMontageJobsInBackground()
+            openGuidedHandoff()
+        }
         .sheet(isPresented: $historyPresented) { MontageHistoryView() }
         .sheet(item: $connectionScope) { InternalResolveConnectionPane(scope: $0) }
         .onDisappear { model.openMontageWorkbenchSelection.dismissMusic() }
-        .onChange(of: selectedJob?.id) { _ in
-            advancedControlsExpanded = false
+        .onChange(of: selectedJob?.id) { _, _ in
+            selectedShot = nil
+            if projectPage == .tools { projectPage = .progress }
             pendingOpenWorkingCopy = nil
             pendingMusicReconciliation = nil
             pendingMusicVersion = nil
@@ -2235,6 +2399,37 @@ struct OpenMontageView: View {
 
     var body: some View {
         playbackContent
+        .sheet(item: $musicOfferPresented) { offer in
+            VStack(alignment: .leading, spacing: 16) {
+                Text("已自动找到配乐").font(.largeTitle.weight(.semibold))
+                Text(offer.track.title).font(.title2)
+                Text(offer.track.artist).font(.body).foregroundStyle(.secondary)
+                Link("查看使用许可", destination: offer.track.licenseURL)
+                if acceptingMusicOffer { ProgressView("正在准备配乐…") }
+                if let message = model.message { Text(message).foregroundStyle(.orange).textSelection(.enabled) }
+                HStack {
+                    Button("稍后") { musicOfferPresented = nil }
+                        .montageActionGlass()
+                        .disabled(acceptingMusicOffer)
+                    Spacer()
+                    Button("确认许可并使用") {
+                        acceptingMusicOffer = true
+                        Task {
+                            defer { acceptingMusicOffer = false }
+                            guard await model.prepareAutomaticOnlineMusic(offer) else { return }
+                            musicOfferPresented = nil
+                            if let fresh = selectedJob, offer.matches(fresh) { continueProduction(fresh) }
+                        }
+                    }
+                    .montageActionGlass(prominent: true)
+                    .controlSize(.large)
+                    .disabled(acceptingMusicOffer || model.isBusy || model.automaticMusicOffer != offer)
+                }
+            }
+            .padding(26)
+            .frame(width: 500)
+            .interactiveDismissDisabled(acceptingMusicOffer)
+        }
         .sheet(item: $retimePreparationJob) { job in OpenMontageRetimePane(job: job) }
         .alert("创建独立变速副本？", isPresented: Binding(
             get: { pendingRetimes != nil }, set: { if !$0 { pendingRetimes = nil } }
@@ -2756,9 +2951,10 @@ struct OpenMontagePictureReviewPane: View {
     }
 }
 
-private struct OpenMontageFrameImage: View {
+struct OpenMontageFrameImage: View {
     let path: String
     var height: CGFloat = 320
+    var maxPixelSize = 1280
     var onLoaded: ((Bool) -> Void)? = nil
     @State private var image: CGImage?
     @State private var loaded = false
@@ -2779,12 +2975,12 @@ private struct OpenMontageFrameImage: View {
             image = nil
             loaded = false
             onLoaded?(false)
-            let thumbnail = await Task.detached(priority: .utility) { () -> CGImage? in
+            let thumbnail = await Task.detached(priority: .utility) { [maxPixelSize] () -> CGImage? in
                 guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: localPath) as CFURL, nil) else { return nil }
                 return CGImageSourceCreateThumbnailAtIndex(source, 0, [
                     kCGImageSourceCreateThumbnailFromImageAlways: true,
                     kCGImageSourceCreateThumbnailWithTransform: true,
-                    kCGImageSourceThumbnailMaxPixelSize: 1280,
+                    kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
                     kCGImageSourceShouldCacheImmediately: true
                 ] as CFDictionary)
             }.value

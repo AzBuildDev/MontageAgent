@@ -43,7 +43,7 @@ final class RetrievalSearchLifecycleTests: XCTestCase {
     func testNormalResultAndExactCapturedParameters() async throws {
         let deferred = DeferredRequest()
         let state = RetrievalSearchController(request: deferred.request)
-        XCTAssertEqual(state.status, "输入自然语言，搜索当前只读索引。结果仅用于召回，不能直接剪辑。")
+        XCTAssertTrue(state.status.isEmpty)
         let expected = context(query: "wet street", topK: 37)
         state.start(expected)
         try await until { deferred.contexts.count == 1 }

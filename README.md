@@ -14,7 +14,7 @@ Windows 只读索引提供语义证据，Mac 是主剪辑端。只有用户显�
 
 ## Releases
 
-Version 12.1 is the stable source snapshot. It includes separate model settings for shot selection and picture review, production recovery, and faster opening of project history.
+Version 12.2 Beta adds an adjustable source panel, a one-sentence editing form, a production stage strip, and a two-position music control. The Beta is intended for testing the new Mac workspace.
 
 [12.1 stable source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.1.0) · [12.2 Beta source](https://github.com/AzBuildDev/MontageAgent/releases/tag/v12.2.0-beta.1)
 
@@ -50,7 +50,7 @@ frames and semantic databases are not included in this repository.
 ## Requirements
 
 - macOS 14 or later
-- Swift 5.10 or later
+- Xcode 26 or later (macOS 26 SDK)
 - Python 3.11 or later
 - Node.js 18.17 or later
 - DaVinci Resolve with local scripting enabled

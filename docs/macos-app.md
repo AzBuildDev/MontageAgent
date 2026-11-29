@@ -37,9 +37,9 @@ bundle the external runtimes or provide automatic project-path migration.
 
 ### 一句话制作与杜比视界
 
-安装通过验收的更新后，在对话的“制作设置”选定素材来源，再用“一句话制作”提交需求。
+在“新片制作”选择“按想法剪”或“按参考片剪”，先设定“选片范围”，填写需求后点击“确认剪辑设置”。本地范围只使用所选目录内已有验证索引的视频。按参考片剪时，分别选择参考片和自己的 Windows 素材索引或素材清单。
 例如「用这批素材做一条 45 秒旅行短片，配乐，做成杜比视界」。写明需要的交付格式即可。
-在确认页选“剪辑模型”。默认是 DeepSeek Flash，选片和图检都沿用任务记录的模型。
+确认页分别选择选片模型和画面检查模型，续做时沿用任务记录里的两项选择。
 需要添加其他模型时，在“设置 → 剪辑模型 → 添加 API”填写 HTTPS 基础地址、模型 ID
 和密钥。当前添加入口支持 Anthropic Messages 兼容接口。软件用合成图检查图像识别和
 工具调用，密钥存入 macOS 钥匙串。任务续做时读取原模型，模型调用失败时显示错误。
@@ -48,7 +48,7 @@ bundle the external runtimes or provide automatic project-path migration.
 色域和传递函数，完成技术还原及镜头匹配，再应用与素材和需求相符的风格。
 技术色彩证据不足时，工作台会提示核对对应镜头。
 
-需要接续时，在“制作工作台”选中同一任务，点击“继续制作”。若提示配乐缺项，就从
+需要接续时，点击“继续已有项目”，在“制作项目”中打开同一任务并查看当前步骤。若提示配乐缺项，就从
 音乐库选择一首，或指定本地音频。遇到连接中断，先从工作台核验同一任务的 Resolve
 连接，再从显示的阶段继续。显示“操作结果待核对”时，先读回 Resolve 的现有结果。
 
@@ -340,9 +340,9 @@ The OpenMontage workbench shows prepared job artifacts and saved Resolve
 receipts. It does not interpret a successful tool call as a finished film.
 Existing run/review routes remain available independently.
 
-The sidebar calls this page **制作工作台**. Chat's **打开制作工作台**
-button shows the same selected task; **返回对话调整方案** returns without
-sending a message or granting execution permission. An explicitly selected
+The main toolbar calls this page **制作项目**. **继续已有项目** opens saved
+projects. **查看当前制作** opens the project bound to the current conversation.
+Selecting a task displays its current stage and available actions. An explicitly selected
 historical task stays selected across page changes and canonical refreshes.
 It is not automatically the project created by the current conversation.
 Removed tasks and workspace changes clear that selection. A restart follows
@@ -462,8 +462,8 @@ relinking and resuming the archived native project has already been implemented.
 
 ## Two primary workflows
 
-In the conversation's production context, select **按想法剪辑** or
-**复刻参考风格**, choose footage and duration, and describe the request. The
+On **新片制作**, select **按想法剪** or **按参考片剪**, describe the request, and
+confirm footage and duration. The
 agent authors the planning artifacts; the user does not need to write JSON.
 Discussion can recommend a plan or query the music library without executing
 an edit. Preparation and Resolve execution have separate confirmation steps.
